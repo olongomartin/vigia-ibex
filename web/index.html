@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vigía">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono.png"><title>Vigía IBEX</title>
+<style>
+:root{color-scheme:light dark;--s:#fff;--p:#f5f5f4;--t:#191919;--t2:#666;--l:#dededb;--a:#257de0;--b:#f47230;--av:#fff3dc}
+@media(prefers-color-scheme:dark){:root{--s:#191919;--p:#101010;--t:#efefef;--t2:#a3a3a3;--l:#363636;--a:#338ced;--b:#e76624;--av:#3a2c10}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--p);color:var(--t);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:26px 0 8px}h3{font-size:16px;margin:20px 0 6px}p{margin:6px 0}.n{color:var(--t2);font-size:14px}
+button,input,select{font:inherit;color:var(--t)}button{min-height:44px;padding:0 14px;border:1px solid var(--l);border-radius:8px;background:var(--s);cursor:pointer}
+button.p{background:var(--t);color:var(--s);border-color:var(--t);font-weight:600}button.w{width:100%;margin-top:8px}:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+nav{position:fixed;inset:auto 0 0;background:var(--s);border-top:1px solid var(--l);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:56px;padding:0 2px;font-size:14px;color:var(--t2)}nav button[aria-current=page]{color:var(--t);font-weight:700;box-shadow:inset 0 3px var(--a)}
+.av{background:var(--av);border-radius:8px;padding:12px;margin:12px 0}.av button{margin-top:8px}
+.f{display:flex;gap:8px;overflow-x:auto;margin:10px -16px;padding:0 16px}.f button{flex:none;font-size:14px}.f [aria-pressed=true],.seg [aria-pressed=true]{background:var(--t);color:var(--s)}
+.c{display:block;width:100%;text-align:left;background:var(--s);border:1px solid var(--l);border-radius:8px;padding:12px;margin:8px 0;font-weight:400}
+.x{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.x>:last-child{text-align:right}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}label{font-size:14px;color:var(--t2)}label input,label select{display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--l);border-radius:8px;background:var(--p);font-size:16px}
+.q label{display:flex;flex-direction:column;justify-content:flex-end}.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--t)}.ck input{width:22px;height:22px;margin:0}
+.seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1;padding:0 6px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{text-align:right;white-space:nowrap;padding:7px 2px;border-bottom:1px solid var(--l)}th:first-child,td:first-child{text-align:left}th{color:var(--t2);font-weight:500}
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--p);color:var(--t)}dialog>div{max-width:640px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+.cab{position:sticky;top:0;background:var(--p);display:flex;justify-content:space-between;gap:8px;padding:8px 0;z-index:1}
+ol{padding-left:22px;margin:8px 0}li{margin:8px 0}.g{position:relative;margin:8px 0 12px}svg{display:block;width:100%;touch-action:pan-y}svg text{fill:var(--t2);font-size:12px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--t);color:var(--s);font-size:13px;padding:5px 8px;border-radius:6px;white-space:pre;display:none}
+.k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--t2)}.k i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.e{color:var(--t);font-weight:600}
+</style></head><body><main id="m"><p>Cargando datos…</p></main>
+<nav hidden><button data-v="hoy">Hoy</button><button data-v="ops">Operaciones</button><button data-v="guia">Guía</button><button data-v="copia">Copias</button></nav>
+<dialog id="d"><div></div></dialog><input type="file" id="fi" accept=".json,application/json" hidden>
+<script>
+const INLINE=/*DATOS*/null,$=i=>document.getElementById(i);
+const nf=(x,k=1,s)=>x==null||!isFinite(x)?"–":x.toLocaleString("es-ES",{minimumFractionDigits:k,maximumFractionDigits:k,signDisplay:s?"exceptZero":"auto"});
+const pc=(x,k=1)=>nf(x,k,1)+"\u00a0%",eu=(x,s)=>nf(x,2,s)+"\u00a0€",pr=x=>nf(x,x<10?3:2)+"\u00a0€",fe=s=>String(s).split("-").reverse().join("/");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const hoyISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+// Precio: coma o punto decimal. Cantidad: el punto es separador de miles.
+const num=(s,cant)=>{s=String(s).trim().replace(/[\s€%]/g,"");if(cant)s=s.replace(/\.(?=\d{3}(\D|$))/g,"");return/^\d+([.,]\d+)?$/.test(s)?+s.replace(",","."):NaN};
+const E={"señal":"🔔 Señal hoy","cerca":"◔ Cerca de señal","tendencia":"↑ Sobre su media","fuera":"↓ Bajo su media"},orden=Object.keys(E);
+const P={tr:{n:"Trade Republic",stop:1,c:()=>1},ing:{n:"ING",stop:1,c:i=>Math.min(20,3+i*.001)},myi:{n:"MyInvestor",stop:0,c:i=>Math.min(25,Math.max(3,i*.0012))}};
+const ITF=.002;let D,C,K,S,vista="hoy",filtro="todos",busca="",aviso="";
+const base=()=>({v:1,cap:10000,pct:1,plat:"tr",fav:[],ops:[],cambios:0,copia:null});
+function sanear(o){
+ const b=base();if(!o||o.v!==1||!Array.isArray(o.ops))throw 0;
+ const N=x=>typeof x=="number"&&isFinite(x)&&x>0,F=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+ b.ops=o.ops.map(p=>{if(![p.n,p.ent,p.stop,p.obj].every(N)||!F(p.fecha)||!P[p.plat]||(p.cierre&&!(N(p.cierre.precio)&&F(p.cierre.fecha))))throw 0;
+  return{id:String(p.id),t:String(p.t),nombre:String(p.nombre),tipo:p.tipo=="real"?"real":"simulada",plat:p.plat,fecha:p.fecha,n:p.n,ent:p.ent,stop:p.stop,obj:p.obj,puesto:!!p.puesto,cierre:p.cierre?{fecha:p.cierre.fecha,precio:p.cierre.precio}:null}});
+ if(N(o.cap))b.cap=o.cap;if(N(o.pct)&&o.pct<=100)b.pct=o.pct;if(P[o.plat])b.plat=o.plat;
+ if(Array.isArray(o.fav))b.fav=o.fav.map(String);b.cambios=+o.cambios||0;b.copia=N(o.copia)?o.copia:null;return b}
+function guarda(cambio){if(cambio)S.cambios++;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){aviso="El navegador no deja guardar datos. Descarga una copia antes de cerrar."}}
+const fila=t=>D.filas.find(x=>x.ticker==t);
+// Resultado neto: comisión de compra y venta de cada plataforma y 0,2 % de impuesto de compra
+const neto=(p,n,ent,sal)=>n*(sal-ent)-P[p].c(n*ent)-P[p].c(n*sal)-n*ent*ITF;
+const abiertas=()=>S.ops.filter(o=>!o.cierre);
+const tocaCopia=()=>S.cambios>0&&(!S.copia||S.cambios>=5||Date.now()-S.copia>7*864e5);
+
+function pinta(){
+ document.querySelectorAll("nav button").forEach(b=>b.dataset.v==vista?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ let h=D.demo?'<div class="av"><b>DEMO:</b> todos los precios y resultados son inventados.</div>':"";
+ const dias=Math.floor((Date.now()-new Date(D.ultima+"T18:00"))/864e5);
+ if(!D.demo&&dias>4)h+=`<div class="av"><b>Datos antiguos.</b> La última sesión es del ${fe(D.ultima)}. No los uses para decidir.</div>`;
+ if(aviso)h+=`<div class="av">${esc(aviso)}</div>`;
+ if(tocaCopia()&&vista!="copia")h+=`<div class="av"><b>Toca guardar una copia.</b> ${S.cambios==1?"Hay 1 cambio":`Hay ${S.cambios} cambios`} sin copiar.<br><button data-a="copiar">Guardar copia ahora</button></div>`;
+ $("m").innerHTML=h+{hoy:vHoy,ops:vOps,guia:vGuia,copia:vCopia}[vista]();
+ if(vista=="hoy")lista()}
+function vHoy(){
+ const s=D.filas.filter(x=>x.estado=="señal").length,al=[];
+ abiertas().forEach(o=>{const x=fila(o.t);if(o.tipo=="real"&&!o.puesto)al.push(`<b>${esc(o.nombre)}:</b> falta poner el stop en ${P[o.plat].n}.`);
+  if(x&&x.fecha>=o.fecha){if(x.cierre<=o.stop)al.push(`<b>${esc(o.nombre)}:</b> ha cerrado por debajo de tu stop. Revisa si se vendió.`);else if(x.cierre>=o.obj)al.push(`<b>${esc(o.nombre)}:</b> ha llegado a tu objetivo.`);else if(x.sale)al.push(`<b>${esc(o.nombre)}:</b> la regla marca salida.`)}});
+ return`<h1>Vigía IBEX</h1><p class="n">Cierre del ${fe(D.ultima)}. Se actualiza tras cada sesión.</p>
+ ${al.length?`<div class="av">${al.map(a=>`<p>${a}</p>`).join("")}</div>`:""}
+ <p>${s?`<b>${s==1?"1 valor cumple":s+" valores cumplen"} la regla hoy.</b> Toca uno para ver el plan.`:"<b>Hoy no hay señales.</b> No hay nada que hacer; puedes mirar los que están cerca."}</p>
+ <label>Buscar valor<input id="bu" type="search" value="${esc(busca)}" autocomplete="off"></label><div class="f" id="fs"></div><div id="li"></div>
+ ${D.cripto?`<h2>Bitcoin</h2><div class="c"><div class="x"><b>${nf(D.cripto.cierre,0)}\u00a0€</b><span>${pc(D.cripto.dia,2)}</span></div><p class="n">${pc(D.cripto.dist)} respecto a su media de ${C.media_larga} días. Solo seguimiento.</p></div>`:""}
+ ${D.fallos.length?`<p class="n">Sin datos hoy: ${D.fallos.map(esc).join("; ")}</p>`:""}`}
+function lista(){
+ const g=[...new Set(D.filas.map(x=>x.grupo))],ok={todos:()=>1,fav:x=>S.fav.includes(x.ticker)};orden.forEach(k=>ok[k]=x=>x.estado==k);g.forEach(k=>ok[k]=x=>x.grupo==k);
+ $("fs").innerHTML=["todos","fav",...orden,...g].map(k=>`<button data-f="${esc(k)}" aria-pressed="${k==filtro}">${esc(k=="todos"?"Todos":k=="fav"?"★ Mi lista":E[k]||k)} (${D.filas.filter(ok[k]).length})</button>`).join("");
+ const N=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),b=N(busca.trim());
+ const xs=D.filas.filter(ok[filtro]).filter(x=>!b||N(x.nombre+" "+x.ticker).includes(b)).sort((p,q)=>orden.indexOf(p.estado)-orden.indexOf(q.estado)||p.nombre.localeCompare(q.nombre));
+ $("li").innerHTML=xs.map(x=>`<button class="c" data-t="${esc(x.ticker)}"><span class="x"><b>${S.fav.includes(x.ticker)?"★ ":""}${esc(x.nombre)}</b><b>${pr(x.cierre)}</b></span><span class="x n"><span>${E[x.estado]}</span><span>${pc(x.dia,2)}</span></span></button>`).join("")||`<p class="n">${filtro=="fav"?"Tu lista está vacía. Abre un valor y toca «Añadir a mi lista».":"Ningún valor aquí."}</p>`}
+
+function abre(h){$("d").firstChild.innerHTML=h;if(!$("d").open)$("d").showModal();$("d").scrollTop=0}
+const tabla=b=>"<table><tr><th>Periodo</th><th>Regla</th><th>Caída</th><th>Mantener</th><th>Caída</th></tr>"+[["Anterior",b.antes],["Reservado",b.reservado]].map(([n,x])=>`<tr><td>${n}</td>`+[x.regla,x.mantener].map(m=>`<td>${pc(m?.anual)}</td><td>${pc(m?.caida)}</td>`).join("")+"</tr>").join("")+"</table>";
+function detalle(t){
+ const x=fila(t),k=x.cierre<10?3:2,v=z=>z.toFixed(k).replace(".",","),ob=x.cierre+(C.objetivo_r||2)*(x.cierre-x.stop),porque={"señal":"Hoy cumple las tres condiciones: tendencia alcista, rebote tras una bajada y volumen alto.",cerca:"Está en tendencia alcista y ha bajado. Falta que rebote con volumen.",tendencia:"Va por encima de su media, pero no hay punto de entrada según la regla.",fuera:"Está bajo su media. La regla no compra aquí."};
+ abre(`<div class="cab"><button data-a="cerrar">← Volver</button><button data-a="fav" data-t="${esc(t)}">${S.fav.includes(t)?"★ En mi lista":"☆ Añadir a mi lista"}</button></div>
+ <h1>${esc(x.nombre)}</h1><p class="x"><b>${pr(x.cierre)}</b><span>${E[x.estado]}</span></p><p>${porque[x.estado]}</p><p class="n">RSI ${nf(x.rsi,0)} · ${pc(x.dist)} respecto a su media · volumen ×${nf(x.vol)} · ${fe(x.fecha)}</p>
+ <div class="k"><span><i style="background:var(--a)"></i>Precio</span><span><i style="background:var(--b)"></i>Media de ${C.media_larga}</span><span>● Señal</span></div><div class="g" id="g1"></div>
+ <h2>1. Calcula tu riesgo</h2><div class="q" id="ca">
+ <label>Capital para trading (€)<input id="cap" inputmode="decimal" value="${nf(S.cap,0)}"></label><label>Pérdida máxima (%)<input id="pct" inputmode="decimal" value="${String(S.pct).replace(".",",")}"></label>
+ <label>Entrada (€)<input id="ent" inputmode="decimal" value="${v(x.cierre)}"></label><label>Stop (€)<input id="st" inputmode="decimal" value="${v(x.stop)}"></label><label>Objetivo (€)<input id="ob" inputmode="decimal" value="${v(ob)}"></label></div>
+ <h2>2. Elige plataforma</h2><div class="seg" id="pl">${Object.keys(P).map(p=>`<button data-p="${p}">${P[p].n}</button>`).join("")}</div>
+ <div id="re" aria-live="polite" data-t="${esc(t)}"></div>
+ <h2>Resultado histórico de la regla</h2><p class="n">Rentabilidad anual y peor caída, frente a comprar y mantener. Reservado: desde el ${fe(D.corte)}.</p>${tabla(x.bt)}<p class="n">${x.n_ops} operaciones cerradas${x.acierto==null?"":`, ${x.acierto}\u00a0% con ganancia`}.${x.n_ops<30?" Son pocas para sacar conclusiones.":""}</p>`);
+ graf($("g1"),x);calcula()}
+let plan=null;
+function calcula(){
+ const x=fila($("re").dataset.t),r=$("re"),v={cap:num($("cap").value,1)};for(const i of["pct","ent","st","ob"])v[i]=num($(i).value);
+ const p=S.plat;document.querySelectorAll("#pl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p==p));plan=null;
+ const mal=t=>r.innerHTML=`<p class="av">${t}</p>`;
+ if(Object.values(v).some(z=>!(z>0)))return mal("Revisa los números: todos deben ser mayores que cero.");
+ if(v.pct>100)return mal("La pérdida máxima no puede superar el 100 %.");
+ if(v.st>=v.ent||v.ob<=v.ent)return mal("El stop debe estar por debajo de la entrada y el objetivo por encima.");
+ S.cap=v.cap;S.pct=v.pct;guarda();
+ const max=v.cap*v.pct/100,cabe=n=>-neto(p,n,v.ent,v.st)<=max&&n*v.ent*(1+ITF)+P[p].c(n*v.ent)<=v.cap;
+ let a=0,b=Math.floor(v.cap/v.ent);while(a<b){const m=Math.ceil((a+b)/2);cabe(m)?a=m:b=m-1}
+ if(!a)return mal(`No cabe ni una acción: tu pérdida máxima es ${eu(max)}. Sube el capital o acerca el stop, solo si tiene sentido.`);
+ const n=a,pi=-neto(p,n,v.ent,v.st),ga=neto(p,n,v.ent,v.ob);
+ if(ga<=0)return mal("Con ese objetivo, los costes se comen toda la ganancia.");
+ plan={t:x.ticker,nombre:x.nombre,plat:p,n,ent:v.ent,stop:v.st,obj:v.ob};
+ const be=Object.keys(P).filter(q=>P[q].stop).sort((c,d)=>neto(d,n,v.ent,v.ob)-neto(c,n,v.ent,v.ob))[0];
+ r.innerHTML=`<p class="n">${p==be?"✓ La más barata con stop en bolsa española.":P[p].stop?`${P[be].n} sale más barata para esta operación.`:`No permite stop en bolsa española. Mejor ${P[be].n}.`}</p>
+ <div class="c"><div class="x"><span>Comprar</span><b>${nf(n,0)} acciones</b></div><div class="x"><span>Dinero necesario</span><b>${eu(n*v.ent*(1+ITF)+P[p].c(n*v.ent))}</b></div><div class="x"><span>Si salta el stop</span><b>${eu(-pi,1)}</b></div><div class="x"><span>Si llega al objetivo</span><b>${eu(ga,1)}</b></div></div>
+ <p>Ganas ${nf(ga/pi,2)}\u00a0€ por cada euro arriesgado. Debes acertar más del ${nf(100*pi/(pi+ga),0)}\u00a0% de las veces para no perder.</p><p class="n">Incluye comisiones y 0,2\u00a0% de impuesto de compra. No incluye cánones de bolsa, horquilla ni impuestos sobre ganancias. Si abre con un hueco a la baja, puedes perder más.</p>
+ <h2>3. Qué hacer en ${P[p].n}</h2>${x.estado=="señal"?"":'<p class="av">Hoy la regla no da entrada en este valor.</p>'}${pasos(p,plan)}<button class="p w" data-a="nueva">4. Anotar la operación</button>`}
+function pasos(p,o){
+ const q=o?{n:nf(o.n,0)+" acciones",e:pr(o.ent),s:pr(o.stop),b:pr(o.obj),v:`«${esc(o.nombre)}»`}:{n:"el número de acciones del plan",e:"tu precio de entrada",s:"tu precio de stop",b:"tu objetivo",v:"el valor"};
+ const obj={tr:`Para el objetivo (${q.b}), usa una orden <b>OCO</b> si te aparece: une stop y objetivo. Si no, deja solo el stop y crea una alerta de precio.`,ing:`Para el objetivo (${q.b}), mira si tienes la orden «stop beneficios-pérdidas». Si no, deja solo el stop y crea una alerta de precio.`}[p];
+ if(p=="myi")return`<ol><li>Busca ${q.v} en Acciones y ETF, mercado español.</li><li>Compra ${q.n} con orden <b>limitada</b> a ${q.e}.</li><li><b>Aquí no puedes poner stop en bolsa española.</b> Tendrías que vigilar tú el nivel ${q.s} y vender a mano.</li></ol><p class="n">Resérvala para fondos y largo plazo.</p>`;
+ return`<ol><li>Busca ${q.v} y comprueba que es la acción, no un derivado.</li><li>Compra ${q.n} con orden <b>limitada</b> a ${q.e}. Mejor en horario de bolsa, de 9:00 a 17:30 en Madrid.${p=="tr"?" Usa acciones enteras: las fracciones solo van a mercado.":""}</li><li>Cuando se ejecute, crea una <b>venta stop</b> a ${q.s} por las mismas acciones.</li><li><b>Cambia el vencimiento</b> a la fecha más lejana que te deje.${p=="tr"?" Suele venir puesto en hoy.":""}</li><li>${obj} No dejes dos ventas sueltas.</li></ol><p class="n">Los nombres de los menús pueden variar.</p>`}
+function formOp(o,titulo){
+ const i=(id,n,v,m="decimal")=>`<label>${n}<input id="${id}" inputmode="${m}" value="${v==null?"":String(v).replace(".",",")}"></label>`;
+ abre(`<div class="cab"><button data-a="cerrar">← Cancelar</button></div><h1>${titulo}</h1><p>${esc(o.nombre)}</p>${o.id?"":'<p class="n">Pon el precio y las acciones que de verdad se ejecutaron.</p>'}
+ <label>Tipo<select id="o_tipo"><option value="simulada">Simulada (practicar)</option><option value="real"${o.tipo=="real"?" selected":""}>Real (ya la he comprado)</option></select></label>
+ <div class="q">${i("o_n","Acciones",o.n)}${i("o_ent","Precio de compra (€)",o.ent)}${i("o_stop","Stop (€)",o.stop)}${i("o_obj","Objetivo (€)",o.obj)}<label>Fecha<input id="o_fecha" type="date" max="${hoyISO()}" value="${o.fecha||hoyISO()}"></label><label>Plataforma<select id="o_plat">${Object.keys(P).map(p=>`<option value="${p}"${p==o.plat?" selected":""}>${P[p].n}</option>`).join("")}</select></label></div>
+ <label class="ck"><input type="checkbox" id="o_puesto"${o.puesto?" checked":""}> He puesto el stop en la plataforma</label><p id="er" class="e" role="alert"></p><button class="p w" data-a="guardaOp">Guardar</button>${o.id?`<button class="w" data-a="borraOp">Borrar operación</button>`:""}`);
+ edita=o}
+let edita=null;
+function vOps(){
+ const ab=abiertas(),ce=S.ops.filter(o=>o.cierre).sort((a,b)=>b.cierre.fecha.localeCompare(a.cierre.fecha));
+ const res=t=>{const xs=ce.filter(o=>o.tipo==t).map(o=>neto(o.plat,o.n,o.ent,o.cierre.precio));return xs.length?`<div class="c"><div class="x"><span>${t=="real"?"Reales":"Simuladas"} cerradas: ${xs.length}</span><b>${eu(xs.reduce((a,b)=>a+b,0),1)}</b></div><p class="n">${nf(100*xs.filter(z=>z>0).length/xs.length,0)}\u00a0% con ganancia, con comisiones incluidas</p></div>`:""};
+ return`<h1>Mis operaciones</h1>${S.ops.length?"":'<p>Aún no hay ninguna. En «Hoy», abre un valor y toca «Anotar la operación». Puedes empezar con simuladas.</p>'}
+ ${ab.length?"<h2>Abiertas</h2>":""}${ab.map(o=>{const x=fila(o.t),hay=x&&x.fecha>=o.fecha;return`<div class="c"><div class="x"><b>${esc(o.nombre)}</b><b>${hay?eu(neto(o.plat,o.n,o.ent,x.cierre),1):"–"}</b></div><p class="n">${o.tipo=="real"?"Real":"Simulada"} · ${P[o.plat].n} · ${nf(o.n,o.n%1?2:0)} a ${pr(o.ent)} · ${fe(o.fecha)}</p>
+ <p>${hay?`Ahora ${pr(x.cierre)}. `:""}Stop ${pr(o.stop)}, objetivo ${pr(o.obj)}.</p>${o.tipo=="real"?`<label class="ck"><input type="checkbox" data-s="${esc(o.id)}"${o.puesto?" checked":""}> Stop puesto en la plataforma</label>`:""}<div class="seg"><button data-e="${esc(o.id)}">Editar</button><button class="p" data-c="${esc(o.id)}">Cerrar</button></div></div>`}).join("")}
+ ${ce.length?"<h2>Historial</h2>":""}${res("real")}${res("simulada")}${ce.map(o=>{const g=neto(o.plat,o.n,o.ent,o.cierre.precio);return`<button class="c" data-e="${esc(o.id)}"><span class="x"><b>${esc(o.nombre)}</b><b>${eu(g,1)}</b></span><span class="n">${o.tipo=="real"?"Real":"Simulada"} · ${fe(o.fecha)} a ${fe(o.cierre.fecha)} · ${pr(o.ent)} → ${pr(o.cierre.precio)}</span></button>`}).join("")}
+ ${S.ops.length?'<button class="w" data-a="csv">Descargar historial (CSV)</button>':""}`}
+function vGuia(){return`<h1>Guía</h1><h2>Tu rutina</h2><ol><li>Abre «Hoy» por la tarde, después del cierre.</li><li>Si no hay señal, no hagas nada.</li><li>Si la hay, abre el valor, mira noticias y ajusta tu riesgo.</li><li>Al día siguiente compra tú en la plataforma y pon el stop.</li><li>Anota la operación aquí.</li></ol>
+ <h2>Pasos por plataforma</h2><div class="seg" id="gp">${Object.keys(P).map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>${pasos(S.plat)}
+ <h2>Cuál usar</h2><table><tr><th>Plataforma</th><th>Por 1.000 €</th><th>Stop en España</th></tr>${Object.values(P).map(p=>`<tr><td>${p.n}</td><td>${eu(p.c(1000))}</td><td>${p.stop?"Sí":"No"}</td></tr>`).join("")}</table><p class="n">Tarifas consultadas en diciembre de 2026, sin cánones. Compruébalas antes de operar.</p>
+ <h2>Qué busca la regla</h2><ul><li>Cierre por encima de la media de ${C.media_larga} sesiones.</li><li>RSI que baja de ${C.rsi_entrada} y lo recupera.</li><li>Volumen superior a su media de ${C.volumen_media} sesiones.</li></ul><p>Sale si el RSI supera ${C.rsi_salida}, si cierra bajo la media, o en el stop o el objetivo.</p>
+ <h2>¿Aporta algo la regla?</h2><p class="n">Todos los valores a partes iguales. Rentabilidad anual y peor caída. Reservado: desde el ${fe(D.corte)}.</p>${tabla(D.global)}<p class="n">Si «Regla» no mejora a «Mantener» en rentabilidad o en caída, no aporta. El dinero sin invertir cuenta al 0\u00a0%. La lista actual de valores hace que el pasado salga mejor de lo que fue. La regla es un ejemplo, no una recomendación de compra.</p>`}
+function vCopia(){return`<h1>Copias</h1><p>${S.copia?`Última copia: ${new Date(S.copia).toLocaleDateString("es-ES")}. `:"Aún no has hecho ninguna copia. "}${S.cambios?`${S.cambios==1?"Hay 1 cambio":`Hay ${S.cambios} cambios`} sin copiar.`:"Está todo al día."}</p>
+ <p class="n">Tus operaciones solo se guardan en este móvil y este navegador. Si borras sus datos o cambias de móvil, solo las recuperas con una copia. Te lo recordaré cada 7 días o 5 cambios.</p>
+ <button class="p w" data-a="copiar">Guardar copia</button><button class="w" data-a="restaurar">Restaurar una copia</button>
+ <h2>Descargas</h2><button class="w" data-a="csv"${S.ops.length?"":" disabled"}>Mis operaciones (CSV)</button><button class="w" data-a="csvs">Señales del último año (CSV)</button>
+ <h2>Tener la app en el móvil</h2><p><b>iPhone:</b> en Safari, Compartir y «Añadir a pantalla de inicio». <b>Android:</b> en Chrome, menú y «Añadir a pantalla de inicio».</p><p class="n">Hazlo antes de anotar operaciones y entra siempre desde ese icono: en iPhone, Safari y el icono guardan datos separados.</p>`}
+
+async function baja(nombre,txt,tipo){
+ const f=new File([txt],nombre,{type:tipo});
+ if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return true}catch(e){if(e.name=="AbortError")return false}
+ const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
+const cel=v=>{v=typeof v=="number"?String(v).replace(".",","):String(v??"");if(/^[=+@]/.test(v)||/^-\D/.test(v))v="'"+v;return/[;"\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+const csv=xs=>"\ufeff"+xs.map(r=>r.map(cel).join(";")).join("\r\n");
+const red=x=>Math.round(x*100)/100;
+const A={
+ cerrar:()=>$("d").close(),
+ fav:b=>{const t=b.dataset.t;S.fav=S.fav.includes(t)?S.fav.filter(z=>z!=t):[...S.fav,t];guarda(1);b.textContent=S.fav.includes(t)?"★ En mi lista":"☆ Añadir a mi lista"},
+ nueva:()=>plan&&formOp({...plan},"Anotar operación"),
+ guardaOp:()=>{const o={n:num($("o_n").value,1),ent:num($("o_ent").value),stop:num($("o_stop").value),obj:num($("o_obj").value),fecha:$("o_fecha").value};
+  if(![o.n,o.ent,o.stop,o.obj].every(z=>z>0)||!o.fecha)return $("er").textContent="Revisa los números y la fecha.";
+  if(o.fecha>hoyISO())return $("er").textContent="La fecha no puede ser futura.";
+  if(edita.cierre&&o.fecha>edita.cierre.fecha)return $("er").textContent="La compra no puede ser posterior al cierre.";
+  if(o.obj<=o.stop)return $("er").textContent="El objetivo debe estar por encima del stop.";
+  Object.assign(o,{tipo:$("o_tipo").value,plat:$("o_plat").value,puesto:$("o_puesto").checked});
+  if(edita.id)Object.assign(S.ops.find(z=>z.id==edita.id),o);else S.ops.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:edita.t,nombre:edita.nombre,cierre:null,...o});
+  guarda(1);vista="ops";$("d").close();scrollTo(0,0)},
+ borraOp:()=>{if(confirm(`¿Borrar la operación de ${edita.nombre}? No se puede deshacer.`)){S.ops=S.ops.filter(o=>o.id!=edita.id);guarda(1);$("d").close()}},
+ guardaCierre:()=>{const p=num($("c_p").value),f=$("c_f").value;if(!(p>0)||!f||f<edita.fecha||f>hoyISO())return $("er").textContent="Revisa el precio y la fecha: no puede ser anterior a la compra ni futura.";S.ops.find(o=>o.id==edita.id).cierre={precio:p,fecha:f};guarda(1);$("d").close()},
+ copiar:async()=>{const c={...S,cambios:0,copia:Date.now()};if(await baja(`vigia-copia-${hoyISO()}.json`,JSON.stringify(c,null,1),"application/json")){S.copia=c.copia;S.cambios=0;guarda();pinta()}},
+ restaurar:()=>$("fi").click(),
+ csv:()=>baja(`vigia-operaciones-${hoyISO()}.csv`,csv([["Tipo","Valor","Ticker","Plataforma","Fecha compra","Acciones","Precio compra","Stop","Objetivo","Fecha venta","Precio venta","Resultado neto estimado"],...S.ops.map(o=>[o.tipo,o.nombre,o.t,P[o.plat].n,o.fecha,o.n,o.ent,o.stop,o.obj,o.cierre?.fecha,o.cierre?.precio,o.cierre?red(neto(o.plat,o.n,o.ent,o.cierre.precio)):""])]),"text/csv"),
+ csvs:()=>baja(`vigia-senales-${D.ultima}.csv`,csv([...(D.demo?[["DEMO: datos inventados"]]:[]),["Fecha","Valor","Ticker","Cierre ajustado ese día","Último cierre"],...D.filas.flatMap(x=>x.e.map(i=>[x.f[i],x.nombre,x.ticker,x.c[i],x.cierre])).sort((a,b)=>b[0].localeCompare(a[0]))]),"text/csv")};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.a)A[d.a](b);else if(d.v){vista=d.v;pinta();scrollTo(0,0)}else if(d.f){filtro=d.f;lista()}else if(d.t)detalle(d.t);
+ else if(d.p){S.plat=d.p;guarda();$("d").open?calcula():pinta()}
+ else if(d.e)formOp(S.ops.find(o=>o.id==d.e),"Editar operación");
+ else if(d.c){edita=S.ops.find(o=>o.id==d.c);const x=fila(edita.t);abre(`<div class="cab"><button data-a="cerrar">← Cancelar</button></div><h1>Cerrar operación</h1><p>${esc(edita.nombre)}</p>${edita.tipo=="real"?'<p class="n">Vende antes en tu plataforma y cancela el stop si sigue activo.</p>':""}<div class="q"><label>Precio de venta (€)<input id="c_p" inputmode="decimal" value="${edita.tipo=="simulada"&&x?String(x.cierre).replace(".",","):""}"></label><label>Fecha<input id="c_f" type="date" min="${edita.fecha}" max="${hoyISO()}" value="${hoyISO()}"></label></div><p id="er" class="e" role="alert"></p><button class="p w" data-a="guardaCierre">Guardar</button>`)}});
+document.addEventListener("input",e=>{if(e.target.id=="bu"){busca=e.target.value;lista()}else if(e.target.closest("#ca"))calcula()});
+document.addEventListener("change",e=>{const i=e.target.dataset?.s;if(i){S.ops.find(o=>o.id==i).puesto=e.target.checked;guarda(1)}});
+$("d").addEventListener("close",pinta);
+$("fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let n;try{n=sanear(JSON.parse(await f.text()))}catch(x){return alert("Este archivo no es una copia válida de Vigía. No se ha cambiado nada.")}
+ if(confirm(`La copia tiene ${n.ops.length} operaciones y ahora hay ${S.ops.length}. ¿Sustituir lo que hay en este móvil?`)){S=n;guarda();pinta()}};
+function graf(el,x){
+ const W=Math.max(280,el.clientWidth),H=200,L=2,R=48,T=10,B=22,n=x.f.length,ss=[x.c,x.m],v=ss.flat().filter(y=>y!=null);let a=Math.min(...v),b=Math.max(...v),m=(b-a)*.06||1;a-=m;b+=m;
+ const X=i=>L+i*(W-L-R)/(n-1),Y=y=>T+(b-y)*(H-T-B)/(b-a);let h=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Precio de ${esc(x.nombre)} y su media, último año">`;
+ [0,1,2,3].map(i=>a+m+(b-a-2*m)*i/3).forEach(y=>h+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--l)"/><text x="${W-R+6}" y="${Y(y)+4}">${nf(y,b<10?2:1)}</text>`);
+ [0,n>>1,n-1].forEach((i,k)=>h+=`<text x="${X(i)}" y="${H-5}" text-anchor="${["start","middle","end"][k]}">${x.f[i].slice(5,7)}/${x.f[i].slice(2,4)}</text>`);
+ ss.forEach((s,j)=>{let p="",on=0;s.forEach((y,i)=>{if(y==null){on=0;return}p+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(y).toFixed(1);on=1});h+=`<path d="${p}" fill="none" stroke="var(--${j?"b":"a"})" stroke-width="2" stroke-linejoin="round"/>`});
+ x.e.forEach(i=>h+=`<circle cx="${X(i)}" cy="${Y(x.c[i])}" r="5" fill="var(--t)" stroke="var(--p)" stroke-width="2"/>`);
+ el.innerHTML=h+`<line class="cr" y1="${T}" y2="${H-B}" stroke="var(--t2)" visibility="hidden"/></svg><div class="tip"></div>`;
+ const svg=el.firstChild,cr=svg.querySelector(".cr"),tip=el.lastChild;
+ svg.onpointermove=svg.onpointerdown=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-L)/(W-L-R)*(n-1))));cr.setAttribute("x1",X(i));cr.setAttribute("x2",X(i));cr.setAttribute("visibility","visible");
+  tip.textContent=`${fe(x.f[i])}\nPrecio: ${pr(x.c[i])}\nMedia: ${x.m[i]==null?"–":pr(x.m[i])}\nRSI: ${nf(x.r[i],0)}${x.e.includes(i)?"\nSeñal":""}`;tip.style.display="block";tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,X(i)+(i>n/2?-tip.offsetWidth-10:10)))+"px"};
+ svg.onpointerleave=()=>{cr.setAttribute("visibility","hidden");tip.style.display="none"}}
+(async()=>{try{D=INLINE||await(await fetch("datos.json",{cache:"no-store"})).json()}catch(e){return $("m").innerHTML="<h1>Vigía IBEX</h1><p>No he podido cargar los datos. Comprueba la conexión y vuelve a abrir la app. Tus operaciones siguen guardadas.</p>"}
+ C=D.cfg;K=D.demo?"vigia-demo":"vigia";S=base();let g=null;try{g=localStorage.getItem(K)}catch(e){aviso="El navegador no deja guardar datos."}
+ if(g)try{S=sanear(JSON.parse(g))}catch(e){try{localStorage.setItem(K+"-dañado",g)}catch(_){}aviso="No he podido leer tus operaciones guardadas. Restaura tu última copia."}
+ navigator.storage?.persist?.();document.querySelector("nav").hidden=false;pinta()})();
+</script></body></html>

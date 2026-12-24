@@ -1,0 +1,14 @@
+{
+  "media_larga": 200,
+  "rsi_periodo": 14,
+  "rsi_entrada": 40,
+  "rsi_salida": 70,
+  "volumen_media": 20,
+  "atr_periodo": 14,
+  "atr_stop": 2.5,
+  "objetivo_r": 2,
+  "coste_compra_pct": 0.35,
+  "coste_venta_pct": 0.15,
+  "anios_datos": 12,
+  "anios_reservados": 3
+}
