@@ -63,10 +63,15 @@ def sentido(t, tema):
     return 0 if s == b or re.search(DUDA, t, re.I) else 1 if s else -1
 
 
+CASAS = {"GS", "MS", "JPM", "BAC", "C", "BARC.L", "DBK.DE", "HSBA.L", "BLK", "WFC"}
+
+
 def clasificar(titulo, empresas):
     v = [t for t, p in empresas.items() if re.search(p, titulo)]
     for tema, patron, pide in TEMAS:
         if re.search(patron, titulo, 0 if tema in ("ia", "divisa", "defensa") else re.I) and (v or not pide):
+            if tema == "analistas":     # el banco que opina no es el protagonista
+                v = [t for t in v if t not in CASAS] or v
             return v, tema, sentido(titulo, tema) if tema in CON_SENTIDO else 0
     return v, None, 0
 

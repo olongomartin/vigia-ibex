@@ -601,6 +601,14 @@ def main():
     if not DEMO:
         for n in json.loads((DIR / "sitio/noticias.json").read_text(encoding="utf-8"))["n"]:
             print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])
+    for m, d in datos["mer"].items():
+        fm = [x for x in filas if x["mer"] == m]
+        print("MERCADO", m, len(fm), d["ultima"], "fuera de calendario", sum("f" in x for x in fm), "índice", (d.get("indice") or {}).get("cierre"),
+              "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
+    print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
+    if not DEMO and (DIR / "sitio/precios.json").exists():
+        p = json.loads((DIR / "sitio/precios.json").read_text(encoding="utf-8"))["p"]
+        print("DESCUADRES", [(x["ticker"], x["cierre"], p[x["ticker"]]) for x in filas if x["ticker"] in p and abs(p[x["ticker"]][0] / x["cierre"] - 1) > .12])
     print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
           "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"),
           "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]),
