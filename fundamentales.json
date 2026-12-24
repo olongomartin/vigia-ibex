@@ -1,0 +1,848 @@
+{
+"ACS.MC": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 25.0,
+"margen": 2.0,
+"crece": 19.4,
+"deuda": 242,
+"pe": 17.4,
+"div": 2.65,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ACX.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 4.5,
+"margen": 2.0,
+"crece": 12.4,
+"deuda": 109,
+"pe": 10.2,
+"div": 3.95,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"AENA.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 25.8,
+"margen": 34.3,
+"crece": 11.5,
+"deuda": 82,
+"pe": 17.4,
+"div": 3.85,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"AMS.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 26.4,
+"margen": 19.9,
+"crece": 6.4,
+"deuda": 70,
+"pe": 16.0,
+"div": 2.45,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ANA.MC": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 10.4,
+"margen": 1.6,
+"crece": 4.0,
+"deuda": 226,
+"pe": 17.5,
+"div": 3.07,
+"trim": "2026-06-30",
+"dia": "2026-12-24"
+},
+"BBVA.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.8,
+"margen": 32.6,
+"crece": 18.4,
+"deuda": null,
+"pe": 9.3,
+"div": 4.47,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"BKT.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.6,
+"margen": 41.1,
+"crece": 5.5,
+"deuda": null,
+"pe": 9.1,
+"div": 4.96,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"CABK.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 16.5,
+"margen": 40.6,
+"crece": 7.7,
+"deuda": null,
+"pe": 10.0,
+"div": 4.79,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"CLNX.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "flojos",
+"roe": -2.2,
+"margen": -7.5,
+"crece": 30.1,
+"deuda": 169,
+"pe": -404.2,
+"div": 2.8,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"COL.MC": {
+"ok": {
+"roe": null,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 75.2,
+"crece": -5.5,
+"deuda": 75,
+"pe": 13.5,
+"div": 6.3,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ELE.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 27.2,
+"margen": 10.9,
+"crece": 27.0,
+"deuda": 135,
+"pe": 18.3,
+"div": 3.55,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ENG.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 11.9,
+"margen": 30.1,
+"crece": -9.1,
+"deuda": 132,
+"pe": 15.4,
+"div": 5.57,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"FDR.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.5,
+"margen": 7.2,
+"crece": 15.0,
+"deuda": 79,
+"pe": 12.2,
+"div": 3.52,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"FER.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 11.6,
+"margen": 6.1,
+"crece": 5.2,
+"deuda": 144,
+"pe": 49.7,
+"div": 2.54,
+"trim": "2026-06-30",
+"dia": "2026-12-24"
+},
+"GRF.MC": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 7.3,
+"margen": 6.4,
+"crece": 9.4,
+"deuda": 112,
+"pe": 9.3,
+"div": 2.36,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"IAG.MC": {
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 8.6,
+"crece": 4.5,
+"deuda": 161,
+"pe": 7.7,
+"div": 1.86,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"IBE.MC": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 9.5,
+"margen": 14.7,
+"crece": 15.9,
+"deuda": 102,
+"pe": 21.3,
+"div": 2.85,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"IDR.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 26.3,
+"margen": 7.7,
+"crece": 22.7,
+"deuda": 60,
+"pe": 21.3,
+"div": 0.42,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ITX.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 34.0,
+"margen": 15.6,
+"crece": 9.7,
+"deuda": 31,
+"pe": 25.2,
+"div": 2.02,
+"trim": "2026-10-31",
+"dia": "2026-12-24"
+},
+"LOG.MC": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 43.6,
+"margen": 2.0,
+"crece": 2.0,
+"deuda": 51,
+"pe": 14.6,
+"div": 5.41,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"MAP.MC": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.4,
+"margen": 3.9,
+"crece": 43.1,
+"deuda": 28,
+"pe": 9.7,
+"div": 4.65,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"MRL.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 10.0,
+"margen": 145.3,
+"crece": -0.6,
+"deuda": 57,
+"pe": 20.2,
+"div": 3.48,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"MTS.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 1.8,
+"margen": 1.6,
+"crece": 5.2,
+"deuda": 24,
+"pe": 10.1,
+"div": 0.92,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"NTGY.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 23.7,
+"margen": 10.4,
+"crece": 14.1,
+"deuda": 163,
+"pe": 14.5,
+"div": 5.58,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"PUIG.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 15.6,
+"margen": 11.4,
+"crece": 2.4,
+"deuda": 44,
+"pe": 18.0,
+"div": 1.95,
+"trim": "2026-06-30",
+"dia": "2026-12-24"
+},
+"RED.MC": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 9.8,
+"margen": 30.0,
+"crece": 9.2,
+"deuda": 101,
+"pe": 17.6,
+"div": 4.71,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"REP.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 21.1,
+"margen": 9.4,
+"crece": 51.8,
+"deuda": 43,
+"pe": 5.6,
+"div": 3.99,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ROVI.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 28.7,
+"margen": 24.8,
+"crece": 26.4,
+"deuda": 13,
+"pe": 20.5,
+"div": 1.39,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"SAB.MC": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": null,
+"precio": true
+},
+"nota": "regulares",
+"roe": 8.9,
+"margen": 41.6,
+"crece": -15.1,
+"deuda": null,
+"pe": 10.2,
+"div": 2.04,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"SAN.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.1,
+"margen": 32.6,
+"crece": 8.8,
+"deuda": null,
+"pe": 8.7,
+"div": 2.39,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"SCYR.MC": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 12.0,
+"margen": 2.8,
+"crece": 14.0,
+"deuda": 414,
+"pe": 19.7,
+"div": 3.25,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"SLR.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.9,
+"margen": 47.3,
+"crece": -3.9,
+"deuda": 141,
+"pe": 8.1,
+"div": 0.0,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"TEF.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": -7.3,
+"margen": -7.8,
+"crece": -5.9,
+"deuda": 222,
+"pe": 9.3,
+"div": 3.99,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"TRE.MC": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 28.2,
+"margen": 2.5,
+"crece": -6.4,
+"deuda": 189,
+"pe": 10.7,
+"div": 0.0,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"UNI.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.1,
+"margen": 32.8,
+"crece": 6.8,
+"deuda": null,
+"pe": 10.9,
+"div": 4.79,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"VIS.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.1,
+"margen": 12.7,
+"crece": 5.5,
+"deuda": 40,
+"pe": 14.2,
+"div": 6.04,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"CAF.MC": {
+"ok": {
+"roe": null,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 3.6,
+"crece": 13.2,
+"deuda": 89,
+"pe": 11.4,
+"div": 2.12,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"CIE.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.7,
+"margen": 8.3,
+"crece": 6.5,
+"deuda": 44,
+"pe": 9.7,
+"div": 4.05,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"TUB.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": -12.0,
+"margen": -8.0,
+"crece": -7.5,
+"deuda": 128,
+"pe": 14.1,
+"div": 1.88,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"EBRO.MC": {
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 7.1,
+"crece": 0.7,
+"deuda": 24,
+"pe": 12.7,
+"div": 5.74,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ANE.MC": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "flojos",
+"roe": 3.3,
+"margen": 5.5,
+"crece": -34.4,
+"deuda": 83,
+"pe": 29.7,
+"div": 0.15,
+"trim": "2026-06-30",
+"dia": "2026-12-24"
+},
+"ALM.MC": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 4.0,
+"margen": 5.1,
+"crece": 9.8,
+"deuda": 18,
+"pe": 20.6,
+"div": 1.76,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"MEL.MC": {
+"ok": {
+"roe": null,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": null,
+"margen": 3.9,
+"crece": 7.0,
+"deuda": 195,
+"pe": 14.7,
+"div": 1.49,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"VID.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 12.9,
+"margen": 14.4,
+"crece": 1.2,
+"deuda": 27,
+"pe": 14.4,
+"div": 1.7,
+"trim": "2026-06-30",
+"dia": "2026-12-24"
+},
+"PHM.MC": {
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 31.5,
+"margen": 28.8,
+"crece": 52.6,
+"deuda": 30,
+"pe": 19.9,
+"div": 1.88,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"GEST.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "flojos",
+"roe": 9.2,
+"margen": 1.7,
+"crece": -0.1,
+"deuda": 95,
+"pe": 7.4,
+"div": 1.54,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+},
+"ENC.MC": {
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "flojos",
+"roe": -8.1,
+"margen": -5.4,
+"crece": 19.6,
+"deuda": 127,
+"pe": 56.9,
+"div": 0.0,
+"trim": "2026-09-30",
+"dia": "2026-12-24"
+}
+}
