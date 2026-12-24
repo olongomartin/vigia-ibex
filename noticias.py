@@ -15,6 +15,7 @@ ALIAS = {"SAN.MC": r"(?<!en )(?<!de )Santander", "SAB.MC": r"(?<!en )(?<!de )Sab
          "MRL.MC": r"Merlin", "MEL.MC": r"Meliá", "CIE.MC": r"CIE Automotive|CIE\b", "COL.MC": r"(?:Inmobiliaria )?Colonial"}
 # (tema, patrón, ¿necesita que se nombre una empresa de la lista?). Gana el primero que encaja.
 TEMAS = [
+    ("cripto", r"bitcoin|ethereum|cripto(?!graf)|\bMiCA\b|Binance|Bit2Me", False),
     ("opa", r"\bopas?\b|\bOPAS?\b|oferta (?:pública|en firme)|fusión|fusionar|operación corporativa|\badquiere|adquisición", True),
     ("banca_imp", r"(?:impuesto|gravamen|tasa).{0,25}banca|banca.{0,25}(?:impuesto|gravamen)", False),
     ("tipos", r"tipos de inter[eé]s|(?:sub|baj|recort)\w* (?:de |los |sus )*tipos|(?:BCE|Fed|Reserva Federal).{0,60}tipos|tipos.{0,40}(?:BCE|Fed)", False),
@@ -87,7 +88,7 @@ def leer(url):
 def recoger(valores, horas=96, maximo=28):
     empresas = {v["ticker"]: ALIAS.get(v["ticker"], re.escape(v["nombre"])) for v in valores if v["sector"]}
     empresas = {t: rf"\b(?:{p})(?!\w)" if not p.startswith("(?<") else rf"{p}(?!\w)" for t, p in empresas.items()}
-    ahora, sal, vistos, fallos, resumen = datetime.now(timezone.utc), [], [], [], 0
+    ahora, sal, vistos, fallos, resumen, cri = datetime.now(timezone.utc), [], [], [], 0, 0
     todas = []
     for fuente, url in FUENTES:
         try:
@@ -110,7 +111,11 @@ def recoger(valores, horas=96, maximo=28):
             resumen += 1
             if resumen > 3 or dias > 1.5:
                 continue
+        if tema == "cripto":
+            cri += 1
+            if cri > 5:
+                continue
         vistos.append(pal)
-        peso = (2 if v else 0) + (0 if not tema else 3 if tema == "mercado" else 1 if tema in SUAVES else 2.5) - 1.2 * dias
+        peso = (2 if v else 0) + (0 if not tema else 3 if tema == "mercado" else 1 if tema in SUAVES else 1.5 if tema == "cripto" else 2.5) - 1.2 * dias
         sal.append((peso, dict(t=t[:180], u=u, f=f.astimezone(timezone.utc).isoformat(timespec="minutes"), s=fuente, v=v[:4], tema=tema, d=d)))
     return [x for _, x in sorted(sal, key=lambda z: -z[0])[:maximo]], fallos      # de más a menos relevante
