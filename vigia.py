@@ -1,7 +1,8 @@
 """Vigía IBEX: calcula señales y backtest y prepara la web en sitio/. No envía órdenes.
 Uso: python vigia.py          datos reales de Yahoo Finance
+     python vigia.py --precios   solo últimos precios, durante la sesión
      python vigia.py --demo   precios inventados, sin conexión ni avisos"""
-import csv, json, os, shutil, sys, time, urllib.parse, urllib.request
+import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -28,10 +29,13 @@ def limpiar(df, ahora=None, cripto=False):
 
 def descargar(ticker, cripto=False):
     import yfinance as yf
+    indice = ticker.startswith("^")
     # Precios ajustados por dividendos y splits; el último cierre es el real.
     for intento in range(3):
         try:
             df = yf.Ticker(ticker).history(period=f"{CFG['anios_datos']}y", auto_adjust=True)
+            if indice:              # Yahoo no siempre da volumen de los índices
+                df["Volume"] = 1
             if len(df):
                 return limpiar(df, cripto=cripto)
             error = "sin precios (¿ticker correcto?)"
@@ -222,6 +226,71 @@ def puntuar(ds):
     return p
 
 
+def bajadas(ds):
+    """Valores fuertes que bajan, por motivo. Solo informa: en el histórico no mejoró con claridad a la lista."""
+    panel = lambda k: pd.DataFrame({t: d[k] for t, d in ds.items()}).sort_index()
+    C, M = panel("Close").ffill(), panel("media")
+    fuerte = panel("fuerza").rank(axis=1, pct=True).iloc[-1] > .5
+    r5 = C.iloc[-1] / C.iloc[-6] - 1
+    mercado = r5.median()
+    cae = C.iloc[-1] / C.iloc[-60:].max() - 1
+    venia = (C.iloc[-6] > M.iloc[-6]) & fuerte
+    sana = (C.iloc[-1] > M.iloc[-1]) & panel("h_cruce").iloc[-1].eq(True) & fuerte
+    res = {}
+    for t in C:
+        if venia[t] and mercado <= -.03 and r5[t] < 0 and r5[t] - mercado >= -.03: tipo = "mercado"
+        elif venia[t] and mercado > -.03 and r5[t] - mercado <= -.07: tipo = "propia"
+        elif sana[t] and -.15 <= cae[t] <= -.05: tipo = "retroceso"
+        else: continue
+        res[t] = dict(tipo=tipo, cae=round(cae[t] * 100, 1), r5=round(r5[t] * 100, 1), gira=bool(C[t].iloc[-1] > C[t].iloc[-2]))
+    return res, round(mercado * 100, 1)
+
+
+# ---------- fundamentales
+def evaluar(q):
+    """Cinco comprobaciones sencillas. None = Yahoo no da el dato o no aplica al sector."""
+    n = lambda k: q.get(k) if isinstance(q.get(k), (int, float)) and np.isfinite(q.get(k)) else None
+    roe, mar, cre, deu, pe = (n(k) for k in ("returnOnEquity", "profitMargins", "revenueGrowth", "debtToEquity", "forwardPE"))
+    sector = q.get("sector")
+    tope = 150 if sector in ("Utilities", "Real Estate") else 100
+    ok = dict(roe=None if roe is None else roe >= .10, margen=None if mar is None else mar >= .05,
+              crece=None if cre is None else cre > 0,
+              deuda=None if deu is None or sector == "Financial Services" else deu < tope,
+              precio=None if pe is None else 0 < pe <= 20)
+    hay = [x for x in ok.values() if x is not None]
+    r = sum(hay) / len(hay) if hay else 0
+    nota = None if len(hay) < 4 else "buenos" if r >= .75 else "regulares" if r >= .5 else "flojos"
+    pct = lambda x: None if x is None else round(x * 100, 1)
+    trim = n("mostRecentQuarter")
+    return dict(ok=ok, nota=nota, roe=pct(roe), margen=pct(mar), crece=pct(cre), deuda=None if deu is None else round(deu),
+                pe=None if pe is None else round(pe, 1), div=n("dividendYield"),
+                trim=str(pd.Timestamp(trim, unit="s").date()) if trim else None)
+
+
+def fundamentales(tickers):
+    """Se renuevan cada 3 días. Si Yahoo falla, se conservan los últimos."""
+    if DEMO:
+        r = np.random.default_rng(5)
+        return {t: evaluar(dict(returnOnEquity=r.uniform(0, .25), profitMargins=r.uniform(0, .2), revenueGrowth=r.uniform(-.1, .2),
+                                debtToEquity=r.uniform(20, 180), forwardPE=r.uniform(8, 30), dividendYield=round(r.uniform(0, 6), 2),
+                                sector="Industrials", mostRecentQuarter=1790726400)) for t in tickers}
+    import yfinance as yf
+    f = DIR / "fundamentales.json"
+    guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    hoy = pd.Timestamp(datetime.now(MADRID).date())
+    for t in tickers:
+        if t in guardado and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3:
+            continue
+        try:
+            q = yf.Ticker(t).info
+            if q.get("marketCap"):
+                guardado[t] = dict(evaluar(q), dia=str(hoy.date()))
+        except Exception as e:
+            print(f"fundamentales {t}: {type(e).__name__}")
+    f.write_text(json.dumps(guardado, ensure_ascii=False, indent=0), encoding="utf-8")
+    return guardado
+
+
 # ---------- análisis ----------
 def analizar(ticker, nombre, df):
     if len(df) < CFG["maximo_sesiones"] + 60:
@@ -249,10 +318,89 @@ def analizar(ticker, nombre, df):
 
 
 def cripto(df, nombre):
-    """Solo seguimiento: posición frente a su media, sin señal de entrada."""
-    c, m = df.Close.iloc[-1], df.Close.rolling(CFG["media_larga"]).mean().iloc[-1]
-    return dict(nombre=nombre, fecha=str(df.index[-1].date()), cierre=round(float(c), 2),
-                dia=round(float(c / df.Close.iloc[-2] - 1) * 100, 2), dist=round(float(c / m - 1) * 100, 1))
+    """Bitcoin frente a su media. Regla de prueba: dentro solo si el cierre anterior superó la media, 0,2 % por cambio."""
+    c = df.Close
+    m = c.rolling(CFG["media_larga"]).mean()
+    dentro = (c > m).astype(float).shift().fillna(0)
+    r = c.pct_change().fillna(0)
+    est = (1 + r * dentro) * (1 - .002 * dentro.diff().abs().fillna(0)) - 1
+
+    def med(x):
+        eq = (1 + x).cumprod()
+        return dict(anual=round((eq.iloc[-1] ** (365.25 / len(x)) - 1) * 100, 1),
+                    caida=round((eq / np.maximum(eq.cummax(), 1) - 1).min() * 100, 1))
+    vale = m.notna()
+    tramo = lambda f: dict(regla=med(est[f & vale]), mantener=med(r[f & vale])) if (f & vale).sum() > 200 else None
+    signo = c > m
+    cambio = signo.ne(signo.shift())
+    n = df.index[-366:]
+    lista = lambda x, k: [None if pd.isna(y) else round(float(y), k) for y in x[n]]
+    return dict(nombre=nombre, ticker="BTC-EUR", fecha=str(df.index[-1].date()), cierre=round(float(c.iloc[-1]), 2),
+                dia=round(float(c.iloc[-1] / c.iloc[-2] - 1) * 100, 2), dist=round(float(c.iloc[-1] / m.iloc[-1] - 1) * 100, 1),
+                media=round(float(m.iloc[-1])), desde=str(df.index[cambio][-1].date()), dmax=round(float(c.iloc[-1] / c.max() - 1) * 100, 1),
+                f=[str(x.date()) for x in n], c=lista(c, 0), m=lista(m, 0), e=[], niv=dict(res=None, sop=None),
+                bt=[[str(c.index[vale][0].year) + "-2020", tramo(c.index < "2021")], ["2021-" + str(c.index[-1].year), tramo(c.index >= "2021")]])
+
+
+def resumen_indice(df, nombre):
+    n = df.iloc[-260:]
+    return dict(nombre=nombre, fecha=str(n.index[-1].date()), cierre=round(float(n.Close.iloc[-1]), 1),
+                dia=round(float(n.Close.iloc[-1] / n.Close.iloc[-2] - 1) * 100, 2),
+                f=[str(x.date()) for x in n.index], c=[round(float(x), 1) for x in n.Close])
+
+
+def montar_web():
+    """Copia la app a sitio/ con su versión: la huella del código, para que el móvil sepa si está anticuado."""
+    shutil.copytree(DIR / "web", DIR / "sitio", dirs_exist_ok=True)
+    html = (DIR / "web/index.html").read_text(encoding="utf-8")
+    v = hashlib.sha256(html.encode()).hexdigest()[:7]
+    assert html.count("__HUELLA__") == 1
+    (DIR / "sitio/index.html").write_text(html.replace("__HUELLA__", v), encoding="utf-8")
+    (DIR / "sitio/version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
+
+
+def guardar_noticias(valores):
+    if DEMO:
+        f = datetime.now(MADRID).isoformat(timespec="minutes")
+        ej = [("El BCE sube los tipos (titular inventado)", [], "tipos", 1), ("Iberdrola eleva su beneficio (titular inventado)", ["IBE.MC"], "resultados", 1),
+              ("Nuevo arancel a la industria (titular inventado)", [], "aranceles", 0), ("Las Bolsas cierran con alzas (titular inventado)", [], "mercado", 0), ("Bitcoin pierde terreno (titular inventado)", [], "cripto", 0)]
+        return dict(hora=f, n=[dict(t=t, u="https://example.com", f=f, s="Demo", v=v, tema=k, d=d) for t, v, k, d in ej])
+    try:
+        import noticias
+        n, fallos = noticias.recoger(valores)
+        print(f"{len(n)} noticias", fallos)
+        return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=n)
+    except Exception as e:      # sin noticias, la app sigue funcionando
+        print(f"::warning::Noticias: {type(e).__name__} {e}")
+        return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=[])
+
+
+def escribe_noticias(valores):
+    (DIR / "sitio/noticias.json").write_text(json.dumps(guardar_noticias(valores), ensure_ascii=False), encoding="utf-8")
+
+
+def precios():
+    """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
+    import yfinance as yf
+    with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
+        valores = list(csv.DictReader(fh))
+    tks = [v["ticker"].strip() for v in valores]
+    df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+    p = {}
+    for t in tks:
+        try:
+            c = df[t]["Close"].dropna()
+            h = c.index[-1].tz_convert(MADRID)
+            p[t] = [round(float(c.iloc[-1]), 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
+        except (KeyError, IndexError):
+            pass
+    print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
+    if len(p) < len(tks) / 2:
+        sys.exit("Faltan demasiados precios: no se publica nada")
+    montar_web()
+    hora = datetime.now(MADRID).isoformat(timespec="minutes")
+    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, p=p)), encoding="utf-8")
+    escribe_noticias(valores)
 
 
 # ---------- telegram (opcional) ----------
@@ -278,16 +426,19 @@ def aviso(x):
 def main():
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
-    filas, ds, fallos, btc = [], {}, [], None
+    filas, ds, fallos, btc, ind = [], {}, [], None, None
     for i, v in enumerate(valores):
         t, nombre, es_cripto = v["ticker"].strip(), v["nombre"].strip(), v["grupo"].strip() == "Cripto"
         try:
             df = inventar(i) if DEMO else descargar(t, es_cripto)
+            if t.startswith("^"):
+                ind = resumen_indice(df, nombre)
+                continue
             if es_cripto:
                 btc = cripto(df, nombre)
                 continue
             fila, ds[t] = analizar(t, nombre, df)
-            filas.append(dict(fila, grupo=v["grupo"].strip()))
+            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip()))
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")
     if not filas:
@@ -297,21 +448,28 @@ def main():
     hoy = datetime.now(MADRID)
     ultima = max(x["fecha"] for x in filas)
     puntos = puntuar(ds)
+    baja, mercado = bajadas(ds)
+    fund = fundamentales([x["ticker"] for x in filas])
     for x in filas:
         dia = pd.Timestamp(ultima)
+        x["baja"] = baja.get(x["ticker"]) if x["fecha"] == ultima else None
+        x["fund"] = fund.get(x["ticker"])
         x["hot"] = [k for k, m in puntos.items() if x["fecha"] == ultima and m.at[dia, x["ticker"]]]
     for x in filas:             # un valor sin cotizar no puede dar señal con datos viejos
         if x["estado"] == "señal" and x["fecha"] != ultima:
             x["estado"] = "tendencia"
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), ultima=ultima,
-                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, **{"global": global_})
+                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, mercado=mercado, indice=ind, gen=hoy.isoformat(timespec="minutes"), **{"global": global_})
+    if DEMO:
+        datos["noticias"] = guardar_noticias(valores)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
         (DIR / "demo.html").write_text(html, encoding="utf-8")
     else:
-        shutil.copytree(DIR / "web", DIR / "sitio", dirs_exist_ok=True)
+        montar_web()
         (DIR / "sitio/datos.json").write_text(js, encoding="utf-8")
+        escribe_noticias(valores)
         with open(DIR / "registro.csv", "a", encoding="utf-8") as fh:
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
                      f"{' '.join(x['ticker'] for x in filas if x['estado'] == 'señal')}\n")
@@ -324,10 +482,17 @@ def main():
         telegram("\n\n".join(partes))
     elif os.getenv("PRUEBA"):
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
+    if btc:
+        print("BTC", {k: x for k, x in btc.items() if k not in ("f", "c", "m")})
+    if not DEMO:
+        for n in json.loads((DIR / "sitio/noticias.json").read_text(encoding="utf-8"))["n"]:
+            print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])
     print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
           "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"),
-          "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]), sep="\n")
+          "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]),
+          "Bajadas: " + ", ".join(f"{x['nombre']} {x['baja']} {(x['fund'] or {}).get('nota')}" for x in filas if x["baja"]),
+          "Buenos: " + ", ".join(f"{x['nombre']} {x['estado']}" for x in filas if (x["fund"] or {}).get("nota") == "buenos"), sep="\n")
 
 
 if __name__ == "__main__":
-    main()
+    precios() if "--precios" in sys.argv else main()

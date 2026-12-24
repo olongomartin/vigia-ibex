@@ -1,49 +1,50 @@
-ticker,nombre,grupo
-ACS.MC,ACS,IBEX 35
-ACX.MC,Acerinox,IBEX 35
-AENA.MC,Aena,IBEX 35
-AMS.MC,Amadeus,IBEX 35
-ANA.MC,Acciona,IBEX 35
-BBVA.MC,BBVA,IBEX 35
-BKT.MC,Bankinter,IBEX 35
-CABK.MC,CaixaBank,IBEX 35
-CLNX.MC,Cellnex,IBEX 35
-COL.MC,Colonial,IBEX 35
-ELE.MC,Endesa,IBEX 35
-ENG.MC,Enagás,IBEX 35
-FDR.MC,Fluidra,IBEX 35
-FER.MC,Ferrovial,IBEX 35
-GRF.MC,Grifols,IBEX 35
-IAG.MC,IAG,IBEX 35
-IBE.MC,Iberdrola,IBEX 35
-IDR.MC,Indra,IBEX 35
-ITX.MC,Inditex,IBEX 35
-LOG.MC,Logista,IBEX 35
-MAP.MC,Mapfre,IBEX 35
-MRL.MC,Merlin Properties,IBEX 35
-MTS.MC,ArcelorMittal,IBEX 35
-NTGY.MC,Naturgy,IBEX 35
-PUIG.MC,Puig,IBEX 35
-RED.MC,Redeia,IBEX 35
-REP.MC,Repsol,IBEX 35
-ROVI.MC,Rovi,IBEX 35
-SAB.MC,Banco Sabadell,IBEX 35
-SAN.MC,Santander,IBEX 35
-SCYR.MC,Sacyr,IBEX 35
-SLR.MC,Solaria,IBEX 35
-TEF.MC,Telefónica,IBEX 35
-TRE.MC,Técnicas Reunidas,IBEX 35
-UNI.MC,Unicaja,IBEX 35
-VIS.MC,Viscofan,Continuo
-CAF.MC,CAF,Continuo
-CIE.MC,CIE Automotive,Continuo
-TUB.MC,Tubacex,Continuo
-EBRO.MC,Ebro Foods,Continuo
-ANE.MC,Acciona Energía,Continuo
-ALM.MC,Almirall,Continuo
-MEL.MC,Meliá Hotels,Continuo
-VID.MC,Vidrala,Continuo
-PHM.MC,PharmaMar,Continuo
-GEST.MC,Gestamp,Continuo
-ENC.MC,Ence,Continuo
-BTC-EUR,Bitcoin,Cripto
+ticker,nombre,grupo,sector
+ACS.MC,ACS,IBEX 35,construccion
+ACX.MC,Acerinox,IBEX 35,industria
+AENA.MC,Aena,IBEX 35,turismo
+AMS.MC,Amadeus,IBEX 35,tecnologia
+ANA.MC,Acciona,IBEX 35,construccion
+BBVA.MC,BBVA,IBEX 35,banca
+BKT.MC,Bankinter,IBEX 35,banca
+CABK.MC,CaixaBank,IBEX 35,banca
+CLNX.MC,Cellnex,IBEX 35,tecnologia
+COL.MC,Colonial,IBEX 35,inmobiliario
+ELE.MC,Endesa,IBEX 35,energia
+ENG.MC,Enagás,IBEX 35,energia
+FDR.MC,Fluidra,IBEX 35,industria
+FER.MC,Ferrovial,IBEX 35,construccion
+GRF.MC,Grifols,IBEX 35,salud
+IAG.MC,IAG,IBEX 35,turismo
+IBE.MC,Iberdrola,IBEX 35,energia
+IDR.MC,Indra,IBEX 35,tecnologia
+ITX.MC,Inditex,IBEX 35,consumo
+LOG.MC,Logista,IBEX 35,consumo
+MAP.MC,Mapfre,IBEX 35,banca
+MRL.MC,Merlin Properties,IBEX 35,inmobiliario
+MTS.MC,ArcelorMittal,IBEX 35,industria
+NTGY.MC,Naturgy,IBEX 35,energia
+PUIG.MC,Puig,IBEX 35,consumo
+RED.MC,Redeia,IBEX 35,energia
+REP.MC,Repsol,IBEX 35,energia
+ROVI.MC,Rovi,IBEX 35,salud
+SAB.MC,Banco Sabadell,IBEX 35,banca
+SAN.MC,Santander,IBEX 35,banca
+SCYR.MC,Sacyr,IBEX 35,construccion
+SLR.MC,Solaria,IBEX 35,energia
+TEF.MC,Telefónica,IBEX 35,tecnologia
+TRE.MC,Técnicas Reunidas,IBEX 35,construccion
+UNI.MC,Unicaja,IBEX 35,banca
+VIS.MC,Viscofan,Continuo,consumo
+CAF.MC,CAF,Continuo,industria
+CIE.MC,CIE Automotive,Continuo,industria
+TUB.MC,Tubacex,Continuo,industria
+EBRO.MC,Ebro Foods,Continuo,consumo
+ANE.MC,Acciona Energía,Continuo,energia
+ALM.MC,Almirall,Continuo,salud
+MEL.MC,Meliá Hotels,Continuo,turismo
+VID.MC,Vidrala,Continuo,industria
+PHM.MC,PharmaMar,Continuo,salud
+GEST.MC,Gestamp,Continuo,industria
+ENC.MC,Ence,Continuo,industria
+BTC-EUR,Bitcoin,Cripto,
+^IBEX,IBEX 35,Índice,
