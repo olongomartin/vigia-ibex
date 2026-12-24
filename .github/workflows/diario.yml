@@ -49,7 +49,7 @@ jobs:
       - name: Solo precios, sobre el último análisis publicado
         if: env.PRECIOS != ''
         run: |
-          cp -r web sitio
+          mkdir -p sitio
           curl -fsS --retry 3 "${APP_URL}datos.json?t=$(date +%s)" -o sitio/datos.json
           python -c "import json; assert json.load(open('sitio/datos.json'))['filas']"
           python vigia.py --precios

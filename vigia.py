@@ -2,7 +2,7 @@
 Uso: python vigia.py          datos reales de Yahoo Finance
      python vigia.py --precios   solo últimos precios, durante la sesión
      python vigia.py --demo   precios inventados, sin conexión ni avisos"""
-import csv, json, os, shutil, sys, time, urllib.parse, urllib.request
+import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -331,6 +331,16 @@ def resumen_indice(df, nombre):
                 f=[str(x.date()) for x in n.index], c=[round(float(x), 1) for x in n.Close])
 
 
+def montar_web():
+    """Copia la app a sitio/ con su versión: la huella del código, para que el móvil sepa si está anticuado."""
+    shutil.copytree(DIR / "web", DIR / "sitio", dirs_exist_ok=True)
+    html = (DIR / "web/index.html").read_text(encoding="utf-8")
+    v = hashlib.sha256(html.encode()).hexdigest()[:7]
+    assert html.count("__HUELLA__") == 1
+    (DIR / "sitio/index.html").write_text(html.replace("__HUELLA__", v), encoding="utf-8")
+    (DIR / "sitio/version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
+
+
 def precios():
     """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
     import yfinance as yf
@@ -348,7 +358,7 @@ def precios():
     print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
     if len(p) < len(tks) / 2:
         sys.exit("Faltan demasiados precios: no se publica nada")
-    (DIR / "sitio").mkdir(exist_ok=True)
+    montar_web()
     hora = datetime.now(MADRID).isoformat(timespec="minutes")
     (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, p=p)), encoding="utf-8")
 
@@ -415,7 +425,7 @@ def main():
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
         (DIR / "demo.html").write_text(html, encoding="utf-8")
     else:
-        shutil.copytree(DIR / "web", DIR / "sitio", dirs_exist_ok=True)
+        montar_web()
         (DIR / "sitio/datos.json").write_text(js, encoding="utf-8")
         with open(DIR / "registro.csv", "a", encoding="utf-8") as fh:
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"

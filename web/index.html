@@ -75,7 +75,7 @@ const sinCopiar=()=>S.cambios==1?L("Hay 1 cambio sin copiar.","1 change not back
 const plats=(id)=>`<div class="seg" id="${id}">${Object.keys(P).map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,rango="1A",cargado=0;
+let V=null,rango="1A",cargado=0,nueva=false;const APP="2.1",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(x.ticker,x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(x.ticker,x.fecha);return z?(z[0]/x.cierre-1)*100:x.dia},fp=x=>vivo(x.ticker,x.fecha)?.[1]??x.fecha;
 const col=v=>v>0?"up":v<0?"dn":"ig",chip=(v,k=2)=>`<span class="pi ${col(v)}">${pc(v,k)}</span>`;
@@ -84,10 +84,11 @@ function spark(c){const v=c.slice(-60).filter(z=>z!=null),a=Math.min(...v),b=Mat
 const cuando=iso=>new Date(iso).toLocaleString(en()?"en-GB":"es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const ultimaHora=()=>V&&V.hora>D.gen?V.hora:D.gen;
 function aviso2(t){const e=$("to");e.textContent=t;e.hidden=false;clearTimeout(aviso2.t);aviso2.t=setTimeout(()=>e.hidden=true,3500)}
+async function miraVersion(){if(INLINE)return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(r.ok)nueva=(await r.json()).v!=HUELLA}catch(e){}}
 async function carga(){
  if(INLINE){D=INLINE;V=D.precios||null}else{const j=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw r.status;return r.json()};
   const n=await j("datos.json");if(!n.filas)throw 0;D=n;V=await j("precios.json").catch(()=>null)}
- C=D.cfg;cargado=Date.now()}
+ C=D.cfg;cargado=Date.now();await miraVersion()}
 function pinta(){
  $("ti").textContent={hoy:L("Mercado","Market"),hot:"Hot",ops:L("Mi cartera","My portfolio"),guia:L("Guía","Guide"),perfil:L("Perfil","Profile")}[vista];
  $("hora").textContent=L("Actualizado","Updated")+" "+cuando(ultimaHora())+L(" (Madrid)"," (Madrid)");$("rf").setAttribute("aria-label",L("Actualizar datos","Refresh data"));
@@ -96,6 +97,7 @@ function pinta(){
  let h=D.demo?`<div class="av"><b>DEMO:</b> ${L("todos los precios y resultados son inventados.","all prices and results are made up.")}</div>`:"";
  const dias=Math.floor((Date.now()-new Date(D.ultima+"T18:00"))/864e5);
  if(!D.demo&&dias>4)h+=`<div class="av"><b>${L("Datos antiguos.","Old data.")}</b> ${L(`La última sesión es del ${fe(D.ultima)}. No los uses para decidir.`,`The last session is ${fe(D.ultima)}. Don't use it to decide.`)}</div>`;
+ if(nueva)h+=`<div class="av"><b>${L("Hay una versión nueva de la app.","A new version of the app is available.")}</b> ${L("Tus operaciones no se tocan.","Your trades stay as they are.")}<br><button class="p" data-a="actualizar">${L("Actualizar la app","Update the app")}</button></div>`;
  if(aviso)h+=`<div class="av">${esc(aviso)}</div>`;
  if(tocaCopia()&&vista!="perfil")h+=`<div class="av"><b>${L("Toca guardar una copia.","Time to back up.")}</b> ${sinCopiar()}<br><button data-a="copiar">${L("Guardar copia ahora","Back up now")}</button></div>`;
  $("m").innerHTML=h+{hoy:vHoy,hot:vHot,ops:vOps,guia:vGuia,perfil:vPerfil}[vista]();
@@ -224,7 +226,7 @@ function vGuia(){const li=xs=>xs.map(x=>`<li>${x}</li>`).join(""),gv=D.global.vi
  <h2>${L("La regla","The rule")}</h2><ul>${li([L(`<b>Compra:</b> cierra en su máximo de un año y por encima de su media de ${C.media_larga} sesiones.`,`<b>Buy:</b> it closes at its one-year high and above its ${C.media_larga}-day average.`),L("<b>Venta:</b> cierra bajo esa media.","<b>Sell:</b> it closes below that average."),L(`<b>Stop de emergencia:</b> a ${C.atr_stop} veces su movimiento diario medio (ATR).`,`<b>Emergency stop:</b> ${C.atr_stop} times its average daily move (ATR).`),L(`<b>Reparto:</b> hasta ${C.max_posiciones} valores, con un ${pp(100/C.max_posiciones)} del capital en cada uno como máximo.`,`<b>Split:</b> up to ${C.max_posiciones} stocks, at most ${pp(100/C.max_posiciones)} of capital in each.`)])}</ul><p>${L("Falla más veces de las que acierta. Vive de unas pocas subidas largas, así que saltarse ventas o elegir señales a ojo la estropea.","It is wrong more often than right. It lives off a few long rises, so skipping sells or picking signals by eye ruins it.")}</p>
  <h2>${L("¿Aporta algo la regla?","Does the rule add anything?")}</h2><p class="n">${L("Cartera con costes. Rentabilidad anual y peor caída, frente a tener todos los valores a partes iguales.","Portfolio with costs. Yearly return and worst drop, against holding every stock in equal parts.")}</p>${tabla(D.global)}<p><b>${L("En vivo desde el","Live since")} ${fe(C.en_vivo)}:</b> ${gv.dias?L(`regla ${pc(gv.regla)}, mantener ${pc(gv.mantener)} (${gv.dias} sesiones).`,`rule ${pc(gv.regla)}, hold ${pc(gv.mantener)} (${gv.dias} sessions).`):L("aún sin sesiones.","no sessions yet.")}</p><p class="n">${L("La línea en vivo es la que más cuenta, porque la regla se eligió entre 62 mirando el pasado. La lista actual de valores hace que el histórico salga mejor de lo que fue. No es una recomendación de compra.","The live line matters most, because the rule was picked from 62 by looking at the past. Today's list of stocks makes the past look better than it was. This is not a recommendation to buy.")}</p>`}
 function vPerfil(){return`<h2>Idioma / Language</h2><div class="seg"><button data-l="es" aria-pressed="${!en()}">Español</button><button data-l="en" aria-pressed="${en()}">English</button></div>
- <h2>${L("Datos","Data")}</h2><div class="st"><div><span>${L("Precios","Prices")}</span><b>${cuando(ultimaHora())}</b></div><div><span>${L("Análisis y señales","Analysis and signals")}</span><b>${cuando(D.gen)}</b></div></div><p class="n">${L("Horas de Madrid. Los precios se renuevan cada media hora en horario de bolsa, y las señales, una vez al día tras el cierre. La app carga lo último al abrirla, al volver a ella y al pulsar el botón de actualizar.","Madrid time. Prices refresh every half hour during market hours, and signals once a day after the close. The app loads the latest when opened, when you return to it and when you tap refresh.")}</p>
+ <h2>${L("Datos","Data")}</h2><div class="st"><div><span>${L("Precios","Prices")}</span><b>${cuando(ultimaHora())}</b></div><div><span>${L("Análisis y señales","Analysis and signals")}</span><b>${cuando(D.gen)}</b></div></div><p class="n">${L("Horas de Madrid. Los precios se renuevan cada media hora en horario de bolsa, y las señales, una vez al día tras el cierre. La app carga lo último al abrirla, al volver a ella y al pulsar el botón de actualizar.","Madrid time. Prices refresh every half hour during market hours, and signals once a day after the close. The app loads the latest when opened, when you return to it and when you tap refresh.")}</p><p class="n">${L("Versión de la app","App version")}: ${APP} (${HUELLA.startsWith("__")?"demo":HUELLA})${nueva?L(" · hay una nueva"," · update available"):L(" · al día"," · up to date")}</p>
  <h2>${L("Copia de seguridad","Backup")}</h2><p>${S.copia?`${L("Última copia","Last backup")}: ${new Date(S.copia).toLocaleDateString(en()?"en-GB":"es-ES")}. `:L("Aún no has hecho ninguna copia. ","No backup yet. ")}${S.cambios?sinCopiar():L("Está todo al día.","Everything is up to date.")}</p>
  <button class="p w" data-a="copiar">${L("Guardar copia","Save backup")}</button><button class="w" data-a="restaurar">${L("Restaurar una copia","Restore a backup")}</button>
  <p class="n">${L("Tus operaciones solo se guardan en este móvil y este navegador. Si borras sus datos o cambias de móvil, solo las recuperas con una copia. Te lo recordaré cada 7 días o 5 cambios.","Your trades are stored only on this phone and browser. If you clear its data or change phone, only a backup brings them back. You'll be reminded every 7 days or 5 changes.")}</p>
@@ -243,6 +245,7 @@ const A={
  cerrar:()=>$("d").close(),
  alPlan:()=>$("plan").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}),
  refrescar:()=>refresca(1),
+ actualizar:async b=>{b.disabled=true;b.textContent=L("Actualizando…","Updating…");try{await fetch("./",{cache:"reload"})}catch(e){}location.replace(location.pathname+"?v="+Date.now())},
  fav:b=>{const t=b.dataset.t;S.fav=S.fav.includes(t)?S.fav.filter(z=>z!=t):[...S.fav,t];guarda(1);b.textContent=favTxt(t)},
  nueva:()=>plan&&formOp({...plan}),
  guardaOp:()=>{const o={n:num($("o_n").value,1),ent:num($("o_ent").value),stop:num($("o_stop").value),obj:$("o_obj").value.trim()?num($("o_obj").value):null,fecha:$("o_fecha").value};
@@ -285,7 +288,7 @@ function graf(el,x0){
  svg.onpointerleave=()=>{cr.setAttribute("visibility","hidden");tip.style.display="none"}}
 let ocupado=false;
 async function refresca(manual){if(ocupado)return;ocupado=true;const b=$("rf"),antes=ultimaHora();b.setAttribute("aria-busy","true");
- try{await carga();if(!$("d").open&&document.activeElement?.tagName!="INPUT")pinta();if(manual)aviso2(ultimaHora()==antes?L(`Ya tienes lo último: ${cuando(antes)}`,`You have the latest: ${cuando(antes)}`):L("Datos actualizados","Data updated"))}
+ try{await carga();if(!$("d").open&&document.activeElement?.tagName!="INPUT")pinta();if(manual)aviso2(nueva?L("Hay una versión nueva: pulsa «Actualizar la app»","New version available: tap “Update the app”"):ultimaHora()==antes?L(`Ya tienes lo último: ${cuando(antes)}`,`You have the latest: ${cuando(antes)}`):L("Datos actualizados","Data updated"))}
  catch(e){if(manual)aviso2(L("No he podido actualizar. Comprueba la conexión.","Couldn't refresh. Check your connection."))}
  b.removeAttribute("aria-busy");ocupado=false}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cargado&&Date.now()-cargado>3e5)refresca()});
