@@ -246,6 +246,35 @@ def bajadas(ds):
     return res, round(mercado * 100, 1)
 
 
+def metodo(ds):
+    """Plantilla de tendencia de Minervini y entradas clásicas de las 3 últimas sesiones. Solo informa."""
+    ult = max(d.index[-1] for d in ds.values())
+    rs = pd.DataFrame({t: d.fuerza for t, d in ds.items()}).sort_index().rank(axis=1, pct=True)
+    res = {}
+    for t, d in ds.items():
+        if d.index[-1] != ult:
+            continue
+        C, H, L = d.Close, d.High, d.Low
+        m50, m150, m200 = (C.rolling(n).mean() for n in (50, 150, 200))
+        mn, mx = C.rolling(250).min(), C.rolling(250).max()
+        r = rs[t].reindex(d.index)
+        cond = [C > m50, C > m150, C > m200, m150 > m200, m50 > m150, m200 > m200.shift(21), (C >= 1.3 * mn) & (C >= .75 * mx), r >= .7]
+        base = cond[2] & cond[3] & cond[4] & cond[5] & cond[6] & cond[7]        # sin exigir precio sobre la media de 50
+        plena = base & cond[0] & cond[1]
+        dif = C.diff()
+        sube, baja = wilder(dif.clip(lower=0), 2), wilder(-dif.clip(upper=0), 2)
+        rango = (H - L) / C
+        calma = rango.rolling(10).mean().shift() < .75 * rango.rolling(60).mean().shift()
+        ent = dict(apoyo=base & ((L <= m50 * 1.01).rolling(3).max() == 1) & (C > m50) & (C > H.shift()),
+                   breve=base & (100 * sube / (sube + baja) < 10),
+                   calma=plena & (C >= C.rolling(50).max()) & calma & (d.Volume > 1.2 * d.Volume.rolling(50).mean().shift()),
+                   maximo=d.entrada)
+        hoy = {k: next((i for i in range(3) if bool(e.iloc[-1 - i])), None) for k, e in ent.items()}
+        res[t] = dict(t=[bool(c.iloc[-1]) for c in cond], e={k: i for k, i in hoy.items() if i is not None},
+                      m50=round(float(m50.iloc[-1]), 3), mx=round(float(mx.iloc[-1]), 3))
+    return res
+
+
 # ---------- fundamentales
 def evaluar(q):
     """Cinco comprobaciones sencillas. None = Yahoo no da el dato o no aplica al sector."""
@@ -267,13 +296,33 @@ def evaluar(q):
                 trim=str(pd.Timestamp(trim, unit="s").date()) if trim else None)
 
 
+def fscore(a, b, c):
+    """F-Score de Piotroski con las dos últimas cuentas anuales. Devuelve puntos, comprobaciones con dato y fecha."""
+    def fila(df, *ks):
+        k = next((k for k in ks if k in df.index), None)
+        return df.loc[k].astype(float) if k else pd.Series(np.nan, index=df.columns)
+    x = pd.DataFrame(dict(ni=fila(a, "Net Income"), rev=fila(a, "Total Revenue"), gp=fila(a, "Gross Profit"), ta=fila(b, "Total Assets"),
+                          ltd=fila(b, "Long Term Debt"), ca=fila(b, "Current Assets"), cl=fila(b, "Current Liabilities"),
+                          sh=fila(b, "Ordinary Shares Number", "Share Issued"), cfo=fila(c, "Operating Cash Flow")))
+    x = x[x.ta.notna() & x.ni.notna()].sort_index()
+    if len(x) < 2 or (x.index[-1] - x.index[-2]).days > 400:
+        return None
+    p, n = x.iloc[-2], x.iloc[-1]
+    q = lambda ok, *z: None if any(pd.isna(w) for w in z) else bool(ok)
+    s = [q(n.ni > 0, n.ni), q(n.cfo > 0, n.cfo), q(n.ni / n.ta > p.ni / p.ta, n.ni, p.ni), q(n.cfo > n.ni, n.cfo, n.ni),
+         q(n.ltd / n.ta <= p.ltd / p.ta, n.ltd, p.ltd), q(n.ca / n.cl > p.ca / p.cl, n.ca, n.cl, p.ca, p.cl), q(n.sh <= p.sh * 1.01, n.sh, p.sh),
+         q(n.gp / n.rev > p.gp / p.rev, n.gp, n.rev, p.gp, p.rev), q(n.rev / n.ta > p.rev / p.ta, n.rev, p.rev)]
+    hay = [z for z in s if z is not None]
+    return dict(s=s, p=sum(hay), n=len(hay), f=str(x.index[-1].date())) if len(hay) >= 5 else None
+
+
 def fundamentales(tickers):
     """Se renuevan cada 3 días. Si Yahoo falla, se conservan los últimos."""
     if DEMO:
         r = np.random.default_rng(5)
         return {t: evaluar(dict(returnOnEquity=r.uniform(0, .25), profitMargins=r.uniform(0, .2), revenueGrowth=r.uniform(-.1, .2),
                                 debtToEquity=r.uniform(20, 180), forwardPE=r.uniform(8, 30), dividendYield=round(r.uniform(0, 6), 2),
-                                sector="Industrials", mostRecentQuarter=1790726400)) for t in tickers}
+                                sector="Industrials", mostRecentQuarter=1790726400)) | dict(fs=(lambda z: dict(s=z, p=sum(z), n=9, f="2025-12-31"))([bool(q) for q in r.uniform(0, 1, 9) > .35])) for t in tickers}
     import yfinance as yf
     f = DIR / "fundamentales.json"
     guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
@@ -284,9 +333,17 @@ def fundamentales(tickers):
         try:
             q = yf.Ticker(t).info
             if q.get("marketCap"):
-                guardado[t] = dict(evaluar(q), dia=str(hoy.date()))
+                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "dia": str(hoy.date())}
         except Exception as e:
             print(f"fundamentales {t}: {type(e).__name__}")
+    for t in guardado:          # las cuentas anuales cambian poco: se miran cada 20 días
+        if "dfs" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dfs"])).days < 20:
+            continue
+        try:
+            y = yf.Ticker(t)
+            guardado[t].update(fs=fscore(y.income_stmt, y.balance_sheet, y.cashflow), dfs=str(hoy.date()))
+        except Exception as e:
+            print(f"cuentas {t}: {type(e).__name__}")
     f.write_text(json.dumps(guardado, ensure_ascii=False, indent=0), encoding="utf-8")
     return guardado
 
@@ -449,11 +506,13 @@ def main():
     ultima = max(x["fecha"] for x in filas)
     puntos = puntuar(ds)
     baja, mercado = bajadas(ds)
+    opo = metodo(ds)
     fund = fundamentales([x["ticker"] for x in filas])
     for x in filas:
         dia = pd.Timestamp(ultima)
         x["baja"] = baja.get(x["ticker"]) if x["fecha"] == ultima else None
         x["fund"] = fund.get(x["ticker"])
+        x["opo"] = opo.get(x["ticker"])
         x["hot"] = [k for k, m in puntos.items() if x["fecha"] == ultima and m.at[dia, x["ticker"]]]
     for x in filas:             # un valor sin cotizar no puede dar señal con datos viejos
         if x["estado"] == "señal" and x["fecha"] != ultima:
@@ -491,6 +550,7 @@ def main():
           "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"),
           "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]),
           "Bajadas: " + ", ".join(f"{x['nombre']} {x['baja']} {(x['fund'] or {}).get('nota')}" for x in filas if x["baja"]),
+          "Método: " + ", ".join(f"{x['nombre']} {sum(x['opo']['t'])}/8 {x['opo']['e']} F {((x['fund'] or {}).get('fs') or {}).get('p')} {(x['fund'] or {}).get('nota')}" for x in filas if x["opo"] and (all(x["opo"]["t"]) or x["opo"]["e"])),
           "Buenos: " + ", ".join(f"{x['nombre']} {x['estado']}" for x in filas if (x["fund"] or {}).get("nota") == "buenos"), sep="\n")
 
 
