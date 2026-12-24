@@ -1,5 +1,6 @@
 """Vigía IBEX: calcula señales y backtest y prepara la web en sitio/. No envía órdenes.
 Uso: python vigia.py          datos reales de Yahoo Finance
+     python vigia.py --precios   solo últimos precios, durante la sesión
      python vigia.py --demo   precios inventados, sin conexión ni avisos"""
 import csv, json, os, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime
@@ -28,10 +29,13 @@ def limpiar(df, ahora=None, cripto=False):
 
 def descargar(ticker, cripto=False):
     import yfinance as yf
+    indice = ticker.startswith("^")
     # Precios ajustados por dividendos y splits; el último cierre es el real.
     for intento in range(3):
         try:
             df = yf.Ticker(ticker).history(period=f"{CFG['anios_datos']}y", auto_adjust=True)
+            if indice:              # Yahoo no siempre da volumen de los índices
+                df["Volume"] = 1
             if len(df):
                 return limpiar(df, cripto=cripto)
             error = "sin precios (¿ticker correcto?)"
@@ -320,6 +324,35 @@ def cripto(df, nombre):
                 dia=round(float(c / df.Close.iloc[-2] - 1) * 100, 2), dist=round(float(c / m - 1) * 100, 1))
 
 
+def resumen_indice(df, nombre):
+    n = df.iloc[-260:]
+    return dict(nombre=nombre, fecha=str(n.index[-1].date()), cierre=round(float(n.Close.iloc[-1]), 1),
+                dia=round(float(n.Close.iloc[-1] / n.Close.iloc[-2] - 1) * 100, 2),
+                f=[str(x.date()) for x in n.index], c=[round(float(x), 1) for x in n.Close])
+
+
+def precios():
+    """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
+    import yfinance as yf
+    with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
+        tks = [v["ticker"].strip() for v in csv.DictReader(fh)]
+    df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+    p = {}
+    for t in tks:
+        try:
+            c = df[t]["Close"].dropna()
+            h = c.index[-1].tz_convert(MADRID)
+            p[t] = [round(float(c.iloc[-1]), 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
+        except (KeyError, IndexError):
+            pass
+    print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
+    if len(p) < len(tks) / 2:
+        sys.exit("Faltan demasiados precios: no se publica nada")
+    (DIR / "sitio").mkdir(exist_ok=True)
+    hora = datetime.now(MADRID).isoformat(timespec="minutes")
+    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, p=p)), encoding="utf-8")
+
+
 # ---------- telegram (opcional) ----------
 def telegram(texto):
     tok, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
@@ -343,11 +376,14 @@ def aviso(x):
 def main():
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
-    filas, ds, fallos, btc = [], {}, [], None
+    filas, ds, fallos, btc, ind = [], {}, [], None, None
     for i, v in enumerate(valores):
         t, nombre, es_cripto = v["ticker"].strip(), v["nombre"].strip(), v["grupo"].strip() == "Cripto"
         try:
             df = inventar(i) if DEMO else descargar(t, es_cripto)
+            if t.startswith("^"):
+                ind = resumen_indice(df, nombre)
+                continue
             if es_cripto:
                 btc = cripto(df, nombre)
                 continue
@@ -373,7 +409,7 @@ def main():
         if x["estado"] == "señal" and x["fecha"] != ultima:
             x["estado"] = "tendencia"
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), ultima=ultima,
-                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, mercado=mercado, **{"global": global_})
+                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, mercado=mercado, indice=ind, gen=hoy.isoformat(timespec="minutes"), **{"global": global_})
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
@@ -401,4 +437,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    precios() if "--precios" in sys.argv else main()
