@@ -76,6 +76,33 @@ def indicadores(df):
     return d
 
 
+def agrupar(precios):
+    """Une giros separados por menos del margen. Solo valen los niveles con 2 toques o más."""
+    grupos = []
+    for x in sorted(precios):
+        if grupos and x <= grupos[-1][0] * (1 + CFG["nivel_margen_pct"] / 100):
+            grupos[-1].append(x)
+        else:
+            grupos.append([x])
+    return [(sum(g) / len(g), len(g)) for g in grupos if len(g) >= 2]
+
+
+def niveles(d, desde=0):
+    """Niveles conocidos al cierre de cada sesión: giros del último año, confirmados 10 sesiones después."""
+    k, n = CFG["nivel_giro"], CFG["maximo_sesiones"]
+    H, L = d.High.values, d.Low.values
+    giros, listas, act, ultimo = [], [[]] * len(d), None, []
+    for t in range(2 * k, len(d)):
+        i = t - k
+        nuevos = [(i, x) for x, es in ((H[i], H[i] == H[i - k:t + 1].max()), (L[i], L[i] == L[i - k:t + 1].min())) if es]
+        antes = len(giros)
+        giros = [g for g in giros if g[0] > t - n] + nuevos
+        if nuevos or len(giros) != antes or act is None:
+            act = agrupar([g[1] for g in giros])
+        listas[t] = act
+    return listas
+
+
 # ---------- backtest ----------
 def simular(d):
     """Señal al cierre, ejecución en la apertura siguiente. Un hueco bajista
@@ -182,7 +209,7 @@ def analizar(ticker, nombre, df):
     elif u.Close > u.media: estado = "tendencia"
     else: estado = "fuera"
     lista = lambda s: [None if pd.isna(x) else round(float(x), 3) for x in s]
-    return dict(ticker=ticker, nombre=nombre, estado=estado, nueva=bool(u.nueva), sale=bool(u.salida),
+    return dict(ticker=ticker, nombre=nombre, estado=estado, nueva=bool(u.nueva), sale=bool(u.salida), cruza=bool(u.salida and not d.salida.iloc[-2]),
                 fecha=str(d.index[-1].date()), cierre=round(float(u.Close), 3),
                 dia=round(float(u.Close / d.Close.iloc[-2] - 1) * 100, 2),
                 dist=round(float(u.Close / u.media - 1) * 100, 1), dmax=round(dmax, 1),
@@ -261,11 +288,16 @@ def main():
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
                      f"{' '.join(x['ticker'] for x in filas if x['estado'] == 'señal')}\n")
     nuevas = [x for x in filas if x["estado"] == "señal" and x["nueva"] and x["fecha"] == str(hoy.date())]
-    if nuevas and os.getenv("EVENTO", "schedule") == "schedule":
-        telegram("\n\n".join(aviso(x) for x in nuevas))
+    bajan = [x["nombre"] for x in filas if x["cruza"] and x["fecha"] == str(hoy.date())]
+    if (nuevas or bajan) and os.getenv("EVENTO", "schedule") == "schedule":
+        partes = [aviso(x) for x in nuevas]
+        if bajan:
+            partes.append("⬇️ Cierran hoy bajo su media: " + ", ".join(bajan) + ".\nSi tienes alguno por esta regla, toca vender en la próxima sesión.")
+        telegram("\n\n".join(partes))
     elif os.getenv("EVENTO") == "workflow_dispatch":
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
-    print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_, sep="\n")
+    print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
+          "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"), sep="\n")
 
 
 if __name__ == "__main__":
