@@ -118,4 +118,6 @@ def recoger(valores, horas=96, maximo=28):
         vistos.append(pal)
         peso = (2 if v else 0) + (0 if not tema else 3 if tema == "mercado" else 1 if tema in SUAVES else 1.5 if tema == "cripto" else 2.5) - 1.2 * dias
         sal.append((peso, dict(t=t[:180], u=u, f=f.astimezone(timezone.utc).isoformat(timespec="minutes"), s=fuente, v=v[:4], tema=tema, d=d)))
-    return [x for _, x in sorted(sal, key=lambda z: -z[0])[:maximo]], fallos      # de más a menos relevante
+    sal.sort(key=lambda z: -z[0])
+    sal = sal[:maximo] + [z for z in sal[maximo:] if z[1]["tema"] == "cripto"]      # cripto tiene su propia sección
+    return [x for _, x in sal], fallos      # de más a menos relevante
