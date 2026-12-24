@@ -2,7 +2,8 @@ name: vigia
 on:
   schedule:
     - cron: "30 17 * * 1-5"         # Análisis tras el cierre: 18:30 (invierno) / 19:30 (verano) en Madrid
-    - cron: "10,40 7-16 * * 1-5"    # Solo precios, cada media hora durante la sesión
+    - cron: "45 21 * * 1-5"         # Análisis tras el cierre de EE. UU.: 22:45 (invierno) / 23:45 (verano)
+    - cron: "10,40 7-20 * * 1-5"    # Solo precios, cada media hora durante la sesión
   workflow_dispatch:
     inputs:
       solo_precios:
@@ -20,14 +21,14 @@ permissions:
 concurrency:
   group: vigia
 env:
-  PRECIOS: ${{ (github.event.schedule == '10,40 7-16 * * 1-5' || inputs.solo_precios) && '1' || '' }}
+  PRECIOS: ${{ (github.event.schedule == '10,40 7-20 * * 1-5' || inputs.solo_precios) && '1' || '' }}
   APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name || 'vigia-ibex' }}/
 jobs:
   vigia:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     # Un fallo suelto de precios no manda correo: se reintenta a la media hora
-    continue-on-error: ${{ github.event.schedule == '10,40 7-16 * * 1-5' }}
+    continue-on-error: ${{ github.event.schedule == '10,40 7-20 * * 1-5' }}
     environment:
       name: github-pages
       url: ${{ steps.web.outputs.page_url }}
@@ -45,6 +46,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           EVENTO: ${{ github.event_name }}
+          TURNO: ${{ github.event.schedule == '45 21 * * 1-5' && 'us' || 'eu' }}
           PRUEBA: ${{ inputs.probar_telegram && '1' || '' }}
       - name: Solo precios, sobre el último análisis publicado
         if: env.PRECIOS != ''

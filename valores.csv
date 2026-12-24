@@ -1,50 +1,197 @@
-ticker,nombre,grupo,sector
-ACS.MC,ACS,IBEX 35,construccion
-ACX.MC,Acerinox,IBEX 35,industria
-AENA.MC,Aena,IBEX 35,turismo
-AMS.MC,Amadeus,IBEX 35,tecnologia
-ANA.MC,Acciona,IBEX 35,construccion
-BBVA.MC,BBVA,IBEX 35,banca
-BKT.MC,Bankinter,IBEX 35,banca
-CABK.MC,CaixaBank,IBEX 35,banca
-CLNX.MC,Cellnex,IBEX 35,tecnologia
-COL.MC,Colonial,IBEX 35,inmobiliario
-ELE.MC,Endesa,IBEX 35,energia
-ENG.MC,Enagás,IBEX 35,energia
-FDR.MC,Fluidra,IBEX 35,industria
-FER.MC,Ferrovial,IBEX 35,construccion
-GRF.MC,Grifols,IBEX 35,salud
-IAG.MC,IAG,IBEX 35,turismo
-IBE.MC,Iberdrola,IBEX 35,energia
-IDR.MC,Indra,IBEX 35,tecnologia
-ITX.MC,Inditex,IBEX 35,consumo
-LOG.MC,Logista,IBEX 35,consumo
-MAP.MC,Mapfre,IBEX 35,banca
-MRL.MC,Merlin Properties,IBEX 35,inmobiliario
-MTS.MC,ArcelorMittal,IBEX 35,industria
-NTGY.MC,Naturgy,IBEX 35,energia
-PUIG.MC,Puig,IBEX 35,consumo
-RED.MC,Redeia,IBEX 35,energia
-REP.MC,Repsol,IBEX 35,energia
-ROVI.MC,Rovi,IBEX 35,salud
-SAB.MC,Banco Sabadell,IBEX 35,banca
-SAN.MC,Santander,IBEX 35,banca
-SCYR.MC,Sacyr,IBEX 35,construccion
-SLR.MC,Solaria,IBEX 35,energia
-TEF.MC,Telefónica,IBEX 35,tecnologia
-TRE.MC,Técnicas Reunidas,IBEX 35,construccion
-UNI.MC,Unicaja,IBEX 35,banca
-VIS.MC,Viscofan,Continuo,consumo
-CAF.MC,CAF,Continuo,industria
-CIE.MC,CIE Automotive,Continuo,industria
-TUB.MC,Tubacex,Continuo,industria
-EBRO.MC,Ebro Foods,Continuo,consumo
-ANE.MC,Acciona Energía,Continuo,energia
-ALM.MC,Almirall,Continuo,salud
-MEL.MC,Meliá Hotels,Continuo,turismo
-VID.MC,Vidrala,Continuo,industria
-PHM.MC,PharmaMar,Continuo,salud
-GEST.MC,Gestamp,Continuo,industria
-ENC.MC,Ence,Continuo,industria
-BTC-EUR,Bitcoin,Cripto,
-^IBEX,IBEX 35,Índice,
+ticker,nombre,grupo,sector,mercado
+ACS.MC,ACS,IBEX 35,construccion,es
+ACX.MC,Acerinox,IBEX 35,industria,es
+AENA.MC,Aena,IBEX 35,turismo,es
+AMS.MC,Amadeus,IBEX 35,tecnologia,es
+ANA.MC,Acciona,IBEX 35,construccion,es
+BBVA.MC,BBVA,IBEX 35,banca,es
+BKT.MC,Bankinter,IBEX 35,banca,es
+CABK.MC,CaixaBank,IBEX 35,banca,es
+CLNX.MC,Cellnex,IBEX 35,tecnologia,es
+COL.MC,Colonial,IBEX 35,inmobiliario,es
+ELE.MC,Endesa,IBEX 35,energia,es
+ENG.MC,Enagás,IBEX 35,energia,es
+FDR.MC,Fluidra,IBEX 35,industria,es
+FER.MC,Ferrovial,IBEX 35,construccion,es
+GRF.MC,Grifols,IBEX 35,salud,es
+IAG.MC,IAG,IBEX 35,turismo,es
+IBE.MC,Iberdrola,IBEX 35,energia,es
+IDR.MC,Indra,IBEX 35,tecnologia,es
+ITX.MC,Inditex,IBEX 35,consumo,es
+LOG.MC,Logista,IBEX 35,consumo,es
+MAP.MC,Mapfre,IBEX 35,banca,es
+MRL.MC,Merlin Properties,IBEX 35,inmobiliario,es
+MTS.MC,ArcelorMittal,IBEX 35,industria,es
+NTGY.MC,Naturgy,IBEX 35,energia,es
+PUIG.MC,Puig,IBEX 35,consumo,es
+RED.MC,Redeia,IBEX 35,energia,es
+REP.MC,Repsol,IBEX 35,energia,es
+ROVI.MC,Rovi,IBEX 35,salud,es
+SAB.MC,Banco Sabadell,IBEX 35,banca,es
+SAN.MC,Santander,IBEX 35,banca,es
+SCYR.MC,Sacyr,IBEX 35,construccion,es
+SLR.MC,Solaria,IBEX 35,energia,es
+TEF.MC,Telefónica,IBEX 35,tecnologia,es
+TRE.MC,Técnicas Reunidas,IBEX 35,construccion,es
+UNI.MC,Unicaja,IBEX 35,banca,es
+VIS.MC,Viscofan,Continuo,consumo,es
+CAF.MC,CAF,Continuo,industria,es
+CIE.MC,CIE Automotive,Continuo,industria,es
+TUB.MC,Tubacex,Continuo,industria,es
+EBRO.MC,Ebro Foods,Continuo,consumo,es
+ANE.MC,Acciona Energía,Continuo,energia,es
+ALM.MC,Almirall,Continuo,salud,es
+MEL.MC,Meliá Hotels,Continuo,turismo,es
+VID.MC,Vidrala,Continuo,industria,es
+PHM.MC,PharmaMar,Continuo,salud,es
+GEST.MC,Gestamp,Continuo,industria,es
+ENC.MC,Ence,Continuo,industria,es
+BTC-EUR,Bitcoin,Cripto,,
+^IBEX,IBEX 35,Índice,,es
+AAPL,Apple,,tecnologia,us
+MSFT,Microsoft,,tecnologia,us
+NVDA,Nvidia,,tecnologia,us
+GOOGL,Alphabet,,tecnologia,us
+META,Meta,,tecnologia,us
+AVGO,Broadcom,,tecnologia,us
+ORCL,Oracle,,tecnologia,us
+NFLX,Netflix,,tecnologia,us
+AMD,AMD,,tecnologia,us
+CRM,Salesforce,,tecnologia,us
+ADBE,Adobe,,tecnologia,us
+CSCO,Cisco,,tecnologia,us
+INTC,Intel,,tecnologia,us
+QCOM,Qualcomm,,tecnologia,us
+TXN,Texas Instruments,,tecnologia,us
+IBM,IBM,,tecnologia,us
+PLTR,Palantir,,tecnologia,us
+AMZN,Amazon,,consumo,us
+TSLA,Tesla,,consumo,us
+WMT,Walmart,,consumo,us
+PG,Procter & Gamble,,consumo,us
+HD,Home Depot,,consumo,us
+COST,Costco,,consumo,us
+KO,Coca-Cola,,consumo,us
+PEP,PepsiCo,,consumo,us
+MCD,McDonald’s,,consumo,us
+NKE,Nike,,consumo,us
+SBUX,Starbucks,,consumo,us
+DIS,Disney,,consumo,us
+BRK-B,Berkshire Hathaway,,banca,us
+JPM,JPMorgan,,banca,us
+V,Visa,,banca,us
+MA,Mastercard,,banca,us
+BAC,Bank of America,,banca,us
+WFC,Wells Fargo,,banca,us
+GS,Goldman Sachs,,banca,us
+MS,Morgan Stanley,,banca,us
+C,Citigroup,,banca,us
+AXP,American Express,,banca,us
+BLK,BlackRock,,banca,us
+LLY,Eli Lilly,,salud,us
+UNH,UnitedHealth,,salud,us
+JNJ,Johnson & Johnson,,salud,us
+ABBV,AbbVie,,salud,us
+MRK,Merck & Co,,salud,us
+PFE,Pfizer,,salud,us
+TMO,Thermo Fisher,,salud,us
+ABT,Abbott,,salud,us
+XOM,ExxonMobil,,energia,us
+CVX,Chevron,,energia,us
+COP,ConocoPhillips,,energia,us
+NEE,NextEra Energy,,energia,us
+CAT,Caterpillar,,industria,us
+DE,Deere,,industria,us
+GE,GE Aerospace,,industria,us
+HON,Honeywell,,industria,us
+BA,Boeing,,industria,us
+RTX,RTX,,industria,us
+LMT,Lockheed Martin,,industria,us
+UPS,UPS,,turismo,us
+UNP,Union Pacific,,turismo,us
+UBER,Uber,,turismo,us
+ADS.DE,Adidas,,consumo,de
+BEI.DE,Beiersdorf,,consumo,de
+HEN3.DE,Henkel,,consumo,de
+ZAL.DE,Zalando,,consumo,de
+AIR.DE,Airbus,,industria,de
+BAS.DE,BASF,,industria,de
+BMW.DE,BMW,,industria,de
+BNR.DE,Brenntag,,industria,de
+CON.DE,Continental,,industria,de
+DTG.DE,Daimler Truck,,industria,de
+G1A.DE,GEA,,industria,de
+MBG.DE,Mercedes-Benz,,industria,de
+MTX.DE,MTU Aero Engines,,industria,de
+PAH3.DE,Porsche SE,,industria,de
+RHM.DE,Rheinmetall,,industria,de
+SIE.DE,Siemens,,industria,de
+ENR.DE,Siemens Energy,,industria,de
+SY1.DE,Symrise,,industria,de
+VOW3.DE,Volkswagen,,industria,de
+HEI.DE,Heidelberg Materials,,construccion,de
+ALV.DE,Allianz,,banca,de
+CBK.DE,Commerzbank,,banca,de
+DBK.DE,Deutsche Bank,,banca,de
+DB1.DE,Deutsche Börse,,banca,de
+HNR1.DE,Hannover Re,,banca,de
+MUV2.DE,Munich Re,,banca,de
+BAYN.DE,Bayer,,salud,de
+FRE.DE,Fresenius,,salud,de
+FME.DE,Fresenius Medical Care,,salud,de
+MRK.DE,Merck KGaA,,salud,de
+QIA.DE,Qiagen,,salud,de
+SHL.DE,Siemens Healthineers,,salud,de
+DHL.DE,DHL,,turismo,de
+DTE.DE,Deutsche Telekom,,tecnologia,de
+IFX.DE,Infineon,,tecnologia,de
+SAP.DE,SAP,,tecnologia,de
+G24.DE,Scout24,,tecnologia,de
+EOAN.DE,E.ON,,energia,de
+RWE.DE,RWE,,energia,de
+VNA.DE,Vonovia,,inmobiliario,de
+AZN.L,AstraZeneca,,salud,uk
+GSK.L,GSK,,salud,uk
+HLN.L,Haleon,,salud,uk
+SHEL.L,Shell,,energia,uk
+BP.L,BP,,energia,uk
+NG.L,National Grid,,energia,uk
+SSE.L,SSE,,energia,uk
+HSBA.L,HSBC,,banca,uk
+LSEG.L,LSEG,,banca,uk
+BARC.L,Barclays,,banca,uk
+LLOY.L,Lloyds,,banca,uk
+NWG.L,NatWest,,banca,uk
+PRU.L,Prudential,,banca,uk
+STAN.L,Standard Chartered,,banca,uk
+AV.L,Aviva,,banca,uk
+LGEN.L,Legal & General,,banca,uk
+III.L,3i,,banca,uk
+ULVR.L,Unilever,,consumo,uk
+DGE.L,Diageo,,consumo,uk
+BATS.L,British American Tobacco,,consumo,uk
+CPG.L,Compass,,consumo,uk
+TSCO.L,Tesco,,consumo,uk
+IMB.L,Imperial Brands,,consumo,uk
+RKT.L,Reckitt,,consumo,uk
+NXT.L,Next,,consumo,uk
+ABF.L,Associated British Foods,,consumo,uk
+JD.L,JD Sports,,consumo,uk
+KGF.L,Kingfisher,,consumo,uk
+MKS.L,Marks & Spencer,,consumo,uk
+RIO.L,Rio Tinto,,industria,uk
+RR.L,Rolls-Royce,,industria,uk
+BA.L,BAE Systems,,industria,uk
+GLEN.L,Glencore,,industria,uk
+AAL.L,Anglo American,,industria,uk
+ANTO.L,Antofagasta,,industria,uk
+REL.L,RELX,,tecnologia,uk
+EXPN.L,Experian,,tecnologia,uk
+VOD.L,Vodafone,,tecnologia,uk
+BT-A.L,BT Group,,tecnologia,uk
+SGE.L,Sage,,tecnologia,uk
+IHG.L,IHG,,turismo,uk
+EZJ.L,easyJet,,turismo,uk
+^GSPC,S&P 500,Índice,,us
+^FTSE,FTSE 100,Índice,,uk
+^GDAXI,DAX,Índice,,de

@@ -10,7 +10,9 @@ FUENTES = [("Expansión", "https://e00-expansion.uecdn.es/rss/mercados.xml"), ("
            ("Cinco Días", "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"),
            ("Europa Press", "https://www.europapress.es/rss/rss.aspx?ch=00136"), ("Investing", "https://es.investing.com/rss/news_14.rss")]
 # Otros nombres con los que sale cada empresa. El resto se busca por su nombre en valores.csv
-ALIAS = {"SAN.MC": r"(?<!en )(?<!de )Santander", "SAB.MC": r"(?<!en )(?<!de )Sabadell", "IAG.MC": r"IAG|Iberia\b|British Airways|Vueling",
+ALIAS = {"V": None, "NXT.L": None, "III.L": None, "CPG.L": None, "META": r"Meta(?= |,|$)(?! de)", "CON.DE": r"Continental AG", "SGE.L": r"Sage Group", "MRK": r"Merck(?! KGaA)",
+         "SIE.DE": r"Siemens(?! Energy| Healthineers)", "KO": r"Coca-Cola", "C": r"Citigroup|Citi", "PG": r"Procter", "BA.L": r"BAE", "SHEL.L": r"Shell", "GOOGL": r"Alphabet|Google", "PAH3.DE": r"Porsche",
+         "SAN.MC": r"(?<!en )(?<!de )Santander", "SAB.MC": r"(?<!en )(?<!de )Sabadell", "IAG.MC": r"IAG|Iberia\b|British Airways|Vueling",
          "ITX.MC": r"Inditex|Zara", "RED.MC": r"Redeia|Red Eléctrica", "MTS.MC": r"Arcelor(?:Mittal)?", "ANA.MC": r"Acciona(?! Energía)",
          "MRL.MC": r"Merlin", "MEL.MC": r"Meliá", "CIE.MC": r"CIE Automotive|CIE\b", "COL.MC": r"(?:Inmobiliaria )?Colonial"}
 # (tema, patrón, ¿necesita que se nombre una empresa de la lista?). Gana el primero que encaja.
@@ -86,7 +88,7 @@ def leer(url):
 
 
 def recoger(valores, horas=96, maximo=28):
-    empresas = {v["ticker"]: ALIAS.get(v["ticker"], re.escape(v["nombre"])) for v in valores if v["sector"]}
+    empresas = {v["ticker"]: ALIAS.get(v["ticker"], re.escape(v["nombre"])) for v in valores if v["sector"] and ALIAS.get(v["ticker"], "") is not None}
     empresas = {t: rf"\b(?:{p})(?!\w)" if not p.startswith("(?<") else rf"{p}(?!\w)" for t, p in empresas.items()}
     ahora, sal, vistos, fallos, resumen, cri = datetime.now(timezone.utc), [], [], [], 0, 0
     todas = []

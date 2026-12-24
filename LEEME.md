@@ -1,6 +1,6 @@
 # Vigía IBEX
 
-App de móvil que cada día laborable, tras el cierre, muestra qué valores del IBEX y del continuo cierran en máximos de un año. No envía órdenes: compras y vendes tú.
+App de móvil que cada día laborable, tras el cierre, muestra qué valores de España (IBEX y continuo), EE. UU., Alemania y Reino Unido cierran en máximos de un año. No envía órdenes: compras y vendes tú.
 
 ## Puesta en marcha
 
@@ -11,11 +11,11 @@ App de móvil que cada día laborable, tras el cierre, muestra qué valores del 
 
 ## Avisos por Telegram (opcional)
 
-Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` en Settings > Secrets and variables > Actions. Nunca los pongas en un archivo. Avisa de máximos nuevos y de valores que cierran bajo su media.
+Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` en Settings > Secrets and variables > Actions. Nunca los pongas en un archivo. Avisa de máximos nuevos y de valores que cierran bajo su media: un mensaje para España y Alemania y otro, de noche, para EE. UU.
 
 ## Cambios
 
-- **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. Revísalo cuando cambie el IBEX.
+- **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices.
 - **Regla y costes del backtest:** `config.json`. Las comisiones de cada plataforma están en `web/index.html`.
 - **Probar en el ordenador:** `pip install -r requirements.txt` y `python vigia.py --demo` crea `demo.html` con precios inventados.
 
@@ -24,4 +24,5 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 - Yahoo Finance es una fuente no oficial y puede fallar. Comprueba el precio en tu plataforma.
 - GitHub puede retrasar la ejecución.
 - El histórico usa la lista actual de valores, así que sale mejor de lo que habría sido.
+- En Reino Unido la regla falló en las pruebas (+2,5 % al año frente a +8,4 % de mantener): se muestra sin avisos (`sin_regla` en `config.json`).
 - La regla se eligió entre 62 combinaciones (`investigar.py`, rama `investigacion`). Si la cambias, actualiza también `en_vivo` en `config.json`: es la única prueba limpia.
