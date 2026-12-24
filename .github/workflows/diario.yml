@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "30 17 * * 1-5"   # UTC: 18:30 (invierno) / 19:30 (verano) en Madrid
   workflow_dispatch:
+    inputs:
+      probar_telegram:
+        description: Enviar un mensaje de prueba por Telegram
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -27,6 +32,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           EVENTO: ${{ github.event_name }}
+          PRUEBA: ${{ inputs.probar_telegram && '1' || '' }}
           APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name || 'vigia-ibex' }}/
       - uses: actions/upload-pages-artifact@v3
         with:
