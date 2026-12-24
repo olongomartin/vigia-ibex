@@ -1,6 +1,6 @@
 # Vigía IBEX
 
-App de móvil que cada día laborable, tras el cierre, muestra qué valores del IBEX y del continuo cumplen una regla técnica. No envía órdenes: compras y vendes tú.
+App de móvil que cada día laborable, tras el cierre, muestra qué valores del IBEX y del continuo cierran en máximos de un año. No envía órdenes: compras y vendes tú.
 
 ## Puesta en marcha
 
@@ -24,4 +24,4 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 - Yahoo Finance es una fuente no oficial y puede fallar. Comprueba el precio en tu plataforma.
 - GitHub puede retrasar la ejecución.
 - El histórico usa la lista actual de valores, así que sale mejor de lo que habría sido.
-- Si cambias la regla tras mirar el periodo reservado, deja de servir como prueba.
+- La regla se eligió entre 62 combinaciones (`investigar.py`, rama `investigacion`). Si la cambias, actualiza también `en_vivo` en `config.json`: es la única prueba limpia.
