@@ -68,6 +68,11 @@ def indicadores(df):
     d["entrada"] = (d.Close >= d.maximo) & (d.Close > d.media)
     d["nueva"] = d.entrada & ~d.entrada.shift().rolling(20, min_periods=1).max().fillna(0).astype(bool)
     d["salida"] = d.Close < d.media
+    # Condiciones de la sección Hot (la quinta, fuerza relativa, compara entre valores)
+    d["h_tendencia"] = d.Close > d.media
+    d["h_cruce"] = d.Close.rolling(50).mean() > d.media
+    d["h_maximo"] = d.Close >= d.maximo * (1 - CFG["cerca_pct"] / 100)
+    d["h_volumen"] = d.Volume.rolling(20).mean() > d.Volume.rolling(100).mean()
     return d
 
 
@@ -154,6 +159,14 @@ def cartera(ds):
     return est.iloc[260:], comp.iloc[260:]
 
 
+def puntuar(ds):
+    """Cinco condiciones por valor y día. La fuerza exige estar en el tercio más alto de la lista."""
+    panel = lambda k: pd.DataFrame({t: d[k] for t, d in ds.items()}).sort_index()
+    p = {k: panel("h_" + k).eq(True) for k in ("tendencia", "cruce", "maximo", "volumen")}
+    p["fuerza"] = panel("fuerza").rank(axis=1, pct=True) > 2 / 3
+    return p
+
+
 # ---------- análisis ----------
 def analizar(ticker, nombre, df):
     if len(df) < CFG["maximo_sesiones"] + 60:
@@ -169,7 +182,7 @@ def analizar(ticker, nombre, df):
     elif u.Close > u.media: estado = "tendencia"
     else: estado = "fuera"
     lista = lambda s: [None if pd.isna(x) else round(float(x), 3) for x in s]
-    return dict(ticker=ticker, nombre=nombre, estado=estado, nueva=bool(u.nueva), sale=bool(u.salida),
+    return dict(ticker=ticker, nombre=nombre, estado=estado, nueva=bool(u.nueva), sale=bool(u.salida), cruza=bool(u.salida and not d.salida.iloc[-2]),
                 fecha=str(d.index[-1].date()), cierre=round(float(u.Close), 3),
                 dia=round(float(u.Close / d.Close.iloc[-2] - 1) * 100, 2),
                 dist=round(float(u.Close / u.media - 1) * 100, 1), dmax=round(dmax, 1),
@@ -228,6 +241,10 @@ def main():
     global_ = tramos(*cartera(ds))
     hoy = datetime.now(MADRID)
     ultima = max(x["fecha"] for x in filas)
+    puntos = puntuar(ds)
+    for x in filas:
+        dia = pd.Timestamp(ultima)
+        x["hot"] = [k for k, m in puntos.items() if x["fecha"] == ultima and m.at[dia, x["ticker"]]]
     for x in filas:             # un valor sin cotizar no puede dar señal con datos viejos
         if x["estado"] == "señal" and x["fecha"] != ultima:
             x["estado"] = "tendencia"
@@ -244,11 +261,16 @@ def main():
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
                      f"{' '.join(x['ticker'] for x in filas if x['estado'] == 'señal')}\n")
     nuevas = [x for x in filas if x["estado"] == "señal" and x["nueva"] and x["fecha"] == str(hoy.date())]
-    if nuevas and os.getenv("EVENTO", "schedule") == "schedule":
-        telegram("\n\n".join(aviso(x) for x in nuevas))
+    bajan = [x["nombre"] for x in filas if x["cruza"] and x["fecha"] == str(hoy.date())]
+    if (nuevas or bajan) and os.getenv("EVENTO", "schedule") == "schedule":
+        partes = [aviso(x) for x in nuevas]
+        if bajan:
+            partes.append("⬇️ Cierran hoy bajo su media: " + ", ".join(bajan) + ".\nSi tienes alguno por esta regla, toca vender en la próxima sesión.")
+        telegram("\n\n".join(partes))
     elif os.getenv("EVENTO") == "workflow_dispatch":
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
-    print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_, sep="\n")
+    print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
+          "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"), sep="\n")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ App de móvil que cada día laborable, tras el cierre, muestra qué valores del 
 
 ## Avisos por Telegram (opcional)
 
-Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` en Settings > Secrets and variables > Actions. Nunca los pongas en un archivo.
+Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` en Settings > Secrets and variables > Actions. Nunca los pongas en un archivo. Avisa de máximos nuevos y de valores que cierran bajo su media.
 
 ## Cambios
 
