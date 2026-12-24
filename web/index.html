@@ -75,7 +75,7 @@ const sinCopiar=()=>S.cambios==1?L("Hay 1 cambio sin copiar.","1 change not back
 const plats=(id)=>`<div class="seg" id="${id}">${Object.keys(P).map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,rango="1A",cargado=0,nueva=false;const APP="3.0",HUELLA="__HUELLA__";
+let V=null,NT=null,rango="1A",cargado=0,nueva=false;const APP="3.1",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(x.ticker,x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(x.ticker,x.fecha);return z?(z[0]/x.cierre-1)*100:x.dia},fp=x=>vivo(x.ticker,x.fecha)?.[1]??x.fecha;
 const col=v=>v>0?"up":v<0?"dn":"ig",chip=(v,k=2)=>`<span class="pi ${col(v)}">${pc(v,k)}</span>`;

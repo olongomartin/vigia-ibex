@@ -21,7 +21,7 @@ TEMAS = [
     ("inflacion", r"inflación|\bIPC\b", False),
     ("petroleo", r"petróleo|\bbrent\b|crudo|barril|OPEP", False),
     ("aranceles", r"arancel|guerra comercial|tregua comercial|ley de exportación|restricciones a la exportación", False),
-    ("ciber", r"ciberataque|incidente de seguridad|datos personales|hackeo", True),
+    ("ciber", r"cibera?taque|ciberatac|incidente de seguridad|datos personales|hackeo", True),
     ("bajistas", r"bajistas|posiciones cortas", True),
     ("ampliacion", r"ampliación de capital|amplía capital", True),
     ("recompra", r"recompra de acciones|recomprar acciones|programa de recompra", True),
@@ -32,7 +32,7 @@ TEMAS = [
     ("contrato", r"contrato|adjudica|se adjudica|pedido", True),
     ("regulacion", r"(?:decreto|CNMC|regulador|retribución).{0,60}(?:eléctric|renovable|energ|redes|centros de datos|gas)|(?:eléctric|renovable|energ).{0,60}(?:decreto|CNMC|retribución)", False),
     ("luz", r"precio de la (?:luz|electricidad)|precio del gas|gas natural", False),
-    ("ia", r"inteligencia artificial|\bIA\b|\bchips?\b|semiconductor|centros de datos|Nvidia", False),
+    ("ia", r"inteligencia artificial|\bIA\b|(?<!blue )\bchips?\b|semiconductor|centros de datos|Nvidia", False),
     ("vivienda", r"vivienda|hipoteca|alquiler", False),
     ("turismo", r"turis|cruceros|aerolínea|pasajeros|hotel", False),
     ("divisa", r"\beuro\b.{0,40}dólar|dólar.{0,40}\beuro\b|euribor", False),
@@ -43,10 +43,19 @@ SUBE = r"\bsub(?:e|en|ir|irá|ida|idas|ió)\b|\balzas?\b|repunta|dispara|escala|
 BAJA = r"\bbaj(?:a|an|ar|ará|ada|adas|ó)\b|\bca(?:e|en|er|ída|ídas|yó)\b|recort|desplom|hund|desciende|reduc|abarata|mínimos?|frena|retrocede|pierde|tregua|modera"
 # Solo aquí el verbo habla de la propia variable. En lo demás engaña: "dispara la fiscalidad al turismo"
 CON_SENTIDO = {"tipos", "inflacion", "petroleo", "luz", "resultados"}
+VARIABLE = {"tipos": r"tipos", "inflacion": r"inflación|IPC", "petroleo": r"petróleo|brent|crudo|barril", "luz": r"luz|electricidad|gas"}
+SUAVES = {"vivienda", "turismo", "ia", "defensa", "deuda", "pib"}      # sin empresa de la lista, interesan menos
+RUIDO = r"clientes?, |Rey\b|lotería|receta|sorteo|horario"
 DUDA = r"\bno\b|descarta|evita|\bpausa|sin cambios|mantiene|mantendr|podría|\bsi\b|\?"
 
 
-def sentido(t):
+def sentido(t, tema):
+    if tema in VARIABLE:        # el verbo tiene que ir pegado a la variable: "el petróleo cae", "sube los tipos"
+        x, v = VARIABLE[tema], f"(?:{SUBE}|{BAJA})"
+        cerca = re.search(rf"\b(?:{x})\b[^,;:]{{0,22}}?{v}\S*|{v}\S*(?: de| del| los| el| la| las| sus)* (?:{x})\b", t, re.I)
+        if not cerca or re.search(DUDA, t, re.I):
+            return 0
+        t = cerca[0]
     s, b = bool(re.search(SUBE, t, re.I)), bool(re.search(BAJA, t, re.I))
     return 0 if s == b or re.search(DUDA, t, re.I) else 1 if s else -1
 
@@ -55,7 +64,7 @@ def clasificar(titulo, empresas):
     v = [t for t, p in empresas.items() if re.search(p, titulo)]
     for tema, patron, pide in TEMAS:
         if re.search(patron, titulo, 0 if tema in ("ia", "divisa", "defensa") else re.I) and (v or not pide):
-            return v, tema, sentido(titulo) if tema in CON_SENTIDO else 0
+            return v, tema, sentido(titulo, tema) if tema in CON_SENTIDO else 0
     return v, None, 0
 
 
@@ -75,10 +84,10 @@ def leer(url):
             continue
 
 
-def recoger(valores, horas=96, maximo=36):
+def recoger(valores, horas=96, maximo=28):
     empresas = {v["ticker"]: ALIAS.get(v["ticker"], re.escape(v["nombre"])) for v in valores if v["sector"]}
     empresas = {t: rf"\b(?:{p})(?!\w)" if not p.startswith("(?<") else rf"{p}(?!\w)" for t, p in empresas.items()}
-    ahora, sal, vistos, fallos = datetime.now(timezone.utc), [], [], []
+    ahora, sal, vistos, fallos, resumen = datetime.now(timezone.utc), [], [], [], 0
     todas = []
     for fuente, url in FUENTES:
         try:
@@ -89,13 +98,19 @@ def recoger(valores, horas=96, maximo=36):
         if not t or not u.startswith("https://") or not ahora - timedelta(hours=horas) < f < ahora + timedelta(hours=3):
             continue
         v, tema, d = clasificar(t, empresas)
-        if not v and not tema:
+        if (not v and not tema) or re.search(RUIDO, t):
             continue
         pal = {w for w in re.findall(r"\w{4,}", t.lower())}
-        if any(len(pal & q) / max(1, len(pal | q)) > .45 for q in vistos):      # la misma noticia en otro medio
+        if any(len(pal & q) / max(1, len(pal | q)) > .3 for q in vistos):      # la misma noticia en otro medio
             continue
+        dias = (ahora - f).total_seconds() / 86400
+        if tema in SUAVES and not v and dias > 1.5:
+            continue
+        if tema == "mercado" and not v:
+            resumen += 1
+            if resumen > 3 or dias > 1.5:
+                continue
         vistos.append(pal)
-        peso = (3 if v else 0) + (2 if tema and tema != "mercado" else 0) - (ahora - f).total_seconds() / 86400
+        peso = (2 if v else 0) + (0 if not tema else 3 if tema == "mercado" else 1 if tema in SUAVES else 2.5) - 1.2 * dias
         sal.append((peso, dict(t=t[:180], u=u, f=f.astimezone(timezone.utc).isoformat(timespec="minutes"), s=fuente, v=v[:4], tema=tema, d=d)))
-    sal = [x for _, x in sorted(sal, key=lambda z: -z[0])[:maximo]]
-    return sorted(sal, key=lambda x: x["f"], reverse=True), fallos
+    return [x for _, x in sorted(sal, key=lambda z: -z[0])[:maximo]], fallos      # de más a menos relevante
