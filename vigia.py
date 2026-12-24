@@ -270,7 +270,9 @@ def metodo(ds):
                    calma=plena & (C >= C.rolling(50).max()) & calma & (d.Volume > 1.2 * d.Volume.rolling(50).mean().shift()),
                    maximo=d.entrada)
         hoy = {k: next((i for i in range(3) if bool(e.iloc[-1 - i])), None) for k, e in ent.items()}
-        res[t] = dict(t=[bool(c.iloc[-1]) for c in cond], e={k: i for k, i in hoy.items() if i is not None},
+        ap = ent["apoyo"] & ~ent["apoyo"].shift().rolling(10, min_periods=1).max().fillna(0).astype(bool)
+        res[t] = dict(l=[None if pd.isna(y) else round(float(y), 3) for y in m50.iloc[-260:]],
+                      r=[i for i, y in enumerate(ap.iloc[-260:]) if y], t=[bool(c.iloc[-1]) for c in cond], e={k: i for k, i in hoy.items() if i is not None},
                       m50=round(float(m50.iloc[-1]), 3), mx=round(float(mx.iloc[-1]), 3))
     return res
 
