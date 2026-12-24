@@ -222,6 +222,71 @@ def puntuar(ds):
     return p
 
 
+def bajadas(ds):
+    """Valores fuertes que bajan, por motivo. Solo informa: en el histórico no mejoró con claridad a la lista."""
+    panel = lambda k: pd.DataFrame({t: d[k] for t, d in ds.items()}).sort_index()
+    C, M = panel("Close").ffill(), panel("media")
+    fuerte = panel("fuerza").rank(axis=1, pct=True).iloc[-1] > .5
+    r5 = C.iloc[-1] / C.iloc[-6] - 1
+    mercado = r5.median()
+    cae = C.iloc[-1] / C.iloc[-60:].max() - 1
+    venia = (C.iloc[-6] > M.iloc[-6]) & fuerte
+    sana = (C.iloc[-1] > M.iloc[-1]) & panel("h_cruce").iloc[-1].eq(True) & fuerte
+    res = {}
+    for t in C:
+        if venia[t] and mercado <= -.03 and r5[t] < 0 and r5[t] - mercado >= -.03: tipo = "mercado"
+        elif venia[t] and mercado > -.03 and r5[t] - mercado <= -.07: tipo = "propia"
+        elif sana[t] and -.15 <= cae[t] <= -.05: tipo = "retroceso"
+        else: continue
+        res[t] = dict(tipo=tipo, cae=round(cae[t] * 100, 1), r5=round(r5[t] * 100, 1), gira=bool(C[t].iloc[-1] > C[t].iloc[-2]))
+    return res, round(mercado * 100, 1)
+
+
+# ---------- fundamentales
+def evaluar(q):
+    """Cinco comprobaciones sencillas. None = Yahoo no da el dato o no aplica al sector."""
+    n = lambda k: q.get(k) if isinstance(q.get(k), (int, float)) and np.isfinite(q.get(k)) else None
+    roe, mar, cre, deu, pe = (n(k) for k in ("returnOnEquity", "profitMargins", "revenueGrowth", "debtToEquity", "forwardPE"))
+    sector = q.get("sector")
+    tope = 150 if sector in ("Utilities", "Real Estate") else 100
+    ok = dict(roe=None if roe is None else roe >= .10, margen=None if mar is None else mar >= .05,
+              crece=None if cre is None else cre > 0,
+              deuda=None if deu is None or sector == "Financial Services" else deu < tope,
+              precio=None if pe is None else 0 < pe <= 20)
+    hay = [x for x in ok.values() if x is not None]
+    r = sum(hay) / len(hay) if hay else 0
+    nota = None if len(hay) < 4 else "buenos" if r >= .75 else "regulares" if r >= .5 else "flojos"
+    pct = lambda x: None if x is None else round(x * 100, 1)
+    trim = n("mostRecentQuarter")
+    return dict(ok=ok, nota=nota, roe=pct(roe), margen=pct(mar), crece=pct(cre), deuda=None if deu is None else round(deu),
+                pe=None if pe is None else round(pe, 1), div=n("dividendYield"),
+                trim=str(pd.Timestamp(trim, unit="s").date()) if trim else None)
+
+
+def fundamentales(tickers):
+    """Se renuevan cada 3 días. Si Yahoo falla, se conservan los últimos."""
+    if DEMO:
+        r = np.random.default_rng(5)
+        return {t: evaluar(dict(returnOnEquity=r.uniform(0, .25), profitMargins=r.uniform(0, .2), revenueGrowth=r.uniform(-.1, .2),
+                                debtToEquity=r.uniform(20, 180), forwardPE=r.uniform(8, 30), dividendYield=round(r.uniform(0, 6), 2),
+                                sector="Industrials", mostRecentQuarter=1790726400)) for t in tickers}
+    import yfinance as yf
+    f = DIR / "fundamentales.json"
+    guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    hoy = pd.Timestamp(datetime.now(MADRID).date())
+    for t in tickers:
+        if t in guardado and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3:
+            continue
+        try:
+            q = yf.Ticker(t).info
+            if q.get("marketCap"):
+                guardado[t] = dict(evaluar(q), dia=str(hoy.date()))
+        except Exception as e:
+            print(f"fundamentales {t}: {type(e).__name__}")
+    f.write_text(json.dumps(guardado, ensure_ascii=False, indent=0), encoding="utf-8")
+    return guardado
+
+
 # ---------- análisis ----------
 def analizar(ticker, nombre, df):
     if len(df) < CFG["maximo_sesiones"] + 60:
@@ -297,14 +362,18 @@ def main():
     hoy = datetime.now(MADRID)
     ultima = max(x["fecha"] for x in filas)
     puntos = puntuar(ds)
+    baja, mercado = bajadas(ds)
+    fund = fundamentales([x["ticker"] for x in filas])
     for x in filas:
         dia = pd.Timestamp(ultima)
+        x["baja"] = baja.get(x["ticker"]) if x["fecha"] == ultima else None
+        x["fund"] = fund.get(x["ticker"])
         x["hot"] = [k for k, m in puntos.items() if x["fecha"] == ultima and m.at[dia, x["ticker"]]]
     for x in filas:             # un valor sin cotizar no puede dar señal con datos viejos
         if x["estado"] == "señal" and x["fecha"] != ultima:
             x["estado"] = "tendencia"
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), ultima=ultima,
-                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, **{"global": global_})
+                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, mercado=mercado, **{"global": global_})
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
@@ -326,7 +395,9 @@ def main():
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
     print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
           "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"),
-          "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]), sep="\n")
+          "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]),
+          "Bajadas: " + ", ".join(f"{x['nombre']} {x['baja']} {(x['fund'] or {}).get('nota')}" for x in filas if x["baja"]),
+          "Buenos: " + ", ".join(f"{x['nombre']} {x['estado']}" for x in filas if (x["fund"] or {}).get("nota") == "buenos"), sep="\n")
 
 
 if __name__ == "__main__":
