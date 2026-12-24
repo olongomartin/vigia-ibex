@@ -1,14 +1,14 @@
 {
   "media_larga": 200,
-  "rsi_periodo": 14,
-  "rsi_entrada": 40,
-  "rsi_salida": 70,
-  "volumen_media": 20,
+  "maximo_sesiones": 250,
+  "cerca_pct": 3,
   "atr_periodo": 14,
-  "atr_stop": 2.5,
-  "objetivo_r": 2,
+  "atr_stop": 4,
+  "max_posiciones": 10,
   "coste_compra_pct": 0.35,
   "coste_venta_pct": 0.15,
-  "anios_datos": 12,
-  "anios_reservados": 3
+  "anios_datos": 20,
+  "corte": "2023-12-24",
+  "en_vivo": "2026-12-24",
+  "revision": "2027-06-24"
 }
