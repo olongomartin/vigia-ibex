@@ -87,7 +87,7 @@ def agrupar(precios):
     return [(sum(g) / len(g), len(g)) for g in grupos if len(g) >= 2]
 
 
-def niveles(d, desde=0):
+def niveles(d):
     """Niveles conocidos al cierre de cada sesión: giros del último año, confirmados 10 sesiones después."""
     k, n = CFG["nivel_giro"], CFG["maximo_sesiones"]
     H, L = d.High.values, d.Low.values
@@ -101,6 +101,34 @@ def niveles(d, desde=0):
             act = agrupar([g[1] for g in giros])
         listas[t] = act
     return listas
+
+
+def nivel_hoy(d):
+    """Soporte y resistencia más cercanos y qué ha pasado hoy con ellos. Solo informa: no es una señal."""
+    d = d.iloc[-(CFG["maximo_sesiones"] + 80):]
+    N, L, C = niveles(d), d.Low.values, d.Close.values
+    n, up = len(d), (d.Close > d.media).values
+    roto, ev = None, None
+    for t in range(n - 40, n):
+        lv, ev = [x for x, _ in N[t - 1]], None
+        rompe = [x for x in lv if C[t - 1] <= x and C[t] > x * 1.005]
+        sop = max((x for x in lv if x <= C[t - 1]), default=None)
+        if roto and (t - roto[1] > 30 or C[t] < roto[0] * .97):
+            roto = None
+        if sop and C[t] < sop * .995:
+            ev = ("pierde", sop)
+        elif sop and up[t] and L[t] <= sop * 1.01 and C[t] > sop and C[t] > C[t - 1]:
+            ev = ("rebote", sop)
+        if roto and t > roto[1] + 1 and up[t] and L[t] <= roto[0] * 1.01 and C[t] > roto[0] and C[t] > C[t - 1]:
+            ev = ("vuelta", roto[0])
+        if rompe:
+            roto = (max(rompe), t)
+            if up[t]:
+                ev = ("ruptura", max(rompe))
+    c, f = C[-1], lambda x: x and [round(float(x[0]), 3), x[1]]
+    vol = bool(d.Volume.iloc[-1] > d.Volume.iloc[-21:-1].mean())
+    return dict(res=f(min((x for x in N[-1] if x[0] > c), default=None)), sop=f(max((x for x in N[-1] if x[0] <= c), default=None)),
+                ev=ev and [ev[0], round(float(ev[1]), 3), vol])
 
 
 # ---------- backtest ----------
@@ -216,7 +244,7 @@ def analizar(ticker, nombre, df):
                 fuerza=None if pd.isna(u.fuerza) else round(float(u.fuerza) * 100, 1),
                 stop=round(max(float(u.Close - CFG["atr_stop"] * u.atr), .001), 3),
                 n_ops=len(ops), acierto=round(100 * np.mean([o[2] > 0 for o in ops])) if ops else None,
-                bt=tramos(est, comp), f=[str(x.date()) for x in n.index], c=lista(n.Close), m=lista(n.media),
+                bt=tramos(est, comp), niv=nivel_hoy(completo), f=[str(x.date()) for x in n.index], c=lista(n.Close), m=lista(n.media),
                 e=[i for i, x in enumerate(n.nueva) if x]), completo
 
 
@@ -294,10 +322,11 @@ def main():
         if bajan:
             partes.append("⬇️ Cierran hoy bajo su media: " + ", ".join(bajan) + ".\nSi tienes alguno por esta regla, toca vender en la próxima sesión.")
         telegram("\n\n".join(partes))
-    elif os.getenv("EVENTO") == "workflow_dispatch":
+    elif os.getenv("PRUEBA"):
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
     print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
-          "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"), sep="\n")
+          "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"),
+          "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]), sep="\n")
 
 
 if __name__ == "__main__":
