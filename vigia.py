@@ -341,11 +341,32 @@ def montar_web():
     (DIR / "sitio/version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
 
 
+def guardar_noticias(valores):
+    if DEMO:
+        f = datetime.now(MADRID).isoformat(timespec="minutes")
+        ej = [("El BCE sube los tipos (titular inventado)", [], "tipos", 1), ("Iberdrola eleva su beneficio (titular inventado)", ["IBE.MC"], "resultados", 1),
+              ("Nuevo arancel a la industria (titular inventado)", [], "aranceles", 0), ("Las Bolsas cierran con alzas (titular inventado)", [], "mercado", 0)]
+        return dict(hora=f, n=[dict(t=t, u="https://example.com", f=f, s="Demo", v=v, tema=k, d=d) for t, v, k, d in ej])
+    try:
+        import noticias
+        n, fallos = noticias.recoger(valores)
+        print(f"{len(n)} noticias", fallos)
+        return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=n)
+    except Exception as e:      # sin noticias, la app sigue funcionando
+        print(f"::warning::Noticias: {type(e).__name__} {e}")
+        return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=[])
+
+
+def escribe_noticias(valores):
+    (DIR / "sitio/noticias.json").write_text(json.dumps(guardar_noticias(valores), ensure_ascii=False), encoding="utf-8")
+
+
 def precios():
     """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
     import yfinance as yf
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
-        tks = [v["ticker"].strip() for v in csv.DictReader(fh)]
+        valores = list(csv.DictReader(fh))
+    tks = [v["ticker"].strip() for v in valores]
     df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
     p = {}
     for t in tks:
@@ -361,6 +382,7 @@ def precios():
     montar_web()
     hora = datetime.now(MADRID).isoformat(timespec="minutes")
     (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, p=p)), encoding="utf-8")
+    escribe_noticias(valores)
 
 
 # ---------- telegram (opcional) ----------
@@ -398,7 +420,7 @@ def main():
                 btc = cripto(df, nombre)
                 continue
             fila, ds[t] = analizar(t, nombre, df)
-            filas.append(dict(fila, grupo=v["grupo"].strip()))
+            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip()))
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")
     if not filas:
@@ -420,6 +442,8 @@ def main():
             x["estado"] = "tendencia"
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), ultima=ultima,
                  cfg=CFG, filas=filas, fallos=fallos, cripto=btc, mercado=mercado, indice=ind, gen=hoy.isoformat(timespec="minutes"), **{"global": global_})
+    if DEMO:
+        datos["noticias"] = guardar_noticias(valores)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
@@ -427,6 +451,7 @@ def main():
     else:
         montar_web()
         (DIR / "sitio/datos.json").write_text(js, encoding="utf-8")
+        escribe_noticias(valores)
         with open(DIR / "registro.csv", "a", encoding="utf-8") as fh:
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
                      f"{' '.join(x['ticker'] for x in filas if x['estado'] == 'señal')}\n")
@@ -439,6 +464,9 @@ def main():
         telegram("\n\n".join(partes))
     elif os.getenv("PRUEBA"):
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
+    if not DEMO:
+        for n in json.loads((DIR / "sitio/noticias.json").read_text(encoding="utf-8"))["n"]:
+            print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])
     print(f"{len(filas)} valores, {len(nuevas)} señales, {len(fallos)} fallos", *fallos, global_,
           "Hot: " + ", ".join(f"{x['nombre']} {len(x['hot'])}/5 {x['estado']} {x['fuerza']}% dist {x['dist']}" for x in sorted(filas, key=lambda x: -(x["fuerza"] or -999)) if len(x["hot"]) >= 4 or x["estado"] == "señal"),
           "Niveles: " + ", ".join(f"{x['nombre']} {x['niv']['ev']} cierre {x['cierre']}" for x in filas if x["niv"]["ev"]),
