@@ -44,29 +44,24 @@ for n in list(sig)[1:]:
         if hay[t].loc["2022":].sum()<400: continue
         a=met(est(sig[n],[t])[0]["2022":]); b=met(est(hay,[t])[0]["2022":]); z.append((a[1]>b[1],a[0]>b[0]))
     print(f"{n:34} caida menor {sum(x[0] for x in z)}/{len(z)}  anual mayor {sum(x[1] for x in z)}/{len(z)}")
-# Que pasa despues de cada situacion (sucesos separados 30 dias por moneda). t agrupado por mes
-f30=P.shift(-30)/P-1; f90=P.shift(-90)/P-1; mn=(P[::-1].rolling(90,min_periods=90).min()[::-1].shift(-1)/P-1)
-pau=pd.DataFrame({t:P[t].rolling(55).max().shift() for t in T}); nm=(P>pau)
-hm=P.rolling(55).max(); dias=pd.DataFrame({t:P[t].rolling(56).apply(lambda v:len(v)-1-np.argmax(v[:-1]),raw=True) for t in T})
-d90=P/P.rolling(90).max()-1; gira=(P>P.shift(3))&(P.shift(3)<P.shift(10)); ba=lambda s:s.mul(btc,axis=0).astype(bool)
-EV={"cualquier dia":hay,"dia, BTC sobre 200":hay.mul(btc,axis=0).astype(bool),"dia, BTC bajo 200":hay.mul(~btc,axis=0).astype(bool),
-"moneda sobre 200":P>m200,"moneda bajo 200":(P<m200)&hay,"ambas sobre 200":ba(P>m200),
-"ruptura 55d tras pausa>=20, ambas":ba(nm&(dias>=20)&(P>m200)),"ruptura 55d sin pausa, ambas":ba(nm&(dias<20)&(P>m200)),"ruptura tras pausa, BTC bajo 200":(nm&(dias>=20)).mul(~btc,axis=0).astype(bool)&hay,
-"retroceso 15-40% que gira, ambas":ba((d90<-.15)&(d90>-.40)&gira&(P>m200)),"retroceso 15-40% que aun cae, ambas":ba((d90<-.15)&(d90>-.40)&~(P>P.shift(3))&(P>m200)),
-"mas de 100% sobre su media":P>2*m200}
-print("\n== Despues: n | media y mediana 30d | media y mediana 90d | % que cae >25% en 90d | exceso 30d sobre la media del mes (t por meses)")
+
+print("\n== Regla 55/20 con BTC: sensibilidad al coste por cambio y a los parametros")
+def f(c0,s,cols=T):
+    x,_=est(s,cols,c0); return " | ".join(f"{a}: {met(x[i:j])[0]:6.1f} {met(x[i:j])[1]:6.1f} {met(x[i:j])[2]:5.2f}" for a,(i,j) in TR.items())
+B=lambda n,k:(don(n,k)&hay).mul(btc,axis=0).astype(bool)
+for c0 in (0,.003,.006,.0095,.015): print("coste",c0,f(c0,B(55,20)))
+for n,k in ((20,10),(30,15),(40,20),(55,20),(55,30),(70,30),(90,40),(100,50)): print("param",n,k,"coste .6%",f(.006,B(n,k)))
+print("sin BNB ni SOL ni DOGE",f(.006,B(55,20),[t for t in T if t not in("BNB","SOL","DOGE")])); print("mantener esas",f(.006,hay,[t for t in T if t not in("BNB","SOL","DOGE")]))
+print("\n== Operaciones sueltas 55/20 con BTC, coste .6% por lado")
+q=B(55,20)
 for a,(i,j) in TR.items():
-    print(a)
-    base=f30.loc[i:j].where(hay.loc[i:j]); mesb=base.stack().dropna(); mesb=mesb.groupby(mesb.index.get_level_values(0).to_period("M")).mean()
-    for n,s in EV.items():
-        L=[]
-        for t in T:
-            ult=None
-            for d in s.index[s[t].fillna(False)]:
-                if not (pd.Timestamp(i)<=d<=pd.Timestamp(j)): continue
-                if ult is None or (d-ult).days>=30: L.append((d,t)); ult=d
-        if len(L)<15: print(f"  {n:38} n={len(L)}"); continue
-        g=lambda F:pd.Series([F.at[d,t] for d,t in L],index=[d for d,_ in L]).dropna()
-        a3,a9,mi=g(f30),g(f90),g(mn); ex=(a3-mesb.reindex(a3.index.to_period("M")).values); e=ex.groupby(ex.index.to_period("M")).mean(); tt=e.mean()/e.std()*len(e)**.5
-        print(f"  {n:38} n={len(a3):4} | {a3.mean()*100:6.1f} {a3.median()*100:6.1f} | {a9.mean()*100:6.1f} {a9.median()*100:6.1f} | {(mi<-.25).mean()*100:4.0f}% | {e.mean()*100:5.1f} (t {tt:4.1f}, {len(e)} meses)")
-print("\nHOY",{t:(round(P[t].iloc[-1]/m200[t].iloc[-1]*100-100,1),round(d90[t].iloc[-1]*100)) for t in T},"BTC sobre 200",bool(btc.iloc[-1]))
+    R=[];M=[]
+    for t in T:
+        s=q[t].astype(int); en=s.index[(s.diff()==1)]
+        for d in en:
+            if not (pd.Timestamp(i)<=d<=pd.Timestamp(j)): continue
+            sa=s[d:]; sa=sa.index[sa==0]; z=sa[0] if len(sa) else s.index[-1]
+            x=P[t][d:z]; R.append(x.iloc[-1]/x.iloc[0]*(1-.012)-1); M.append((z-d).days)
+    R=pd.Series(R); print(a,"n",len(R),"aciertan",round((R>0).mean()*100),"% media",round(R.mean()*100,1),"mediana",round(R.median()*100,1),"gana",round(R[R>0].mean()*100,1),"pierde",round(R[R<=0].mean()*100,1),"peor",round(R.min()*100,1),"dias medios",np.mean(M).round(),"quitando las 5 mejores",round(R.sort_values()[:-5].mean()*100,1))
+for y in range(2018,2027):
+    x,_=est(q,T,.006); h,_=est(hay,T,.006); i=str(y); print(y,"regla",round(met(x[i:i])[0] if len(x[i:i])>360 else ((1+x[i:i]).prod()-1)*100,1),"mantener",round(((1+h[i:i]).prod()-1)*100,1),"dentro",round(100*q[i:i].sum().sum()/hay[i:i].sum().sum()),"%")
