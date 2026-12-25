@@ -32,3 +32,5 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 - En Reino Unido la regla falló en las pruebas (+2,5 % al año frente a +8,4 % de mantener): se muestra sin avisos (`sin_regla` en `config.json`).
 - La regla se eligió entre 62 combinaciones (`investigar.py`, rama `investigacion`). Si la cambias, actualiza también `en_vivo` en `config.json`: es la única prueba limpia.
 - **Semáforo y probabilidades (6.0):** los umbrales están en `juicio` y las tablas `TG` y `vEspera` de `web/index.html`. Salen de `entradas.py` y `entradas2.py`, en la rama `investigacion`. Si cambias el stop o la lista de valores, repítelas.
+- **Prueba en vivo:** `semaforo.csv` guarda el color de cada valor en cada sesión y no se corrige después. `semaforo()` en `vigia.py` y `juicio()` en `web/index.html` tienen que dar lo mismo. Si cambias las condiciones, sube `VERSION_LUZ`.
+- **Plan y revisión:** se guardan solo en el móvil, dentro de la copia de seguridad.

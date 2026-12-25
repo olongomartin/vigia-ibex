@@ -702,6 +702,76 @@ def aviso(m, nuevas, bajan):
 
 
 # ---------- principal ----------
+# ---------- prueba en vivo del semáforo ----------
+VERSION_LUZ = 1        # súbela si cambian las condiciones: cada versión se mide por separado
+
+
+def semaforo(fm, sen, hoy):
+    """0 sin avisos, 1 revisa, 2 no encaja. Debe coincidir con juicio() de web/index.html."""
+    osc = sorted(fm, key=lambda x: float(np.std(pd.Series(x["c"][-121:]).pct_change().dropna())))
+    nerviosas = {x["ticker"] for i, x in enumerate(osc) if i >= len(osc) * .8}
+    res = {}
+    for x in fm:
+        f, e, ev = x["fund"] or {}, (x["opo"] or {}).get("e") or {}, x["niv"].get("ev")
+        fs, ok = f.get("fs"), [v for v in (f.get("ok") or {}).values() if v is not None]
+        pts = ([fs["p"] / fs["n"]] if fs else []) + ([sum(ok) / len(ok)] if ok else [])
+        rup = x["estado"] == "señal" or "maximo" in e or "calma" in e or bool(ev) and ev[0] == "ruptura"
+        dias = (pd.Timestamp(f["res"][0]) - pd.Timestamp(hoy)).days if f.get("res") else -1
+        nt = sum(map(bool, x["opo"]["t"])) if x["opo"] else None
+        avisos = [0 <= dias <= 14, x["ticker"] in nerviosas, x["dist"] > 25, bool(x["baja"]) and not x["baja"]["gira"],
+                  bool(ev) and ev[0] == "pierde", rup and bool(x["rup"]) and x["rup"]["lejos"] <= 0, rup and x["mer"] in CFG["sin_regla"],
+                  nt is not None and nt <= 4, not pts or 30 * sum(pts) / len(pts) < 14.5, bool(sen) and sen["n"] <= 40]
+        res[x["ticker"]] = 2 if x["dist"] < 0 else 1 if any(avisos) else 0
+    return res
+
+
+def apunta_luces(filas, mer, hoy):
+    """Guarda el color de cada valor en su última sesión, una sola vez: lo ya apuntado no se corrige."""
+    f = DIR / "semaforo.csv"
+    hay = list(csv.DictReader(f.open(encoding="utf-8"))) if f.exists() else []
+    vistos, nuevas = {(r["fecha"], r["mercado"]) for r in hay}, []
+    for m, d in mer.items():
+        fm = [x for x in filas if x["mer"] == m]
+        if not fm or (d["ultima"], m) in vistos:
+            continue
+        luz = semaforo(fm, d.get("sen"), hoy)
+        fm = [x for x in fm if x["fecha"] == d["ultima"]]
+        nuevas.append(dict(fecha=d["ultima"], mercado=m, version=str(VERSION_LUZ), **{c: " ".join(x["ticker"] for x in fm if luz[x["ticker"]] == k) for k, c in enumerate(("verde", "ambar", "rojo"))}))
+    if nuevas:
+        with f.open("a", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, ["fecha", "mercado", "version", "verde", "ambar", "rojo"], lineterminator="\n")
+            if not hay:
+                w.writeheader()
+            w.writerows(nuevas)
+    return hay + nuevas
+
+
+def mide_luces(hist, dss):
+    """Qué hizo cada color desde la apertura siguiente: rentabilidad y peor caída a 1 y 3 meses."""
+    hist = [r for r in hist if r["version"] == str(VERSION_LUZ)]
+    if not hist:
+        return None
+    res = dict(desde=min(r["fecha"] for r in hist), ses=len({r["fecha"] for r in hist}), h={})
+    for h in (21, 63):
+        filas, fechas = [], set()
+        for c in ("verde", "ambar", "rojo"):
+            v = []
+            for r in hist:
+                for t in r[c].split():
+                    d = dss.get(r["mercado"], {}).get(t)
+                    if d is None:
+                        continue
+                    y = d[d.index > pd.Timestamp(r["fecha"])]
+                    if len(y) >= h and y.Open.iloc[0] > 0:
+                        y = y.iloc[:h]
+                        v.append((y.Close.iloc[-1] / y.Open.iloc[0] - 1, y.Low.min() / y.Open.iloc[0] - 1))
+                        fechas.add(r["fecha"])
+            filas.append([len(v), *(round(float(np.mean([z[k] for z in v])) * 100, 1) for k in (0, 1))] if v else [0, None, None])
+        if fechas:
+            res["h"][h] = dict(fechas=len(fechas), filas=filas)
+    return res
+
+
 def main():
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
@@ -755,11 +825,14 @@ def main():
                 x["estado"] = "tendencia"
             if x["f"] == cal:       # el calendario común se guarda una sola vez
                 del x["f"]
+    hist = [] if DEMO else apunta_luces(filas, {m: d for m, d in mer.items() if "ultima" in d}, hoy.date())
     prods = productos(fallos)
     ultima, global_ = mer["es"]["ultima"], {m: d.get("global") for m, d in mer.items()}
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(),
-                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, gen=hoy.isoformat(timespec="minutes"))
+                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, vivo=mide_luces(hist, dss), gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
+        ej = [dict(fecha=str(f.date()), mercado="es", version=str(VERSION_LUZ), **{c: " ".join(list(dss["es"])[k::3]) for k, c in enumerate(("verde", "ambar", "rojo"))}) for f in dss["es"]["SAN.MC"].index[-90:-1]]
+        datos["vivo"] = mide_luces(ej, dss)
         for k, x in enumerate(filas):
             x["fund"]["obj"] = None if k % 9 == 8 else [round(x["cierre"] * z, 3) for z in (.9 + k % 7 / 20, .75, 1.35)] + [k % 30 + 1]
             x["fund"]["res"] = [str((hoy + timedelta(days=k % 60)).date()), k % 2 == 0] if k % 7 else None
@@ -814,6 +887,7 @@ def main():
     print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
     rs = sorted((x["fund"]["res"][0], x["ticker"]) for x in filas if (x["fund"] or {}).get("res"))
     print("RESULTADOS", len(rs), rs[:12])
+    print("SEMAFORO", [(r["fecha"], r["mercado"], *(len(r[c].split()) for c in ("verde", "ambar", "rojo"))) for r in hist[-4:]], datos["vivo"])
     print("OBJETIVOS", sum(bool((x["fund"] or {}).get("obj")) for x in filas), [(x["ticker"], x["cierre"], x["mon"], x["fund"]["obj"]) for x in filas if (x["fund"] or {}).get("obj") and x["ticker"] in ("SAN.MC", "AAPL", "SHEL.L", "HSBA.L", "IHG.L", "SAP.DE")])
     print("PRODUCTOS", len(prods), *[(x["nombre"], x["fecha"], x["cierre"], x["ter"], x["a"], x["vol"], x["peor"], x["bt"]) for x in prods], sep="\n")
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
