@@ -626,7 +626,7 @@ def main():
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")
     if "es" not in dss:
-        telegram("⚠️ Vigía IBEX: hoy no se ha podido descargar ningún valor.")
+        telegram("⚠️ Vigía: hoy no se ha podido descargar ningún valor.")
         sys.exit("Sin datos:\n" + "\n".join(fallos))
     hoy = datetime.now(MADRID)
     fund = fundamentales([x["ticker"] for x in filas])
@@ -693,9 +693,9 @@ def main():
             if n or b:
                 partes.append(aviso(m, n, b))
         if partes:
-            telegram("\n\n".join(partes))
+            telegram("\n\n".join(partes) + "\n\nSon avisos de la regla, no órdenes. Mira la ficha antes de decidir.")
     elif os.getenv("PRUEBA"):
-        telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
+        telegram(f"✅ Vigía funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
     for x in criptos:
         print("CRIPTO", {k: v for k, v in x.items() if k not in ("f", "c", "m", "opo")})
     if not DEMO:
