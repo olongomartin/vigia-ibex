@@ -50,6 +50,31 @@ def completar(df, tk):
         return df
 
 
+def ultimo_cierre(df, tk, mercado, moneda=None, ahora=None):
+    """A veces Yahoo quita unas horas la última vela diaria. Si ya cerró, se monta con el resumen de esa sesión."""
+    m, ahora = tk.history_metadata or {}, ahora or datetime.now(MADRID)
+    try:
+        h = datetime.fromtimestamp(m["regularMarketTime"], MADRID)
+        dia = pd.Timestamp(h.date())
+        cerrada = h.date() < ahora.date() or (ahora.hour, ahora.minute) >= ((22, 15) if mercado == "us" else (18, 0))
+        if dia <= df.index[-1] or not cerrada:
+            return df
+        k = 100 if m.get("currency") == "GBp" else 1
+        p = m["regularMarketPrice"] / k
+        ant = float(df.Close.iloc[-1])
+        alto, bajo = (m.get(x) or p * k for x in ("regularMarketDayHigh", "regularMarketDayLow"))
+        alto, bajo = max(alto / k, p), min(bajo / k, p)
+        fila = pd.DataFrame(dict(Open=min(max(ant, bajo), alto), High=alto, Low=bajo, Close=p, Volume=m.get("regularMarketVolume") or df.Volume.iloc[-1]), index=[dia])
+        COMPLETADAS.append(tk.ticker)
+        return pd.concat([df, fila])
+    except (KeyError, TypeError, ValueError) as e:
+        print(f"::warning::Último cierre de {tk.ticker}: {type(e).__name__}")
+        return df
+
+
+COMPLETADAS = []
+
+
 def descargar(ticker, cripto=False, mercado="es"):
     import yfinance as yf
     indice = ticker.startswith("^")
@@ -67,7 +92,7 @@ def descargar(ticker, cripto=False, mercado="es"):
                 df["Volume"] = 1
             if len(df):
                 df = limpiar(df, cripto=cripto, mercado=mercado)
-                return completar(df, tk) if cripto else df
+                return completar(df, tk) if cripto else ultimo_cierre(df, tk, mercado, MONEDA.get(ticker))
             error = "sin precios (¿ticker correcto?)"
         except Exception as e:
             error = type(e).__name__
@@ -500,10 +525,13 @@ def escribe_precios(valores, moneda):
     import yfinance as yf
     tks = [v["ticker"].strip() for v in valores]
     df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
-    p = {}
+    p, ses = {}, {}
     for t in tks:
         try:
             c = df[t]["Close"].dropna()
+            k = 100 if moneda.get(t) == "£" else 1
+            q = c.tz_convert(MADRID).resample("15min").last().ffill() / k
+            ses[t] = [f"{q.index[0]:%H:%M}", [float(f"{x:.5g}") if x < 1000 else round(float(x), 1) for x in q]]
             h = c.index[-1].tz_convert(MADRID)
             p[t] = [round(float(c.iloc[-1]) / (100 if moneda.get(t) == "£" else 1), 5 if c.iloc[-1] < 10 else 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
         except (KeyError, IndexError):
@@ -512,7 +540,7 @@ def escribe_precios(valores, moneda):
     if len(p) < len(tks) / 2:
         return False
     hora = datetime.now(MADRID).isoformat(timespec="minutes")
-    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p)), encoding="utf-8")
+    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p, i=ses), separators=(",", ":")), encoding="utf-8")
     return True
 
 
@@ -604,6 +632,12 @@ def main():
                  cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
         datos["noticias"] = guardar_noticias(valores)
+        r, P, ses = np.random.default_rng(7), {}, {}
+        for x in filas + criptos + [d["indice"] for d in mer.values() if "indice" in d]:
+            t, n = x.get("ticker") or x["t"], 35
+            c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
+            P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
+        datos["precios"] = dict(hora=hoy.isoformat(timespec="minutes"), fx=cambio(), p=P, i=ses)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
@@ -644,6 +678,7 @@ def main():
         print("MERCADO", m, len(fm), d["ultima"], "fuera de calendario", sum("f" in x for x in fm), "índice", (d.get("indice") or {}).get("cierre"),
               "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
     print("RUPTURAS", [(x["ticker"], x["rup"]) for x in filas if x["rup"]][:12], "retrocesos", sum(bool(x["baja"]) for x in filas))
+    print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
     if not DEMO and (DIR / "sitio/precios.json").exists():
         p = json.loads((DIR / "sitio/precios.json").read_text(encoding="utf-8"))["p"]
