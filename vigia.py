@@ -54,7 +54,8 @@ def ultimo_cierre(df, tk, mercado, moneda=None, ahora=None):
     """A veces Yahoo quita unas horas la última vela diaria. Si ya cerró, se monta con el resumen de esa sesión."""
     m, ahora = tk.history_metadata or {}, ahora or datetime.now(MADRID)
     try:
-        h = datetime.fromtimestamp(m["regularMarketTime"], MADRID)
+        h = m["regularMarketTime"]      # yfinance lo da como fecha; Yahoo, en segundos
+        h = h.tz_convert(MADRID) if isinstance(h, pd.Timestamp) else datetime.fromtimestamp(h, MADRID)
         dia = pd.Timestamp(h.date())
         cerrada = h.date() < ahora.date() or (ahora.hour, ahora.minute) >= ((22, 15) if mercado == "us" else (18, 0))
         if dia <= df.index[-1] or not cerrada:
