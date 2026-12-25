@@ -6,6 +6,8 @@ import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import macro
 import numpy as np
 import pandas as pd
 
@@ -374,6 +376,19 @@ def fscore(a, b, c):
     return dict(s=s, p=sum(hay), n=len(hay), f=str(x.index[-1].date())) if len(hay) >= 5 else None
 
 
+def objetivo(q):
+    """Precio objetivo de los analistas: [medio, mínimo, máximo, cuántos], en la moneda que enseña la app."""
+    v = [q.get(k) for k in ("targetMeanPrice", "targetLowPrice", "targetHighPrice", "numberOfAnalystOpinions", "currentPrice")]
+    if not all(isinstance(x, (int, float)) and np.isfinite(x) and x > 0 for x in v):
+        return None
+    m, a, b, n, p = v
+    if q.get("currency") == "GBp":      # Londres va en peniques, aunque a veces Yahoo da el objetivo en libras
+        p /= 100
+        if m / p > 20:
+            m, a, b = m / 100, a / 100, b / 100
+    return [round(m, 3), round(a, 3), round(b, 3), int(n)] if .2 < m / p < 5 and a <= m <= b else None
+
+
 def fundamentales(tickers):
     """Se renuevan cada 3 días. Si Yahoo falla, se conservan los últimos."""
     if DEMO:
@@ -386,12 +401,12 @@ def fundamentales(tickers):
     guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     hoy = pd.Timestamp(datetime.now(MADRID).date())
     for t in tickers:
-        if t in guardado and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
+        if t in guardado and "obj" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
             continue
         try:
             q = yf.Ticker(t).info
             if q.get("marketCap"):
-                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "dia": str(hoy.date())}
+                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "obj": objetivo(q), "dia": str(hoy.date())}
         except Exception as e:
             print(f"fundamentales {t}: {type(e).__name__}")
     for t in guardado:          # las cuentas anuales cambian poco: se miran cada 20 días
@@ -590,6 +605,7 @@ def main():
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
     with open(DIR / "descripciones.csv", encoding="utf-8", newline="") as fh:
         des = {x[0]: x[1:] for x in csv.reader(fh, delimiter="|", quoting=csv.QUOTE_NONE)}
+    idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
     filas, dss, fallos, criptos, btc, mer = [], {}, [], [], None, {m: {} for m in MERCADOS}
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
@@ -597,7 +613,7 @@ def main():
         try:
             df = inventar(i) if DEMO else descargar(t, es_cripto, m)
             if t.startswith("^"):
-                mer[m]["indice"] = resumen_indice(df, nombre, t)
+                mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
                 continue
             if es_cripto:
                 criptos.append(cripto(df, nombre, t, btc))
@@ -614,6 +630,13 @@ def main():
         sys.exit("Sin datos:\n" + "\n".join(fallos))
     hoy = datetime.now(MADRID)
     fund = fundamentales([x["ticker"] for x in filas])
+    vivo = {m: dict(ipc=[prev[m]["ipc"][0], "2026-11"], tipo=[prev[m]["tipo"], "2026-12-23"]) for m in MERCADOS} if DEMO else macro.ultimos()
+    for m, ds in dss.items():
+        try:
+            mer[m]["sen"] = macro.sentimiento(ds, idx[m])
+        except Exception as e:      # la app sigue sin esta tarjeta
+            print(f"::warning::Sentimiento {m}: {type(e).__name__}")
+        mer[m]["mac"] = dict(prev[m], fecha=prev["fecha"], hoy=vivo[m])
     for m, ds in dss.items():       # la fuerza y las comparaciones son dentro de cada mercado
         fm = [x for x in filas if x["mer"] == m]
         ultima = max(x["fecha"] for x in fm)
@@ -634,6 +657,8 @@ def main():
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(),
                  cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
+        for k, x in enumerate(filas):
+            x["fund"]["obj"] = None if k % 9 == 8 else [round(x["cierre"] * z, 3) for z in (.9 + k % 7 / 20, .75, 1.35)] + [k % 30 + 1]
         datos["noticias"] = guardar_noticias(valores)
         r, P, ses = np.random.default_rng(7), {}, {}
         for x in filas + criptos + [d["indice"] for d in mer.values() if "indice" in d]:
@@ -678,10 +703,12 @@ def main():
             print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])
     for m, d in datos["mer"].items():
         fm = [x for x in filas if x["mer"] == m]
+        print("SENTIMIENTO", m, d.get("sen"), d["mac"]["hoy"])
         print("MERCADO", m, len(fm), d["ultima"], "fuera de calendario", sum("f" in x for x in fm), "índice", (d.get("indice") or {}).get("cierre"),
               "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
     print("RUPTURAS", [(x["ticker"], x["rup"]) for x in filas if x["rup"]][:12], "retrocesos", sum(bool(x["baja"]) for x in filas))
     print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
+    print("OBJETIVOS", sum(bool((x["fund"] or {}).get("obj")) for x in filas), [(x["ticker"], x["cierre"], x["mon"], x["fund"]["obj"]) for x in filas if (x["fund"] or {}).get("obj") and x["ticker"] in ("SAN.MC", "AAPL", "SHEL.L", "HSBA.L", "IHG.L", "SAP.DE")])
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
     if not DEMO and (DIR / "sitio/precios.json").exists():
         p = json.loads((DIR / "sitio/precios.json").read_text(encoding="utf-8"))["p"]
