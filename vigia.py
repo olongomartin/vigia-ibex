@@ -846,7 +846,7 @@ def main():
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
-        (DIR / "demo.html").write_text(html, encoding="utf-8")
+        (DIR / "demo.html").write_text(html.replace("url(letra/", "url(web/letra/"), encoding="utf-8")
     else:
         montar_web()
         (DIR / "sitio/datos.json").write_text(js, encoding="utf-8")
