@@ -470,13 +470,26 @@ def analizar(ticker, nombre, df):
                 e=[i for i, x in enumerate(n.nueva) if x]), completo
 
 
+def regla_cripto(c, btc):
+    """Dentro si cierra en su máximo de 55 días con Bitcoin sobre su media de 200; fuera si pierde el mínimo de 20 días o Bitcoin su media.
+    Elegida en la rama investigacion (criptos_reglas.py): recortó las caídas en 2017-2021 y en 2022-2026, también con otros plazos y costes."""
+    sobre = (btc > btc.rolling(200).mean()).reindex(c.index, method="ffill").fillna(False)
+    est = pd.Series(np.nan, c.index)
+    est[c >= c.rolling(55).max()] = 1
+    est[c <= c.rolling(20).min()] = 0
+    return (est.ffill().fillna(0) > 0) & sobre & c.rolling(200).mean().notna(), sobre
+
+
 def cripto(df, nombre, ticker, btc=None):
-    """Moneda frente a su media. Regla de prueba: dentro solo si el cierre anterior superó la media, 0,2 % por cambio."""
+    """Moneda, sus medias y la regla de cripto. La prueba cobra un 0,6 % por cambio."""
     c = df.Close
     m = c.rolling(CFG["media_larga"]).mean()
-    dentro = (c > m).astype(float).shift().fillna(0)
+    if ticker.startswith("BTC"):
+        btc = c
+    q, sobre = regla_cripto(c, btc) if btc is not None else (c > c + 1, None)
+    dentro = q.astype(float).shift().fillna(0)
     r = c.pct_change().fillna(0)
-    est = (1 + r * dentro) * (1 - .002 * dentro.diff().abs().fillna(0)) - 1
+    est = (1 + r * dentro) * (1 - .006 * dentro.diff().abs().fillna(0)) - 1
 
     def med(x):
         eq = (1 + x).cumprod()
@@ -489,10 +502,13 @@ def cripto(df, nombre, ticker, btc=None):
     n = df.index[-366:]
     p = float(c.iloc[-1])
     dec = 0 if p > 1000 else 2 if p > 10 else 4 if p > .1 else 6
-    cor = None if btc is None else round(float(r[-365:].corr(btc.pct_change().reindex(r.index[-365:]))), 2)
+    cor = None if btc is None or btc is c else round(float(r[-365:].corr(btc.pct_change().reindex(r.index[-365:]))), 2)
+    ini = q.ne(q.shift())
+    regla = None if btc is None else dict(on=bool(q.iloc[-1]), desde=str(c.index[ini][-1].date()), hace=int((c.index[-1] - c.index[ini][-1]).days), ent=round(float(c[ini].iloc[-1]), max(dec, 2)), btc=bool(sobre.iloc[-1]),
+                                       bd=round(float(btc.iloc[-1] / btc.rolling(200).mean().iloc[-1] - 1) * 100, 1), max=round(float(c.iloc[-55:].max()), max(dec, 2)), min=round(float(c.iloc[-20:].min()), max(dec, 2)))
     m50 = c.rolling(50).mean()
     lista = lambda x, k: [None if pd.isna(y) else round(float(y), k) for y in x[n]]
-    return dict(nombre=nombre, ticker=ticker, fecha=str(df.index[-1].date()), cierre=round(p, max(dec, 2)), mueve=round(float(r[-90:].abs().mean()) * 100, 1), cor=cor,
+    return dict(nombre=nombre, ticker=ticker, fecha=str(df.index[-1].date()), cierre=round(p, max(dec, 2)), mueve=round(float(r[-90:].abs().mean()) * 100, 1), cor=cor, r=regla,
                 dia=round(float(c.iloc[-1] / c.iloc[-2] - 1) * 100, 2), dist=round(float(c.iloc[-1] / m.iloc[-1] - 1) * 100, 1),
                 media=round(float(m.iloc[-1]), dec), desde=str(df.index[cambio][-1].date()), dmax=round(float(c.iloc[-1] / c.max() - 1) * 100, 1),
                 f=[str(x.date()) for x in n], c=lista(c, dec), m=lista(m, dec), opo=dict(l=lista(m50, dec), r=[]), e=[], niv=dict(res=None, sop=None),
@@ -837,7 +853,7 @@ def main():
                 continue
             if es_cripto:
                 criptos.append(cripto(df, nombre, t, btc))
-                btc = df.Close if btc is None else btc
+                btc = df.Close if t.startswith("BTC") else btc
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
