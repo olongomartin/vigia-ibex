@@ -382,6 +382,19 @@ def fundamentales(tickers):
 
 
 # ---------- análisis ----------
+def ruptura(d):
+    """La última ruptura del máximo anual (20 sesiones): lo que miran los manuales. Solo informa."""
+    k = [i for i in range(len(d) - 20, len(d)) if d.nueva.iloc[i]]
+    if not k:
+        return None
+    k, c = k[-1], d.Close
+    previo = c.iloc[k - CFG["maximo_sesiones"]:k]
+    nivel = float(previo.max())
+    pausa = len(previo) - 1 - int(np.flatnonzero(previo.values == previo.max())[-1])      # sesiones seguidas sin superarlo
+    vol = float(d.Volume.iloc[k] / d.Volume.iloc[k - 50:k].mean() - 1) * 100
+    return dict(hace=len(d) - 1 - k, nivel=round(nivel, 3), pausa=pausa, vol=round(vol), lejos=round(float(c.iloc[-1] / nivel - 1) * 100, 1))
+
+
 def analizar(ticker, nombre, df):
     if len(df) < CFG["maximo_sesiones"] + 60:
         raise ValueError(f"solo {len(df)} sesiones de histórico")
@@ -404,7 +417,7 @@ def analizar(ticker, nombre, df):
                 fuerza=None if pd.isna(u.fuerza) else round(float(u.fuerza) * 100, 1),
                 stop=round(max(float(u.Close - CFG["atr_stop"] * u.atr), .001), 3),
                 n_ops=len(ops), acierto=round(100 * np.mean([o[2] > 0 for o in ops])) if ops else None,
-                bt=tramos(est, comp), niv=nivel_hoy(completo), f=[str(x.date()) for x in n.index], c=lista(n.Close), m=lista(n.media),
+                rup=ruptura(completo), bt=tramos(est, comp), niv=nivel_hoy(completo), f=[str(x.date()) for x in n.index], c=lista(n.Close), m=lista(n.media),
                 e=[i for i, x in enumerate(n.nueva) if x]), completo
 
 
@@ -630,6 +643,7 @@ def main():
         fm = [x for x in filas if x["mer"] == m]
         print("MERCADO", m, len(fm), d["ultima"], "fuera de calendario", sum("f" in x for x in fm), "índice", (d.get("indice") or {}).get("cierre"),
               "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
+    print("RUPTURAS", [(x["ticker"], x["rup"]) for x in filas if x["rup"]][:12], "retrocesos", sum(bool(x["baja"]) for x in filas))
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
     if not DEMO and (DIR / "sitio/precios.json").exists():
         p = json.loads((DIR / "sitio/precios.json").read_text(encoding="utf-8"))["p"]
