@@ -1,0 +1,36 @@
+ticker|nombre|clase|grupo|isin|ter|indice|es|en
+0P0001CLDK.F|Fidelity MSCI World|fondo|mundo|IE00BYX5NX33|0.12|MSCI World|Grandes empresas de países desarrollados. EE. UU. pesa la mayor parte.|Large companies in developed countries. The US makes up most of it.
+0P0001AINF.F|iShares Developed World|fondo|mundo|IE00BD0NCM55|0.12|MSCI World|Grandes empresas de países desarrollados. EE. UU. pesa la mayor parte.|Large companies in developed countries. The US makes up most of it.
+0P00000WLG.F|Vanguard Global Stock|fondo|mundo|IE00B03HD191|0.18|MSCI World|Grandes empresas de países desarrollados. EE. UU. pesa la mayor parte.|Large companies in developed countries. The US makes up most of it.
+0P00012PP6.F|Amundi MSCI World|fondo|mundo|LU0996182563|0.30|MSCI World|Grandes empresas de países desarrollados. EE. UU. pesa la mayor parte.|Large companies in developed countries. The US makes up most of it.
+0P0001CJGK.F|Fidelity Emerging Markets|fondo|emergentes|IE00BYX5M476|0.20|MSCI Emerging Markets|Empresas de China, Taiwán, India, Corea, Brasil y otros países emergentes.|Companies in China, Taiwan, India, Korea, Brazil and other emerging countries.
+0P00012I6A.F|Vanguard Emerging Markets|fondo|emergentes|IE0031786696|0.23|MSCI Emerging Markets|Empresas de China, Taiwán, India, Corea, Brasil y otros países emergentes.|Companies in China, Taiwan, India, Korea, Brazil and other emerging countries.
+0P00012TNM.F|Amundi Emerging Markets|fondo|emergentes|LU0996177134|0.45|MSCI Emerging Markets|Empresas de China, Taiwán, India, Corea, Brasil y otros países emergentes.|Companies in China, Taiwan, India, Korea, Brazil and other emerging countries.
+0P0001CLDM.F|Fidelity S&P 500|fondo|eeuu|IE00BYX5MX67|0.06|S&P 500|Las 500 mayores empresas de EE. UU.|The 500 largest US companies.
+0P00000SUJ.F|Vanguard U.S. 500|fondo|eeuu|IE0032126645|0.10|S&P 500|Las 500 mayores empresas de EE. UU.|The 500 largest US companies.
+0P00000RN9.F|Vanguard European Stock|fondo|europa|IE0007987708|0.12|MSCI Europe|Grandes empresas de Europa, con Reino Unido y Suiza.|Large European companies, including the UK and Switzerland.
+0P0000XR9M.F|Vanguard Global Small-Cap|fondo|pequenas|IE00B42W4L06|0.29|MSCI World Small Cap|Empresas pequeñas de países desarrollados. Se mueven más que las grandes.|Small companies in developed countries. They move more than large ones.
+0P00012I69.F|Vanguard Global Bond|fondo|bonos|IE00B18GC888|0.15|Bloomberg Global Aggregate (EUR)|Deuda de gobiernos y empresas de todo el mundo, con el cambio cubierto a euros.|Government and company debt worldwide, hedged to euros.
+0P00000F24.F|AXA Trésor Court Terme|fondo|monetario|FR0000447823|0.06|€STR|Deuda a muy corto plazo. Sigue de cerca los tipos del BCE.|Very short-term debt. It closely follows ECB rates.
+0P00000G4K.F|Groupama Entreprises|fondo|monetario|FR0010213355|0.12|€STR|Deuda a muy corto plazo. Sigue de cerca los tipos del BCE.|Very short-term debt. It closely follows ECB rates.
+0P00000LRT.F|Groupama Trésorerie|fondo|monetario|FR0000989626|0.15|€STR|Deuda a muy corto plazo de bancos y empresas. Sigue de cerca los tipos del BCE.|Very short-term debt from banks and companies. It closely follows ECB rates.
+IWDA.AS|iShares Core MSCI World|etf|mundo|IE00B4L5Y983|0.20|MSCI World|Grandes empresas de países desarrollados. EE. UU. pesa la mayor parte.|Large companies in developed countries. The US makes up most of it.
+VWCE.DE|Vanguard FTSE All-World|etf|mundo|IE00BK5BQT80||FTSE All-World|Países desarrollados y emergentes en un solo producto.|Developed and emerging countries in a single product.
+IS3N.DE|iShares Core MSCI EM IMI|etf|emergentes|IE00BKM4GZ66|0.18|MSCI EM IMI|Empresas grandes y pequeñas de países emergentes.|Large and small companies in emerging countries.
+CSPX.AS|iShares Core S&P 500|etf|eeuu|IE00B5BMR087|0.07|S&P 500|Las 500 mayores empresas de EE. UU.|The 500 largest US companies.
+SXRV.DE|iShares Nasdaq 100|etf|eeuu|IE00B53SZB19|0.30|Nasdaq 100|Cien grandes empresas del Nasdaq, sobre todo tecnología.|One hundred large Nasdaq companies, mostly technology.
+EUNK.DE|iShares Core MSCI Europe|etf|europa|IE00B4K48X80|0.20|MSCI Europe|Grandes empresas de Europa, con Reino Unido y Suiza.|Large European companies, including the UK and Switzerland.
+SXRT.DE|iShares Euro Stoxx 50|etf|europa|IE00B53L3W79|0.10|Euro Stoxx 50|Las 50 mayores empresas de la zona euro.|The 50 largest euro area companies.
+LYXIB.MC|Amundi IBEX 35|etf|europa||0.30|IBEX 35|Las 35 mayores empresas de la bolsa española. Mucho peso de bancos y eléctricas.|The 35 largest companies on the Spanish market. Heavy in banks and utilities.
+EXS1.DE|iShares Core DAX|etf|europa|DE0005933931|0.16|DAX|Las 40 mayores empresas de la bolsa alemana.|The 40 largest companies on the German market.
+IUSN.DE|iShares MSCI World Small Cap|etf|pequenas|IE00BF4RFH31|0.35|MSCI World Small Cap|Empresas pequeñas de países desarrollados. Se mueven más que las grandes.|Small companies in developed countries. They move more than large ones.
+EUNA.DE|iShares Global Aggregate Bond|etf|bonos|IE00BDBRDM35|0.10|Bloomberg Global Aggregate (EUR)|Deuda de gobiernos y empresas de todo el mundo, con el cambio cubierto a euros.|Government and company debt worldwide, hedged to euros.
+IBCI.DE|iShares Euro Inflation Linked|etf|bonos|IE00B0M62X26|0.09|Bonos ligados a la inflación|Deuda pública de la zona euro que sube con la inflación. Si suben los tipos, también puede caer.|Euro area government debt that rises with inflation. It can still fall if rates rise.
+XEON.DE|Xtrackers EUR Overnight|etf|monetario|LU0290358497|0.10|€STR|Sigue el tipo al que se prestan los bancos de un día para otro.|Follows the rate at which banks lend to each other overnight.
+PPFB.DE|iShares Physical Gold|etf|metales|IE00B4ND3602|0.12|Oro|Oro físico guardado en una caja fuerte. No paga intereses.|Physical gold held in a vault. It pays no interest.
+PHAG.MI|WisdomTree Physical Silver|etf|metales|JE00B1VS3333|0.49|Plata|Plata física. Se mueve bastante más que el oro.|Physical silver. It moves much more than gold.
+PHPT.MI|WisdomTree Physical Platinum|etf|metales|JE00B1VS2W53|0.49|Platino|Platino físico. Depende mucho de la industria del automóvil.|Physical platinum. It depends heavily on the car industry.
+COPA.MI|WisdomTree Copper|etf|materias|GB00B15KXQ89||Cobre|Futuros de cobre. Muy ligado a la actividad industrial.|Copper futures. Closely tied to industrial activity.
+BRNT.MI|WisdomTree Brent Crude Oil|etf|materias|JE00B78CGV99|0.54|Petróleo Brent|Futuros de petróleo. A largo plazo puede alejarse mucho del precio del barril.|Oil futures. Over the long run it can drift far from the oil price.
+AIGA.MI|WisdomTree Agriculture|etf|materias|GB00B15KYH63|0.54|Agricultura|Futuros de maíz, trigo, soja, café, azúcar y otros.|Futures on corn, wheat, soy, coffee, sugar and others.
+CMOD.MI|Invesco Bloomberg Commodity|etf|materias|IE00BD6FTQ80|0.19|Bloomberg Commodity|Cesta de energía, metales y productos agrícolas, con futuros.|Basket of energy, metals and farm products, through futures.

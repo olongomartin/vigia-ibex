@@ -17,6 +17,7 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.
 - **Regla y costes del backtest:** `config.json`. Las comisiones de cada plataforma están en `web/index.html`.
+- **Fondos y ETFs:** `productos.csv` (separado por `|`), con ISIN, comisión e índice. Las comisiones se ponen a mano: revísalas de vez en cuando.
 - **Riesgo:** 1R es lo que arriesgabas al comprar y se guarda en la operación. El tope de cartera (6 % por defecto) se cambia en Perfil.
 - **Previsiones macro:** `macro.json`, a mano y con sus fuentes. El tipo oficial y la inflación se leen solos (`macro.py`); si el tipo cambia, la app avisa de que las previsiones pueden estar anticuadas.
 - **Probar en el ordenador:** `pip install -r requirements.txt` y `python vigia.py --demo` crea `demo.html` con precios inventados.
