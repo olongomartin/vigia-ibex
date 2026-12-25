@@ -15,7 +15,7 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 
 ## Cambios
 
-- **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices.
+- **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.
 - **Regla y costes del backtest:** `config.json`. Las comisiones de cada plataforma están en `web/index.html`.
 - **Probar en el ordenador:** `pip install -r requirements.txt` y `python vigia.py --demo` crea `demo.html` con precios inventados.
 

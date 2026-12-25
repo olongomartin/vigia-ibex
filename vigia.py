@@ -588,6 +588,8 @@ def aviso(m, nuevas, bajan):
 def main():
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
+    with open(DIR / "descripciones.csv", encoding="utf-8", newline="") as fh:
+        des = {x[0]: x[1:] for x in csv.reader(fh, delimiter="|", quoting=csv.QUOTE_NONE)}
     filas, dss, fallos, criptos, btc, mer = [], {}, [], [], None, {m: {} for m in MERCADOS}
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
@@ -603,7 +605,7 @@ def main():
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
-            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m,
+            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m, des=des.get(t),
                               mon={"us": "$", "uk": "£"}.get(m, "€") if DEMO else MONEDA[t]))
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")

@@ -34,6 +34,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .pfs{margin-top:14px}.lst div.c{padding-bottom:14px}
 .r .bn{width:18px;height:12px;vertical-align:-1px;margin-right:2px}.gh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.gh button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;min-height:64px;border-radius:14px}.gh b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}.gh span{font-size:13px}.gh [aria-pressed=true]{background:var(--t);color:var(--p);border-color:var(--t)}
 .mo2{display:block;margin-top:10px;border-left:3px solid var(--a);padding-left:10px}.mo2>*{display:block}.ma{font-size:13px;margin-top:2px}.ma span{white-space:nowrap}.pie2{display:block;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+.ds{font-size:15px;margin:8px 0 12px}
 .tg{display:inline-block;font-size:13px;border:1px solid var(--l);border-radius:6px;padding:2px 7px;margin:6px 4px 0 0}
 .q{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}label{font-size:14px;color:var(--t2)}label input,label select,#bu{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--l);border-radius:10px;background:var(--s);font-size:16px}
 .q label{display:flex;flex-direction:column;justify-content:flex-end}.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--t)}.ck input{flex:none;width:22px;height:22px;margin:0}
@@ -98,7 +99,7 @@ const mios=()=>Object.keys(P).filter(k=>S.brk.includes(k));
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,cargado=0,nueva=false;const APP="4.7",HUELLA="__HUELLA__";
+let V=null,NT=null,cargado=0,nueva=false;const APP="4.8",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(x.ticker,x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(x.ticker,x.fecha);return z?(z[0]/x.cierre-1)*100:x.dia},fp=x=>vivo(x.ticker,x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
@@ -271,7 +272,7 @@ function detalle(t){
  const x=fila(t),k=x.cierre<10?3:2,v=z=>inp(z.toFixed(k)),porque={"señal":x.nueva?L("Ha cerrado en su máximo de un año. Es señal nueva.","It closed at its one-year high. This is a new signal."):L("Sigue en máximos de un año. La señal viene de días anteriores, pero sigue siendo válida si no lo tienes.","Still at one-year highs. The signal started days ago but is still valid if you don't own it."),cerca:L(`Está a menos del ${pp(C.cerca_pct)} de su máximo de un año. Si cierra en máximos, habrá señal.`,`It is within ${pp(C.cerca_pct)} of its one-year high. A close at the high triggers a signal.`),tendencia:L("Va por encima de su media, pero lejos de su máximo. Sin entrada.","Above its average but far from its high. No entry."),fuera:L("Está bajo su media. La regla no compra aquí.","Below its average. The rule doesn't buy here.")}[x.estado];
  const vp=px(x),ds=x.cierre-x.stop,stt=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
  abre(`${volver(L("Volver","Back"))}<button data-a="fav" data-t="${esc(t)}">${favTxt(t)}</button></div>
- <h1 style="font-size:20px">${esc(x.nombre)}</h1><p class="n" style="margin:0">${ban(x.mer)} ${esc(x.ticker)} · ${MK()[x.mer][0]} · ${E(x.estado)}</p><div class="gr">${pr(vp,x.mon)}</div><div id="va" aria-live="polite"></div><p class="n"><span id="dp">${botP(varP(x))}</span> · ${vivo(t,x.fecha)?`${fe(vivo(t,x.fecha)[1])} ${vivo(t,x.fecha)[2]} (Madrid)`:`${L("cierre del","close of")} ${fe(x.fecha)}`}</p>
+ <h1 style="font-size:20px">${esc(x.nombre)}</h1><p class="n" style="margin:0">${ban(x.mer)} ${esc(x.ticker)} · ${MK()[x.mer][0]} · ${E(x.estado)}</p>${x.des?`<p class="ds">${esc(x.des[en()?1:0])}</p>`:""}<div class="gr">${pr(vp,x.mon)}</div><div id="va" aria-live="polite"></div><p class="n"><span id="dp">${botP(varP(x))}</span> · ${vivo(t,x.fecha)?`${fe(vivo(t,x.fecha)[1])} ${vivo(t,x.fecha)[2]} (Madrid)`:`${L("cierre del","close of")} ${fe(x.fecha)}`}</p>
  <div class="g" id="g1"></div>${segR()}
  <div class="k"><span><i style="background:var(--a)"></i>${L("Precio","Price")}</span><span><i style="background:var(--b)"></i>${L(`Media de ${C.media_larga}`,`${C.media_larga}-day average`)}</span>${x.opo?`<span><i style="background:var(--m5)"></i>${L("Media de 50","50-day average")}</span><span><span style="color:var(--m5)">▲</span> ${L("Rebote en la de 50","50-day bounce")}</span>`:""}<span>● ${L("Señal","Signal")}</span><span>┄ ${L("R resistencia, S soporte","R resistance, S support")}</span></div>
  ${sinRegla(x.mer)?`<p class="av">${L("En Reino Unido la regla falló en las pruebas. Toma sus señales solo como información.","The rule failed tests in the UK. Take its signals as information only.")}</p>`:`<p>${porque}</p>`}${x.niv.ev?`<p><b>${evTxt(x)}</b></p>`:""}
