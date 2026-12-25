@@ -594,8 +594,13 @@ def yf_historico(t):
 
 
 def resumen_indice(df, nombre, ticker):
-    n = df.iloc[-260:]
-    return dict(nombre=nombre, t=ticker, fecha=str(n.index[-1].date()), cierre=round(float(n.Close.iloc[-1]), 1),
+    n, c = df.iloc[-260:], df.Close
+    caida, hoy = c / c.cummax() - 1, c.index[-1]
+    # Años completos: rentabilidad media anual. Nada si no hay histórico suficiente
+    an = {a: round(((c.iloc[-1] / c[:hoy - pd.DateOffset(years=a)].iloc[-1]) ** (1 / a) - 1) * 100, 1) for a in (3, 5, 10) if c.index[0] <= hoy - pd.DateOffset(years=a)}
+    return dict(nombre=nombre, t=ticker, desde=str(c.index[0].date()), an=an, peor=[round(float(caida.min()) * 100, 1), str(caida.idxmin().date())],
+                max=[round(float(c.max()), 1), str(c.idxmax().date())], ahora=round(float(caida.iloc[-1]) * 100, 1),
+                m=[None if pd.isna(x) else round(float(x), 1) for x in c.rolling(200).mean().iloc[-260:]], fecha=str(n.index[-1].date()), cierre=round(float(n.Close.iloc[-1]), 1),
                 dia=round(float(n.Close.iloc[-1] / n.Close.iloc[-2] - 1) * 100, 2),
                 f=[str(x.date()) for x in n.index], c=[round(float(x), 1) for x in n.Close])
 
@@ -925,6 +930,7 @@ def main():
     print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
     rs = sorted((x["fund"]["res"][0], x["ticker"]) for x in filas if (x["fund"] or {}).get("res"))
     print("RESULTADOS", len(rs), rs[:12])
+    print("INDICES", [(m, i["nombre"], i["cierre"], i["desde"], i["an"], i["peor"], i["max"], i["m"][-1]) for m, d in mer.items() if (i := d.get("indice"))])
     print("SEMAFORO", [(r["fecha"], r["mercado"], *(len(r[c].split()) for c in ("verde", "ambar", "rojo"))) for r in hist[-4:]], datos["vivo"])
     print("OBJETIVOS", sum(bool((x["fund"] or {}).get("obj")) for x in filas), [(x["ticker"], x["cierre"], x["mon"], x["fund"]["obj"]) for x in filas if (x["fund"] or {}).get("obj") and x["ticker"] in ("SAN.MC", "AAPL", "SHEL.L", "HSBA.L", "IHG.L", "SAP.DE")])
     print("PRODUCTOS", len(prods), *[(x["nombre"], x["fecha"], x["cierre"], x["ter"], x["a"], x["vol"], x["peor"], x["bt"]) for x in prods], sep="\n")
