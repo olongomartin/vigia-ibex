@@ -26,7 +26,7 @@ for mk,fs in F.items():
         for n,q in zip(N,M):
             for p,(a,b) in enumerate((("2008","2017"),("2018","2027"))):
                 for z,x in enumerate((fu,ex,mi)):
-                    w=x.where(q&fu.notna()&mi.notna()).loc[a:b]; R[n,p,h][z].append(w.stack())
+                    w=x.where(q&fu.notna()&mi.notna()).loc[a:b]; R[n,p,h][z].append(w.stack().dropna())
     print(mk,C.shape,flush=True)
 for h in(63,126):
     print("H",h)
