@@ -388,8 +388,8 @@ def analizar(ticker, nombre, df):
                 e=[i for i, x in enumerate(n.nueva) if x]), completo
 
 
-def cripto(df, nombre):
-    """Bitcoin frente a su media. Regla de prueba: dentro solo si el cierre anterior superó la media, 0,2 % por cambio."""
+def cripto(df, nombre, ticker, btc=None):
+    """Moneda frente a su media. Regla de prueba: dentro solo si el cierre anterior superó la media, 0,2 % por cambio."""
     c = df.Close
     m = c.rolling(CFG["media_larga"]).mean()
     dentro = (c > m).astype(float).shift().fillna(0)
@@ -405,11 +405,15 @@ def cripto(df, nombre):
     signo = c > m
     cambio = signo.ne(signo.shift())
     n = df.index[-366:]
+    p = float(c.iloc[-1])
+    dec = 0 if p > 1000 else 2 if p > 10 else 4
+    cor = None if btc is None else round(float(r[-365:].corr(btc.pct_change().reindex(r.index[-365:]))), 2)
+    m50 = c.rolling(50).mean()
     lista = lambda x, k: [None if pd.isna(y) else round(float(y), k) for y in x[n]]
-    return dict(nombre=nombre, ticker="BTC-EUR", fecha=str(df.index[-1].date()), cierre=round(float(c.iloc[-1]), 2),
+    return dict(nombre=nombre, ticker=ticker, fecha=str(df.index[-1].date()), cierre=round(p, max(dec, 2)), mueve=round(float(r[-90:].abs().mean()) * 100, 1), cor=cor,
                 dia=round(float(c.iloc[-1] / c.iloc[-2] - 1) * 100, 2), dist=round(float(c.iloc[-1] / m.iloc[-1] - 1) * 100, 1),
-                media=round(float(m.iloc[-1])), desde=str(df.index[cambio][-1].date()), dmax=round(float(c.iloc[-1] / c.max() - 1) * 100, 1),
-                f=[str(x.date()) for x in n], c=lista(c, 0), m=lista(m, 0), e=[], niv=dict(res=None, sop=None),
+                media=round(float(m.iloc[-1]), dec), desde=str(df.index[cambio][-1].date()), dmax=round(float(c.iloc[-1] / c.max() - 1) * 100, 1),
+                f=[str(x.date()) for x in n], c=lista(c, dec), m=lista(m, dec), opo=dict(l=lista(m50, dec), r=[]), e=[], niv=dict(res=None, sop=None),
                 bt=[[str(c.index[vale][0].year) + "-2020", tramo(c.index < "2021")], ["2021-" + str(c.index[-1].year), tramo(c.index >= "2021")]])
 
 
@@ -468,7 +472,7 @@ def escribe_precios(valores, moneda):
         try:
             c = df[t]["Close"].dropna()
             h = c.index[-1].tz_convert(MADRID)
-            p[t] = [round(float(c.iloc[-1]) / (100 if moneda.get(t) == "£" else 1), 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
+            p[t] = [round(float(c.iloc[-1]) / (100 if moneda.get(t) == "£" else 1), 5 if c.iloc[-1] < 10 else 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
         except (KeyError, IndexError):
             pass
     print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
@@ -522,7 +526,7 @@ def aviso(m, nuevas, bajan):
 def main():
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
-    filas, dss, fallos, btc, mer = [], {}, [], None, {m: {} for m in MERCADOS}
+    filas, dss, fallos, criptos, btc, mer = [], {}, [], [], None, {m: {} for m in MERCADOS}
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
         es_cripto = v["grupo"].strip() == "Cripto"
@@ -532,7 +536,8 @@ def main():
                 mer[m]["indice"] = resumen_indice(df, nombre, t)
                 continue
             if es_cripto:
-                btc = cripto(df, nombre)
+                criptos.append(cripto(df, nombre, t, btc))
+                btc = df.Close if btc is None else btc
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
@@ -563,7 +568,7 @@ def main():
                 del x["f"]
     ultima, global_ = mer["es"]["ultima"], {m: d.get("global") for m, d in mer.items()}
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(),
-                 cfg=CFG, filas=filas, fallos=fallos, cripto=btc, gen=hoy.isoformat(timespec="minutes"))
+                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
         datos["noticias"] = guardar_noticias(valores)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -596,8 +601,8 @@ def main():
             telegram("\n\n".join(partes))
     elif os.getenv("PRUEBA"):
         telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
-    if btc:
-        print("BTC", {k: x for k, x in btc.items() if k not in ("f", "c", "m")})
+    for x in criptos:
+        print("CRIPTO", {k: v for k, v in x.items() if k not in ("f", "c", "m", "opo")})
     if not DEMO:
         for n in json.loads((DIR / "sitio/noticias.json").read_text(encoding="utf-8"))["n"]:
             print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])

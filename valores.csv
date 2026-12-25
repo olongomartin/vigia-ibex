@@ -47,6 +47,10 @@ PHM.MC,PharmaMar,Continuo,salud,es
 GEST.MC,Gestamp,Continuo,industria,es
 ENC.MC,Ence,Continuo,industria,es
 BTC-EUR,Bitcoin,Cripto,,
+ETH-EUR,Ethereum,Cripto,,
+SOL-EUR,Solana,Cripto,,
+XRP-EUR,XRP,Cripto,,
+ADA-EUR,Cardano,Cripto,,
 ^IBEX,IBEX 35,Índice,,es
 AAPL,Apple,,tecnologia,us
 MSFT,Microsoft,,tecnologia,us

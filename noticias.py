@@ -17,7 +17,7 @@ ALIAS = {"V": None, "NXT.L": None, "III.L": None, "CPG.L": None, "META": r"Meta(
          "MRL.MC": r"Merlin", "MEL.MC": r"Meliá", "CIE.MC": r"CIE Automotive|CIE\b", "COL.MC": r"(?:Inmobiliaria )?Colonial"}
 # (tema, patrón, ¿necesita que se nombre una empresa de la lista?). Gana el primero que encaja.
 TEMAS = [
-    ("cripto", r"bitcoin|ethereum|cripto(?!graf)|\bMiCA\b|Binance|Bit2Me", False),
+    ("cripto", r"bitcoin|ethereum|solana|cardano|\bXRP\b|cripto(?!graf)|\bMiCA\b|Binance|Bit2Me", False),
     ("opa", r"\bopas?\b|\bOPAS?\b|oferta (?:pública|en firme)|fusión|fusionar|operación corporativa|\badquiere|adquisición", True),
     ("banca_imp", r"(?:impuesto|gravamen|tasa).{0,25}banca|banca.{0,25}(?:impuesto|gravamen)", False),
     ("tipos", r"tipos de inter[eé]s|(?:sub|baj|recort)\w* (?:de |los |sus )*tipos|(?:BCE|Fed|Reserva Federal).{0,60}tipos|tipos.{0,40}(?:BCE|Fed)", False),
