@@ -6,6 +6,8 @@ import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import macro
 import numpy as np
 import pandas as pd
 
@@ -50,6 +52,32 @@ def completar(df, tk):
         return df
 
 
+def ultimo_cierre(df, tk, mercado, moneda=None, ahora=None):
+    """A veces Yahoo quita unas horas la última vela diaria. Si ya cerró, se monta con el resumen de esa sesión."""
+    m, ahora = tk.history_metadata or {}, ahora or datetime.now(MADRID)
+    try:
+        h = m["regularMarketTime"]      # yfinance lo da como fecha; Yahoo, en segundos
+        h = h.tz_convert(MADRID) if isinstance(h, pd.Timestamp) else datetime.fromtimestamp(h, MADRID)
+        dia = pd.Timestamp(h.date())
+        cerrada = h.date() < ahora.date() or (ahora.hour, ahora.minute) >= ((22, 15) if mercado == "us" else (18, 0))
+        if dia <= df.index[-1] or not cerrada:
+            return df
+        k = 100 if m.get("currency") == "GBp" else 1
+        p = m["regularMarketPrice"] / k
+        ant = float(df.Close.iloc[-1])
+        alto, bajo = (m.get(x) or p * k for x in ("regularMarketDayHigh", "regularMarketDayLow"))
+        alto, bajo = max(alto / k, p), min(bajo / k, p)
+        fila = pd.DataFrame(dict(Open=min(max(ant, bajo), alto), High=alto, Low=bajo, Close=p, Volume=m.get("regularMarketVolume") or df.Volume.iloc[-1]), index=[dia])
+        COMPLETADAS.append(tk.ticker)
+        return pd.concat([df, fila])
+    except (KeyError, TypeError, ValueError) as e:
+        print(f"::warning::Último cierre de {tk.ticker}: {type(e).__name__}")
+        return df
+
+
+COMPLETADAS = []
+
+
 def descargar(ticker, cripto=False, mercado="es"):
     import yfinance as yf
     indice = ticker.startswith("^")
@@ -67,7 +95,7 @@ def descargar(ticker, cripto=False, mercado="es"):
                 df["Volume"] = 1
             if len(df):
                 df = limpiar(df, cripto=cripto, mercado=mercado)
-                return completar(df, tk) if cripto else df
+                return completar(df, tk) if cripto else ultimo_cierre(df, tk, mercado, MONEDA.get(ticker))
             error = "sin precios (¿ticker correcto?)"
         except Exception as e:
             error = type(e).__name__
@@ -348,6 +376,19 @@ def fscore(a, b, c):
     return dict(s=s, p=sum(hay), n=len(hay), f=str(x.index[-1].date())) if len(hay) >= 5 else None
 
 
+def objetivo(q):
+    """Precio objetivo de los analistas: [medio, mínimo, máximo, cuántos], en la moneda que enseña la app."""
+    v = [q.get(k) for k in ("targetMeanPrice", "targetLowPrice", "targetHighPrice", "numberOfAnalystOpinions", "currentPrice")]
+    if not all(isinstance(x, (int, float)) and np.isfinite(x) and x > 0 for x in v):
+        return None
+    m, a, b, n, p = v
+    if q.get("currency") == "GBp":      # Londres va en peniques, aunque a veces Yahoo da el objetivo en libras
+        p /= 100
+        if m / p > 20:
+            m, a, b = m / 100, a / 100, b / 100
+    return [round(m, 3), round(a, 3), round(b, 3), int(n)] if .2 < m / p < 5 and a <= m <= b else None
+
+
 def fundamentales(tickers):
     """Se renuevan cada 3 días. Si Yahoo falla, se conservan los últimos."""
     if DEMO:
@@ -360,12 +401,12 @@ def fundamentales(tickers):
     guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     hoy = pd.Timestamp(datetime.now(MADRID).date())
     for t in tickers:
-        if t in guardado and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
+        if t in guardado and "obj" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
             continue
         try:
             q = yf.Ticker(t).info
             if q.get("marketCap"):
-                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "dia": str(hoy.date())}
+                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "obj": objetivo(q), "dia": str(hoy.date())}
         except Exception as e:
             print(f"fundamentales {t}: {type(e).__name__}")
     for t in guardado:          # las cuentas anuales cambian poco: se miran cada 20 días
@@ -382,6 +423,19 @@ def fundamentales(tickers):
 
 
 # ---------- análisis ----------
+def ruptura(d):
+    """La última ruptura del máximo anual (20 sesiones): lo que miran los manuales. Solo informa."""
+    k = [i for i in range(len(d) - 20, len(d)) if d.nueva.iloc[i]]
+    if not k:
+        return None
+    k, c = k[-1], d.Close
+    previo = c.iloc[k - CFG["maximo_sesiones"]:k]
+    nivel = float(previo.max())
+    pausa = len(previo) - 1 - int(np.flatnonzero(previo.values == previo.max())[-1])      # sesiones seguidas sin superarlo
+    vol = float(d.Volume.iloc[k] / d.Volume.iloc[k - 50:k].mean() - 1) * 100
+    return dict(hace=len(d) - 1 - k, nivel=round(nivel, 3), pausa=pausa, vol=round(vol), lejos=round(float(c.iloc[-1] / nivel - 1) * 100, 1))
+
+
 def analizar(ticker, nombre, df):
     if len(df) < CFG["maximo_sesiones"] + 60:
         raise ValueError(f"solo {len(df)} sesiones de histórico")
@@ -404,7 +458,7 @@ def analizar(ticker, nombre, df):
                 fuerza=None if pd.isna(u.fuerza) else round(float(u.fuerza) * 100, 1),
                 stop=round(max(float(u.Close - CFG["atr_stop"] * u.atr), .001), 3),
                 n_ops=len(ops), acierto=round(100 * np.mean([o[2] > 0 for o in ops])) if ops else None,
-                bt=tramos(est, comp), niv=nivel_hoy(completo), f=[str(x.date()) for x in n.index], c=lista(n.Close), m=lista(n.media),
+                rup=ruptura(completo), bt=tramos(est, comp), niv=nivel_hoy(completo), f=[str(x.date()) for x in n.index], c=lista(n.Close), m=lista(n.media),
                 e=[i for i, x in enumerate(n.nueva) if x]), completo
 
 
@@ -435,6 +489,100 @@ def cripto(df, nombre, ticker, btc=None):
                 media=round(float(m.iloc[-1]), dec), desde=str(df.index[cambio][-1].date()), dmax=round(float(c.iloc[-1] / c.max() - 1) * 100, 1),
                 f=[str(x.date()) for x in n], c=lista(c, dec), m=lista(m, dec), opo=dict(l=lista(m50, dec), r=[]), e=[], niv=dict(res=None, sop=None),
                 bt=[[str(c.index[vale][0].year) + "-2020", tramo(c.index < "2021")], ["2021-" + str(c.index[-1].year), tramo(c.index >= "2021")]])
+
+
+def lee_productos():
+    with open(DIR / "productos.csv", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh, delimiter="|", quoting=csv.QUOTE_NONE))
+
+
+def sin_picos(c):
+    """Quita precios sueltos imposibles: saltan más de un 12 % y al día siguiente vuelven a donde estaban."""
+    r, v = c.pct_change(), c.shift(-1) / c.shift() - 1
+    return c[~((r.abs() > .12) & (v.abs() < .04))]
+
+
+def producto(p, c):
+    """Fondo o ETF en euros. Las rentabilidades ya descuentan su comisión anual."""
+    c = sin_picos(c)
+    # Un índice no salta más de un 15 % en un día: si pasa, el histórico anterior no es fiable y se descarta
+    if p["grupo"] not in ("metales", "materias") and not DEMO:
+        malos = c.index[c.pct_change().abs() > .15]
+        if len(malos) and len(c[malos[-1]:]) > 520:
+            c = c[malos[-1]:]
+    m, r, fin = c.rolling(CFG["media_larga"]).mean(), c.pct_change().fillna(0), c.index[-1]
+    dec = 4 if c.iloc[-1] < 10 else 2
+    def anual(n):
+        a = c[:fin - pd.DateOffset(years=n)]
+        return round(float((c.iloc[-1] / a.iloc[-1]) ** (1 / n) - 1) * 100, 1) if len(a) and (fin - a.index[-1]).days < 365 * n + 20 else None
+    caida = c / c.cummax() - 1
+    fondo = caida.idxmin()
+    # Regla de comparación: dentro solo si el cierre anterior superó su media de 200, 0,2 % por cambio
+    dentro = (c > m).astype(float).shift().fillna(0)
+    est = (1 + r * dentro) * (1 - .002 * dentro.diff().abs().fillna(0)) - 1
+    vale = m.notna()
+    n, lista = c.index[-260:], lambda x: [None if pd.isna(y) else round(float(y), dec) for y in x[c.index[-260:]]]
+    sem = c.resample("W-FRI").last().dropna().iloc[-522:]
+    u = {k: p[k] for k in ("ticker", "nombre", "clase", "grupo", "isin", "indice")}
+    return dict(u, ter=float(p["ter"]) if p["ter"] else None, des=[p["es"], p["en"]], mon="€", fecha=str(fin.date()), cierre=round(float(c.iloc[-1]), 4),
+                dia=round(float(c.iloc[-1] / c.iloc[-2] - 1) * 100, 2), dist=round(float(c.iloc[-1] / m.iloc[-1] - 1) * 100, 1), desde=str(c.index[0].date()),
+                a={k: anual(k) for k in (1, 3, 5, 10)}, vol=round(float(r.iloc[-252:].std() * 252 ** .5) * 100, 1), dmax=round(float(caida.iloc[-1]) * 100, 1),
+                peor=[round(float(caida.min()) * 100, 1), str(fondo.date())],
+                f=[str(x.date()) for x in n], c=lista(c), m=lista(m), opo=dict(l=lista(c.rolling(50).mean()), r=[]), e=[], niv=dict(res=None, sop=None),
+                s=[str(sem.index[0].date()), [round(float(x), dec) for x in sem]], bt=dict(regla=medir(est[vale]), mantener=medir(r[vale])) if vale.sum() > 500 else None)
+
+
+def empalma(c, series):
+    """Histórico de otras cotizaciones cuando el propio viene mal. Manda la primera; las siguientes solo rellenan lo anterior."""
+    ult, h = c.iloc[-1], series[0]
+    propio = str(h.index[0].date())
+    for s in series[1:]:
+        antes = s[s.index < h.index[0]]
+        if len(antes) and h.index[0] in s.index:
+            h = pd.concat([antes * (h.iloc[0] / s[h.index[0]]), h])
+    d = c.index[-1]
+    if d not in h.index or abs(ult / h[d] - 1) > .03:
+        raise ValueError("el histórico alternativo no cuadra con el precio")
+    return h[:d] * (ult / h[d]), propio
+
+
+def productos(fallos):
+    res = []
+    for i, p in enumerate(lee_productos()):
+        try:
+            if DEMO:
+                c = inventar(900 + i).Close
+            else:
+                df = yf_historico(p["ticker"])
+                if df.index[-1] < pd.Timestamp(datetime.now(MADRID).date()) - pd.Timedelta(days=12):
+                    raise ValueError("precio parado desde " + str(df.index[-1].date()))
+                c = df.Close
+            propio = None
+            if p.get("historico") and not DEMO:
+                c, propio = empalma(c, [yf_historico(t).Close for t in p["historico"].split()])
+            res.append(dict(producto(p, c), **({"propio": propio} if propio else {})))
+        except Exception as e:
+            fallos.append(f"{p['nombre']}: {e}")
+    return res
+
+
+def yf_historico(t):
+    import yfinance as yf
+    for k in range(3):
+        try:
+            df = yf.Ticker(t).history(period="max", auto_adjust=True)
+            df = df[df.Close > 0].dropna(subset=["Close"])
+            df.index = pd.DatetimeIndex(df.index).tz_localize(None).normalize()
+            df = df[~df.index.duplicated(keep="last")]
+            ahora = datetime.now(MADRID)
+            if ahora.hour < 18:
+                df = df[df.index < pd.Timestamp(ahora.date())]
+            if len(df) > 260:
+                return df
+        except Exception as e:
+            print(f"{t}: {type(e).__name__}")
+        time.sleep(4 * (k + 1))
+    raise ValueError("sin histórico suficiente")
 
 
 def resumen_indice(df, nombre, ticker):
@@ -485,12 +633,15 @@ def cambio():
 def escribe_precios(valores, moneda):
     """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
     import yfinance as yf
-    tks = [v["ticker"].strip() for v in valores]
+    tks = [v["ticker"].strip() for v in valores] + [p["ticker"] for p in lee_productos() if p["clase"] == "etf"]
     df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
-    p = {}
+    p, ses = {}, {}
     for t in tks:
         try:
             c = df[t]["Close"].dropna()
+            k = 100 if moneda.get(t) == "£" else 1
+            q = c.tz_convert(MADRID).resample("15min").last().ffill() / k
+            ses[t] = [f"{q.index[0]:%H:%M}", [float(f"{x:.5g}") if x < 1000 else round(float(x), 1) for x in q]]
             h = c.index[-1].tz_convert(MADRID)
             p[t] = [round(float(c.iloc[-1]) / (100 if moneda.get(t) == "£" else 1), 5 if c.iloc[-1] < 10 else 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
         except (KeyError, IndexError):
@@ -499,7 +650,7 @@ def escribe_precios(valores, moneda):
     if len(p) < len(tks) / 2:
         return False
     hora = datetime.now(MADRID).isoformat(timespec="minutes")
-    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p)), encoding="utf-8")
+    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p, i=ses), separators=(",", ":")), encoding="utf-8")
     return True
 
 
@@ -546,6 +697,9 @@ def aviso(m, nuevas, bajan):
 def main():
     with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
+    with open(DIR / "descripciones.csv", encoding="utf-8", newline="") as fh:
+        des = {x[0]: x[1:] for x in csv.reader(fh, delimiter="|", quoting=csv.QUOTE_NONE)}
+    idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
     filas, dss, fallos, criptos, btc, mer = [], {}, [], [], None, {m: {} for m in MERCADOS}
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
@@ -553,7 +707,7 @@ def main():
         try:
             df = inventar(i) if DEMO else descargar(t, es_cripto, m)
             if t.startswith("^"):
-                mer[m]["indice"] = resumen_indice(df, nombre, t)
+                mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
                 continue
             if es_cripto:
                 criptos.append(cripto(df, nombre, t, btc))
@@ -561,15 +715,22 @@ def main():
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
-            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m,
+            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m, des=des.get(t),
                               mon={"us": "$", "uk": "£"}.get(m, "€") if DEMO else MONEDA[t]))
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")
     if "es" not in dss:
-        telegram("⚠️ Vigía IBEX: hoy no se ha podido descargar ningún valor.")
+        telegram("⚠️ Vigía: hoy no se ha podido descargar ningún valor.")
         sys.exit("Sin datos:\n" + "\n".join(fallos))
     hoy = datetime.now(MADRID)
     fund = fundamentales([x["ticker"] for x in filas])
+    vivo = {m: dict(ipc=[prev[m]["ipc"][0], "2026-11"], tipo=[prev[m]["tipo"], "2026-12-23"]) for m in MERCADOS} if DEMO else macro.ultimos()
+    for m, ds in dss.items():
+        try:
+            mer[m]["sen"] = macro.sentimiento(ds, idx[m])
+        except Exception as e:      # la app sigue sin esta tarjeta
+            print(f"::warning::Sentimiento {m}: {type(e).__name__}")
+        mer[m]["mac"] = dict(prev[m], fecha=prev["fecha"], hoy=vivo[m])
     for m, ds in dss.items():       # la fuerza y las comparaciones son dentro de cada mercado
         fm = [x for x in filas if x["mer"] == m]
         ultima = max(x["fecha"] for x in fm)
@@ -586,11 +747,20 @@ def main():
                 x["estado"] = "tendencia"
             if x["f"] == cal:       # el calendario común se guarda una sola vez
                 del x["f"]
+    prods = productos(fallos)
     ultima, global_ = mer["es"]["ultima"], {m: d.get("global") for m, d in mer.items()}
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(),
-                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, gen=hoy.isoformat(timespec="minutes"))
+                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
+        for k, x in enumerate(filas):
+            x["fund"]["obj"] = None if k % 9 == 8 else [round(x["cierre"] * z, 3) for z in (.9 + k % 7 / 20, .75, 1.35)] + [k % 30 + 1]
         datos["noticias"] = guardar_noticias(valores)
+        r, P, ses = np.random.default_rng(7), {}, {}
+        for x in filas + criptos + [z for z in prods if z["clase"] == "etf"] + [d["indice"] for d in mer.values() if "indice" in d]:
+            t, n = x.get("ticker") or x["t"], 35
+            c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
+            P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
+        datos["precios"] = dict(hora=hoy.isoformat(timespec="minutes"), fx=cambio(), p=P, i=ses)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
@@ -618,9 +788,9 @@ def main():
             if n or b:
                 partes.append(aviso(m, n, b))
         if partes:
-            telegram("\n\n".join(partes))
+            telegram("\n\n".join(partes) + "\n\nSon avisos de la regla, no órdenes. Mira la ficha antes de decidir.")
     elif os.getenv("PRUEBA"):
-        telegram(f"✅ Vigía IBEX funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
+        telegram(f"✅ Vigía funciona: {len(filas)} valores, {len(nuevas)} señales nuevas.")
     for x in criptos:
         print("CRIPTO", {k: v for k, v in x.items() if k not in ("f", "c", "m", "opo")})
     if not DEMO:
@@ -628,8 +798,13 @@ def main():
             print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])
     for m, d in datos["mer"].items():
         fm = [x for x in filas if x["mer"] == m]
+        print("SENTIMIENTO", m, d.get("sen"), d["mac"]["hoy"])
         print("MERCADO", m, len(fm), d["ultima"], "fuera de calendario", sum("f" in x for x in fm), "índice", (d.get("indice") or {}).get("cierre"),
               "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
+    print("RUPTURAS", [(x["ticker"], x["rup"]) for x in filas if x["rup"]][:12], "retrocesos", sum(bool(x["baja"]) for x in filas))
+    print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
+    print("OBJETIVOS", sum(bool((x["fund"] or {}).get("obj")) for x in filas), [(x["ticker"], x["cierre"], x["mon"], x["fund"]["obj"]) for x in filas if (x["fund"] or {}).get("obj") and x["ticker"] in ("SAN.MC", "AAPL", "SHEL.L", "HSBA.L", "IHG.L", "SAP.DE")])
+    print("PRODUCTOS", len(prods), *[(x["nombre"], x["fecha"], x["cierre"], x["ter"], x["a"], x["vol"], x["peor"], x["bt"]) for x in prods], sep="\n")
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
     if not DEMO and (DIR / "sitio/precios.json").exists():
         p = json.loads((DIR / "sitio/precios.json").read_text(encoding="utf-8"))["p"]
