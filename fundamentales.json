@@ -6553,5 +6553,75 @@ true
 "f": "2025-09-30"
 },
 "dfs": "2026-12-24"
+},
+"CON.DE": {
+"ok": {
+"roe": true,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 18.7,
+"margen": 4.6,
+"crece": -11.4,
+"deuda": 142,
+"pe": 11.6,
+"div": 3.43,
+"trim": "2026-09-30",
+"dia": "2026-12-25",
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-25"
+},
+"FRE.DE": {
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 8.3,
+"margen": 6.6,
+"crece": 5.9,
+"deuda": 57,
+"pe": 13.9,
+"div": 2.01,
+"trim": "2026-09-30",
+"dia": "2026-12-25",
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-25"
 }
 }
