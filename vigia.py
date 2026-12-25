@@ -532,6 +532,20 @@ def producto(p, c):
                 s=[str(sem.index[0].date()), [round(float(x), dec) for x in sem]], bt=dict(regla=medir(est[vale]), mantener=medir(r[vale])) if vale.sum() > 500 else None)
 
 
+def empalma(c, series):
+    """Histórico de otras cotizaciones cuando el propio viene mal. Manda la primera; las siguientes solo rellenan lo anterior."""
+    ult, h = c.iloc[-1], series[0]
+    propio = str(h.index[0].date())
+    for s in series[1:]:
+        antes = s[s.index < h.index[0]]
+        if len(antes) and h.index[0] in s.index:
+            h = pd.concat([antes * (h.iloc[0] / s[h.index[0]]), h])
+    d = c.index[-1]
+    if d not in h.index or abs(ult / h[d] - 1) > .03:
+        raise ValueError("el histórico alternativo no cuadra con el precio")
+    return h[:d] * (ult / h[d]), propio
+
+
 def productos(fallos):
     res = []
     for i, p in enumerate(lee_productos()):
@@ -543,7 +557,10 @@ def productos(fallos):
                 if df.index[-1] < pd.Timestamp(datetime.now(MADRID).date()) - pd.Timedelta(days=12):
                     raise ValueError("precio parado desde " + str(df.index[-1].date()))
                 c = df.Close
-            res.append(producto(p, c))
+            propio = None
+            if p.get("historico") and not DEMO:
+                c, propio = empalma(c, [yf_historico(t).Close for t in p["historico"].split()])
+            res.append(dict(producto(p, c), **({"propio": propio} if propio else {})))
         except Exception as e:
             fallos.append(f"{p['nombre']}: {e}")
     return res
