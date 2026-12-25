@@ -21,7 +21,7 @@ def limpiar(df, ahora=None, cripto=False, mercado="es"):
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
     df = df[df.Volume > 0].copy()
     df.index = pd.DatetimeIndex(df.index).tz_localize(None).normalize()
-    ahora = ahora or datetime.now(MADRID)
+    ahora = ahora or datetime.now(ZoneInfo("UTC") if cripto else MADRID)     # el día de cripto cierra a las 00:00 UTC
     if cripto or (ahora.hour, ahora.minute) < ((22, 15) if mercado == "us" else (18, 0)):
         df = df[df.index < pd.Timestamp(ahora.date())]
     return df
@@ -29,6 +29,25 @@ def limpiar(df, ahora=None, cripto=False, mercado="es"):
 
 MONEDA = {}
 SIMBOLO = {"EUR": "€", "USD": "$", "GBP": "£", "GBp": "£"}
+
+
+def completar(df, tk):
+    """Yahoo tarda en dar la vela diaria de cripto: los días cerrados que falten se montan con las horas."""
+    hoy = pd.Timestamp(datetime.now(ZoneInfo("UTC")).date())
+    if df.index[-1] >= hoy - pd.Timedelta(days=1):
+        return df
+    try:
+        h = tk.history(period="5d", interval="1h", auto_adjust=True)
+        h.index = h.index.tz_convert("UTC").tz_localize(None)
+        h = h[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+        d = h.groupby(h.index.normalize()).agg(dict(Open="first", High="max", Low="min", Close="last", Volume="sum"))
+        n = h.groupby(h.index.normalize()).size()
+        falta = d[(d.index > df.index[-1]) & (d.index < hoy) & (n >= 20)]
+        print("Velas de cripto completadas", tk.ticker, [(str(i.date()), int(n[i])) for i in falta.index])
+        return pd.concat([df, falta])
+    except Exception as e:
+        print(f"::warning::Horas de {tk.ticker}: {type(e).__name__}")
+        return df
 
 
 def descargar(ticker, cripto=False, mercado="es"):
@@ -47,7 +66,8 @@ def descargar(ticker, cripto=False, mercado="es"):
             if indice:              # Yahoo no siempre da volumen de los índices
                 df["Volume"] = 1
             if len(df):
-                return limpiar(df, cripto=cripto, mercado=mercado)
+                df = limpiar(df, cripto=cripto, mercado=mercado)
+                return completar(df, tk) if cripto else df
             error = "sin precios (¿ticker correcto?)"
         except Exception as e:
             error = type(e).__name__
