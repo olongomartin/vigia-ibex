@@ -505,6 +505,11 @@ def sin_picos(c):
 def producto(p, c):
     """Fondo o ETF en euros. Las rentabilidades ya descuentan su comisión anual."""
     c = sin_picos(c)
+    # Un índice no salta más de un 15 % en un día: si pasa, el histórico anterior no es fiable y se descarta
+    if p["grupo"] not in ("metales", "materias") and not DEMO:
+        malos = c.index[c.pct_change().abs() > .15]
+        if len(malos) and len(c[malos[-1]:]) > 520:
+            c = c[malos[-1]:]
     m, r, fin = c.rolling(CFG["media_larga"]).mean(), c.pct_change().fillna(0), c.index[-1]
     dec = 4 if c.iloc[-1] < 10 else 2
     def anual(n):
