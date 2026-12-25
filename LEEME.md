@@ -35,3 +35,4 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 - **Prueba en vivo:** `semaforo.csv` guarda el color de cada valor en cada sesión y no se corrige después. `semaforo()` en `vigia.py` y `juicio()` en `web/index.html` tienen que dar lo mismo. Si cambias las condiciones, sube `VERSION_LUZ`.
 - **Plan y revisión:** se guardan solo en el móvil, dentro de la copia de seguridad.
 - **Aspecto:** los colores están al principio de `web/index.html`. `.no` es el panel azul noche y cambia los colores de lo que lleva dentro: úsalo una vez por pantalla. La letra es Barlow (licencia OFL), en `web/letra`.
+- **Horarios:** GitHub se salta intentos programados. Hay uno cada hora y dos tras los cierres. Todos llaman a `vigia.py --toca`, que mira lo último publicado y hace el análisis si falta, o solo precios y noticias. Los avisos de Telegram se apuntan en `avisos`, dentro de `datos.json`, para no repetirlos.

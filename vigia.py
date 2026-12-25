@@ -3,7 +3,7 @@ Uso: python vigia.py          datos reales de Yahoo Finance
      python vigia.py --precios   solo últimos precios, durante la sesión
      python vigia.py --demo   precios inventados, sin conexión ni avisos"""
 import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -672,6 +672,43 @@ def precios():
     escribe_noticias(valores)
 
 
+# ---------- qué toca en cada intento ----------
+TURNOS = {"eu": (17, 30), "us": (21, 45)}      # hora UTC a partir de la que hay cierres definitivos, de lunes a viernes
+
+
+def decide(previo, ahora, evento):
+    """GitHub se salta intentos. Cada uno mira qué análisis falta y lo hace; si no falta ninguno, solo trae precios.
+    Devuelve (turnos pendientes, desde qué día, apuntes para el siguiente)."""
+    hechos = dict(previo.get("avisos") or {})
+    pend, desde = [], None
+    for t, (h, m) in TURNOS.items():
+        d = ahora.replace(hour=h, minute=m, second=0, microsecond=0)
+        while d > ahora or d.weekday() > 4:
+            d -= timedelta(days=1)
+        # sin apunte previo solo cuenta lo de las últimas dos horas: así no repite avisos viejos
+        ult = datetime.fromisoformat(hechos.setdefault(t, (ahora - timedelta(hours=2)).isoformat()))
+        if evento == "schedule" and d > ult:
+            pend.append(t)
+            desde = min(desde or d, d)
+            hechos[t] = d.isoformat()
+    return pend, str(desde.date()) if desde else "", hechos
+
+
+def toca():
+    """Lo llama el flujo de GitHub: deja en GITHUB_ENV lo que tiene que hacer este intento."""
+    f = DIR / "sitio/datos.json"
+    try:
+        previo = json.loads(f.read_text(encoding="utf-8"))
+        hay = bool(previo["filas"])
+    except (OSError, ValueError, KeyError):
+        previo, hay = {}, False
+    pend, desde, hechos = decide(previo, datetime.now(timezone.utc), os.getenv("EVENTO", ""))
+    solo = hay and (os.getenv("SOLO") == "1" or os.getenv("EVENTO") == "schedule" and not pend)
+    print("TOCA", "precios" if solo else "análisis", pend, desde, hechos)
+    with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
+        fh.write(f"MODO={'precios' if solo else 'todo'}\nTURNO={' '.join(pend)}\nDESDE={desde}\nHECHOS={json.dumps(hechos)}\n")
+
+
 # ---------- telegram (opcional) ----------
 def telegram(texto):
     tok, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
@@ -829,7 +866,7 @@ def main():
     prods = productos(fallos)
     ultima, global_ = mer["es"]["ultima"], {m: d.get("global") for m, d in mer.items()}
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(),
-                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, vivo=mide_luces(hist, dss), gen=hoy.isoformat(timespec="minutes"))
+                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, vivo=mide_luces(hist, dss), avisos=json.loads(os.getenv("HECHOS") or "{}"), gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
         ej = [dict(fecha=str(f.date()), mercado="es", version=str(VERSION_LUZ), **{c: " ".join(list(dss["es"])[k::3]) for k, c in enumerate(("verde", "ambar", "rojo"))}) for f in dss["es"]["SAN.MC"].index[-90:-1]]
         datos["vivo"] = mide_luces(ej, dss)
@@ -859,14 +896,15 @@ def main():
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
                      f"{' '.join(x['ticker'] for x in filas if x['estado'] == 'señal')}\n")
     # Cada turno avisa de los mercados que acaban de cerrar. Reino Unido no: allí la regla falló en las pruebas
-    turno = ["us"] if os.getenv("TURNO") == "us" else ["es", "de"]
-    es_nueva = lambda x: x["estado"] == "señal" and x["nueva"] and x["fecha"] == str(hoy.date())
+    turno = [m for t in os.getenv("TURNO", "").split() for m in {"eu": ["es", "de"], "us": ["us"]}[t]]
+    desde = os.getenv("DESDE") or str(hoy.date())      # si el intento de anoche falló, avisa hoy de lo de ayer
+    es_nueva = lambda x: x["estado"] == "señal" and x["nueva"] and x["fecha"] >= desde
     nuevas = [x for x in filas if es_nueva(x)]
     if os.getenv("EVENTO", "schedule") == "schedule":
         partes = []
         for m in turno:
             n = [x for x in nuevas if x["mer"] == m]
-            b = [x["nombre"] for x in filas if x["mer"] == m and x["cruza"] and x["fecha"] == str(hoy.date())]
+            b = [x["nombre"] for x in filas if x["mer"] == m and x["cruza"] and x["fecha"] >= desde]
             if n or b:
                 partes.append(aviso(m, n, b))
         if partes:
@@ -903,4 +941,4 @@ def main():
 
 
 if __name__ == "__main__":
-    precios() if "--precios" in sys.argv else main()
+    toca() if "--toca" in sys.argv else precios() if "--precios" in sys.argv else main()
