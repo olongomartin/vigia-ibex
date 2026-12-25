@@ -31,3 +31,4 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 - El histórico usa la lista actual de valores, así que sale mejor de lo que habría sido.
 - En Reino Unido la regla falló en las pruebas (+2,5 % al año frente a +8,4 % de mantener): se muestra sin avisos (`sin_regla` en `config.json`).
 - La regla se eligió entre 62 combinaciones (`investigar.py`, rama `investigacion`). Si la cambias, actualiza también `en_vivo` en `config.json`: es la única prueba limpia.
+- **Semáforo y probabilidades (6.0):** los umbrales están en `juicio` y las tablas `TG` y `vEspera` de `web/index.html`. Salen de `entradas.py` y `entradas2.py`, en la rama `investigacion`. Si cambias el stop o la lista de valores, repítelas.

@@ -3,7 +3,7 @@ Uso: python vigia.py          datos reales de Yahoo Finance
      python vigia.py --precios   solo últimos precios, durante la sesión
      python vigia.py --demo   precios inventados, sin conexión ni avisos"""
 import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -389,6 +389,14 @@ def objetivo(q):
     return [round(m, 3), round(a, 3), round(b, 3), int(n)] if .2 < m / p < 5 and a <= m <= b else None
 
 
+def resultados(q):
+    """Próxima presentación de resultados: [fecha, ¿es estimada?]. None si Yahoo no da una fecha futura."""
+    ya = time.time() - 43200
+    f = [q.get(k) for k in ("earningsTimestampStart", "earningsTimestamp", "earningsTimestampEnd")]
+    f = [x for x in f if isinstance(x, (int, float)) and ya < x < ya + 200 * 86400]
+    return [str(pd.Timestamp(min(f), unit="s").date()), bool(q.get("isEarningsDateEstimate"))] if f else None
+
+
 def fundamentales(tickers):
     """Se renuevan cada 3 días. Si Yahoo falla, se conservan los últimos."""
     if DEMO:
@@ -401,12 +409,12 @@ def fundamentales(tickers):
     guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     hoy = pd.Timestamp(datetime.now(MADRID).date())
     for t in tickers:
-        if t in guardado and "obj" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
+        if t in guardado and "res" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
             continue
         try:
             q = yf.Ticker(t).info
             if q.get("marketCap"):
-                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "obj": objetivo(q), "dia": str(hoy.date())}
+                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "obj": objetivo(q), "res": resultados(q), "dia": str(hoy.date())}
         except Exception as e:
             print(f"fundamentales {t}: {type(e).__name__}")
     for t in guardado:          # las cuentas anuales cambian poco: se miran cada 20 días
@@ -754,6 +762,7 @@ def main():
     if DEMO:
         for k, x in enumerate(filas):
             x["fund"]["obj"] = None if k % 9 == 8 else [round(x["cierre"] * z, 3) for z in (.9 + k % 7 / 20, .75, 1.35)] + [k % 30 + 1]
+            x["fund"]["res"] = [str((hoy + timedelta(days=k % 60)).date()), k % 2 == 0] if k % 7 else None
         datos["noticias"] = guardar_noticias(valores)
         r, P, ses = np.random.default_rng(7), {}, {}
         for x in filas + criptos + [z for z in prods if z["clase"] == "etf"] + [d["indice"] for d in mer.values() if "indice" in d]:
@@ -803,6 +812,8 @@ def main():
               "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
     print("RUPTURAS", [(x["ticker"], x["rup"]) for x in filas if x["rup"]][:12], "retrocesos", sum(bool(x["baja"]) for x in filas))
     print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
+    rs = sorted((x["fund"]["res"][0], x["ticker"]) for x in filas if (x["fund"] or {}).get("res"))
+    print("RESULTADOS", len(rs), rs[:12])
     print("OBJETIVOS", sum(bool((x["fund"] or {}).get("obj")) for x in filas), [(x["ticker"], x["cierre"], x["mon"], x["fund"]["obj"]) for x in filas if (x["fund"] or {}).get("obj") and x["ticker"] in ("SAN.MC", "AAPL", "SHEL.L", "HSBA.L", "IHG.L", "SAP.DE")])
     print("PRODUCTOS", len(prods), *[(x["nombre"], x["fecha"], x["cierre"], x["ter"], x["a"], x["vol"], x["peor"], x["bt"]) for x in prods], sep="\n")
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
