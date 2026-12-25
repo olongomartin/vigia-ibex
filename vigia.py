@@ -730,12 +730,18 @@ def telegram(texto):
 MERCADOS = {"es": "España", "us": "EE. UU.", "de": "Alemania", "uk": "Reino Unido"}
 
 
+def es_ruptura(x):
+    """Ruptura clara: supera su máximo anual tras 25 sesiones o más de pausa, hace poco y sin alejarse más de un 5 %. Igual que esRup() en web/index.html."""
+    r = x["rup"]
+    return bool(r) and r["hace"] <= 5 and r["pausa"] >= 25 and 0 < r["lejos"] <= 5 and x["dist"] >= 0
+
+
 def aviso(m, nuevas, bajan):
     g = lambda x, v: f"{v:.3f}".replace(".", ",").rstrip("0").rstrip(",") + " " + x["mon"]
     p = [f"📍 {MERCADOS[m]}"]
     nuevas = sorted(nuevas, key=lambda x: -(x["fuerza"] or -999))
     for x in nuevas[:6]:
-        p.append(f"🔔 {x['nombre']}: máximo de un año en {g(x, x['cierre'])} · stop {g(x, x['stop'])}")
+        p.append(f"🔔 {x['nombre']}: rompe su máximo de un año tras {x['rup']['pausa']} sesiones de pausa, en {g(x, x['cierre'])} · stop {g(x, x['stop'])}")
     if nuevas[6:]:
         p.append("🔔 También: " + ", ".join(x["nombre"] for x in nuevas[6:]))
     if bajan:
@@ -903,7 +909,7 @@ def main():
     # Cada turno avisa de los mercados que acaban de cerrar. Reino Unido no: allí la regla falló en las pruebas
     turno = [m for t in os.getenv("TURNO", "").split() for m in {"eu": ["es", "de"], "us": ["us"]}[t]]
     desde = os.getenv("DESDE") or str(hoy.date())      # si el intento de anoche falló, avisa hoy de lo de ayer
-    es_nueva = lambda x: x["estado"] == "señal" and x["nueva"] and x["fecha"] >= desde
+    es_nueva = lambda x: x["estado"] == "señal" and x["nueva"] and es_ruptura(x) and x["fecha"] >= desde
     nuevas = [x for x in filas if es_nueva(x)]
     if os.getenv("EVENTO", "schedule") == "schedule":
         partes = []
