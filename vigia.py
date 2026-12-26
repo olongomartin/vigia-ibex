@@ -480,6 +480,10 @@ def regla_cripto(c, btc):
     return (est.ffill().fillna(0) > 0) & sobre & c.rolling(200).mean().notna(), sobre
 
 
+def en_dolares(t):
+    return t.replace("-EUR", "-USD")
+
+
 def cripto(df, nombre, ticker, btc=None):
     """Moneda, sus medias y la regla de cripto. La prueba cobra un 0,6 % por cambio."""
     c = df.Close
@@ -663,6 +667,7 @@ def escribe_precios(valores, moneda):
     """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
     import yfinance as yf
     tks = [v["ticker"].strip() for v in valores] + [p["ticker"] for p in lee_productos() if p["clase"] == "etf"]
+    tks += [en_dolares(t) for t in tks if t.endswith("-EUR")]
     df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
     p, ses = {}, {}
     for t in tks:
@@ -842,7 +847,7 @@ def main():
     with open(DIR / "descripciones.csv", encoding="utf-8", newline="") as fh:
         des = {x[0]: x[1:] for x in csv.reader(fh, delimiter="|", quoting=csv.QUOTE_NONE)}
     idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
-    filas, dss, fallos, criptos, btc, mer = [], {}, [], [], None, {m: {} for m in MERCADOS}
+    filas, dss, fallos, criptos, btc, btcu, mer = [], {}, [], [], None, None, {m: {} for m in MERCADOS}
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
         es_cripto = v["grupo"].strip() == "Cripto"
@@ -852,8 +857,16 @@ def main():
                 mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
                 continue
             if es_cripto:
-                criptos.append(cripto(df, nombre, t, btc))
+                k = cripto(df, nombre, t, btc)
                 btc = df.Close if t.startswith("BTC") else btc
+                criptos.append(k)
+                try:            # lo mismo en dólares, con su propia serie: medias, récord y regla no son una simple conversión
+                    dfu = df * (1.1 + .1 * np.sin(np.arange(len(df)) / 90)[:, None]) if DEMO else descargar(en_dolares(t), True, m)
+                    u = cripto(dfu, nombre, t, btcu)
+                    btcu = dfu.Close if t.startswith("BTC") else btcu
+                    k["usd"] = {q: y for q, y in u.items() if q not in ("nombre", "ticker") and y != k[q]}
+                except Exception as e:
+                    print(f"{nombre} en dólares: {e}")
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
@@ -902,7 +915,7 @@ def main():
             x["fund"]["res"] = [str((hoy + timedelta(days=k % 60)).date()), k % 2 == 0] if k % 7 else None
         datos["noticias"] = guardar_noticias(valores)
         r, P, ses = np.random.default_rng(7), {}, {}
-        for x in filas + criptos + [z for z in prods if z["clase"] == "etf"] + [d["indice"] for d in mer.values() if "indice" in d]:
+        for x in filas + criptos + [dict(k, **k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [z for z in prods if z["clase"] == "etf"] + [d["indice"] for d in mer.values() if "indice" in d]:
             t, n = x.get("ticker") or x["t"], 35
             c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
             P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
