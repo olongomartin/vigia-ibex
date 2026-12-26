@@ -1,10 +1,11 @@
 import yfinance as yf, pandas as pd, numpy as np, time
+MON="USD"  # EUR o USD
 T="BTC ETH SOL XRP ADA BNB DOGE LINK TRX XLM LTC BCH AVAX HBAR DOT".split()
 C={}
 for t in T:
     for k in range(3):
         try:
-            c=yf.Ticker(t+"-EUR").history(period="max")["Close"]; c.index=pd.DatetimeIndex(c.index).tz_localize(None).normalize(); C[t]=c[~c.index.duplicated()][:-1]; break
+            c=yf.Ticker(t+"-"+MON).history(period="max")["Close"]; c.index=pd.DatetimeIndex(c.index).tz_localize(None).normalize(); C[t]=c[~c.index.duplicated()][:-1]; break
         except Exception as e: print(t,e); time.sleep(4)
 P=pd.DataFrame(C).loc["2015":]; P=P.asfreq("D").ffill(limit=3)
 r=P.pct_change(fill_method=None); r=r.where(r.abs()<1.5)      # precios falsos sueltos
@@ -51,6 +52,7 @@ def f(c0,s,cols=T):
 B=lambda n,k:(don(n,k)&hay).mul(btc,axis=0).astype(bool)
 for c0 in (0,.003,.006,.0095,.015): print("coste",c0,f(c0,B(55,20)))
 for n,k in ((20,10),(30,15),(40,20),(55,20),(55,30),(70,30),(90,40),(100,50)): print("param",n,k,"coste .6%",f(.006,B(n,k)))
+print("mantener .6",f(.006,hay))
 print("sin BNB ni SOL ni DOGE",f(.006,B(55,20),[t for t in T if t not in("BNB","SOL","DOGE")])); print("mantener esas",f(.006,hay,[t for t in T if t not in("BNB","SOL","DOGE")]))
 print("\n== Operaciones sueltas 55/20 con BTC, coste .6% por lado")
 q=B(55,20)
