@@ -852,6 +852,9 @@ def main():
         valores = [v for v in csv.DictReader(fh) if v["ticker"].strip()]
     with open(DIR / "descripciones.csv", encoding="utf-8", newline="") as fh:
         des = {x[0]: x[1:] for x in csv.reader(fh, delimiter="|", quoting=csv.QUOTE_NONE)}
+    # Código de cada acción. Revísalo si una empresa agrupa acciones o cambia de sede: el ISIN cambia
+    with open(DIR / "isin.csv", encoding="utf-8", newline="") as fh:
+        isin = {x["ticker"]: x["isin"] for x in csv.DictReader(fh)}
     idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
     filas, dss, fallos, criptos, btc, btcu, mer = [], {}, [], [], None, None, {m: {} for m in MERCADOS}
     for i, v in enumerate(valores):
@@ -876,7 +879,7 @@ def main():
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
-            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m, des=des.get(t),
+            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m, isin=isin.get(t), des=des.get(t),
                               mon={"us": "$", "uk": "£"}.get(m, "€") if DEMO else MONEDA[t]))
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")
