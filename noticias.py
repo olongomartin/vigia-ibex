@@ -1,6 +1,6 @@
 """Titulares de bolsa y economía. Guarda título, enlace y fuente, y detecta tema, sentido y empresas por palabras.
 No interpreta la noticia: la implicación teórica de cada tema es un texto fijo que está en la app."""
-import html, re, urllib.request
+import html, re, unicodedata, urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
@@ -52,27 +52,76 @@ RUIDO = r"clientes?, |Rey\b|lotería|receta|sorteo|horario"
 DUDA = r"\bno\b|descarta|evita|\bpausa|sin cambios|mantiene|mantendr|podría|\bsi\b|\?"
 
 
-def sentido(t, tema):
-    if tema in VARIABLE:        # el verbo tiene que ir pegado a la variable: "el petróleo cae", "sube los tipos"
-        x, v = VARIABLE[tema], f"(?:{SUBE}|{BAJA})"
-        cerca = re.search(rf"\b(?:{x})\b[^,;:]{{0,22}}?{v}\S*|{v}\S*(?: de| del| los| el| la| las| sus)* (?:{x})\b", t, re.I)
-        if not cerca or re.search(DUDA, t, re.I):
+# ---------- titulares en inglés: mismos temas, otras palabras ----------
+CNBC = "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id="
+FUENTES_EN = [("WSJ", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"), ("CNBC", CNBC + "100003114"), ("CNBC", CNBC + "10000664"), ("CNBC", CNBC + "20910258"), ("CNBC", CNBC + "15839135"),
+              ("The Guardian", "https://www.theguardian.com/uk/business/rss"), ("The Guardian", "https://www.theguardian.com/business/stock-markets/rss"), ("BBC", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+              ("Investing", "https://www.investing.com/rss/news_25.rss"), ("Investing", "https://www.investing.com/rss/news_14.rss"), ("Investing", "https://www.investing.com/rss/news_301.rss"),
+              ("Euronews", "https://www.euronews.com/rss?level=vertical&name=business"), ("Cointelegraph", "https://cointelegraph.com/rss"), ("Decrypt", "https://decrypt.co/feed")]
+# En inglés se busca sin tildes. Solo los nombres que cambian o que se confunden con palabras corrientes
+ALIAS_EN = {"SAN.MC": r"(?:Banco )?Santander", "SAB.MC": r"(?:Banco )?Sabadell", "IAG.MC": r"IAG|Iberia(?= cyber| flight| strike| airline)|British Airways|Vueling", "RED.MC": r"Redeia|Red Electrica", "COL.MC": r"Inmobiliaria Colonial", "MRL.MC": r"Merlin Properties",
+            "META": r"Meta(?! data|-)", "CIE.MC": r"CIE Automotive"}
+TEMAS_EN = [
+    ("cripto", r"bitcoin|ethereum|\bether\b|solana|cardano|\bXRP\b|crypto(?!graph)|stablecoin|\bMiCA\b|Binance|Coinbase", False),
+    ("opa", r"takeover|\bmerg(?:er|es?|ing)\b|acquisition|\bacquires?\b|\bto (?:buy|acquire)\b|buyout|\bbid (?:for|from)\b", True),
+    ("banca_imp", r"(?:windfall|bank|lender)s? (?:tax|levy)|tax on banks", False),
+    ("tipos", r"interest rates?|\brate (?:hike|cut|rise|increase|decision)s?|(?:rais|cut|hik|hold|lower)\w* (?:key )?rates|(?:\bECB|European Central Bank|\bFed\b|Federal Reserve|Bank of England).{0,60}\brates?\b", False),
+    ("inflacion", r"\binflation\b|\bCPI\b|consumer prices", False),
+    ("petroleo", r"\boil\b(?!y)|\bbrent\b|\bcrude\b|\bOPEC", False),
+    ("aranceles", r"\btariffs?\b|trade war|trade truce|trade deal|export (?:control|curb|ban)s?|chip (?:law|curbs)", False),
+    ("ciber", r"cyber.?attack|\bhack(?:ed|ers?)?\b|data breach|ransomware", True),
+    ("bajistas", r"short.?sellers?|short positions?|short interest", True),
+    ("ampliacion", r"rights issue|share (?:sale|offering)|capital (?:raise|increase)|stock offering", True),
+    ("recompra", r"buy.?backs?|share repurchase|repurchase program", True),
+    ("dividendo", r"\bdividends?\b", True),
+    ("analistas", r"price target|upgrades?\b|downgrades?\b|\banalysts?\b|overweight|underweight|\b(?:buy|sell|outperform) rating", True),
+    ("resultados", r"\bearnings\b|\bprofits?\b|\bresults\b|\brevenues?\b|\bsales\b|\bguidance\b|quarterly loss|\bebitda\b", True),
+    ("defensa", r"\b[Dd]efen[cs]e (?:stocks?|spending|budget|compan|contract|firm|industry|group)|\bNATO\b|rearm|weapons|military spending", False),
+    ("contrato", r"\bcontracts?\b|\bwins? (?:order|deal)|\border from\b", True),
+    ("regulacion", r"(?:regulator|Ofgem|decree|price cap).{0,60}(?:energy|power|grid|electric|gas|renewable)|(?:energy|power|grid|electric|renewable).{0,60}(?:regulator|Ofgem|price cap|decree)", False),
+    ("luz", r"electricity prices?|power prices?|natural gas|gas prices?|energy bills?", False),
+    ("ia", r"\bAI\b|[Aa]rtificial intelligence|\bchips?\b(?! shop)|\bchipmaker|semiconductor|data cent(?:er|re)s?|Nvidia", False),
+    ("vivienda", r"\bhousing\b|\bmortgages?\b|house prices?|home (?:prices|sales)|\brents\b", False),
+    ("turismo", r"\btouris[mt]|\bcruises?\b|\bairlines?\b|\bhotels?\b|holidaymakers", False),
+    ("divisa", r"\b[Ee]uro\b.{0,40}\b[Dd]ollar\b|\b[Dd]ollar\b.{0,40}\b[Ee]uro\b|U\.S\. Dollar|\b[Pp]arity\b", False),
+    ("deuda", r"bond yields?|treasury yields?|government (?:bonds?|debt|borrowing)|\bgilts?\b|sovereign debt|credit rating", False),
+    ("pib", r"\bGDP\b|recession|economic growth|unemployment|jobless|\bpayrolls\b", False),
+    ("mercado", r"\bstocks\b|stock market|Wall Street|S&P 500|FTSE|\bNasdaq\b|\bDow\b|\bSTOXX", False)]
+SUBE_EN = r"\b(?:ris(?:e|es|ing)|rose|rais(?:e|es|ed|ing)|hik(?:e|es|ed|ing)|jump(?:s|ed)?|soar(?:s|ed)?|surg(?:e|es|ed)|climb(?:s|ed)?|gain(?:s|ed)?|grow(?:s|th)?|grew|accelerat(?:es|ed)|beat(?:s)?|higher|increas(?:e|es|ed)|up|rall(?:y|ies|ied)|high)\b"
+BAJA_EN = r"\b(?:fall(?:s|ing)?|fell|drop(?:s|ped)?|cut(?:s|ting)?|lower(?:s|ed)?|slip(?:s|ped)?|slid(?:e|es)?|plung(?:e|es|ed)|tumbl(?:e|es|ed)|declin(?:e|es|ed|ing)|slump(?:s|ed)?|sink(?:s)?|sank|eas(?:e|es|ed|ing)|cool(?:s|ed)?|slow(?:s|ed)?|miss(?:es|ed)?|down|low|lowest|shrink(?:s)?)\b"
+VARIABLE_EN = {"tipos": r"rates?", "inflacion": r"inflation|CPI", "petroleo": r"oil(?: prices?| futures)?|brent|crude", "luz": r"(?:electricity|power|gas)(?: prices?| futures)?"}
+DUDA_EN = r"\bnot?\b|n't\b|n’t\b|rules? out|\bpause|unchanged|\bhold(?:s|ing)?\b|\bcould\b|\bmay\b|\bmight\b|\bif\b|\?|fears?|hopes?|warn|likely|poised|expect"
+RUIDO_EN = r"\?$|^(?:Opinion|Watch|Video)\b|\| [A-Z][a-z]+ [A-Z][a-z]+$|Market Talk|\bhoroscope|recipe|lottery|\b(?:I|my|My|I’m|I'm)\b|[Ii]nfluencers?|live(?: updates)?$|dating|Premier League"
+COMUNES = {"that", "this", "with", "from", "after", "says", "said", "over", "amid", "will", "have", "been", "their", "more", "into", "than", "year", "about", "what", "week", "para", "como", "sobre", "tras", "entre", "este", "esta", "desde", "hasta"}
+
+
+def sin_tildes(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+
+
+def sentido(t, tema, ing=False):
+    su, ba, var, duda = (SUBE_EN, BAJA_EN, VARIABLE_EN, DUDA_EN) if ing else (SUBE, BAJA, VARIABLE, DUDA)
+    nexo = "in|the|its|key|of|to|interest|benchmark" if ing else "de|del|los|el|la|las|sus"
+    if tema in var:        # el verbo tiene que ir pegado a la variable: "el petróleo cae", "sube los tipos"
+        x, v = var[tema], f"(?:{su}|{ba})"
+        cerca = re.search(rf"\b(?:{x})\b[^,;:]{{0,22}}?{v}\S*|{v}\S*(?: (?:{nexo}))* (?:{x})\b", t, re.I)
+        if not cerca or re.search(duda, t, re.I):
             return 0
         t = cerca[0]
-    s, b = bool(re.search(SUBE, t, re.I)), bool(re.search(BAJA, t, re.I))
-    return 0 if s == b or re.search(DUDA, t, re.I) else 1 if s else -1
+    s, b = bool(re.search(su, t, re.I)), bool(re.search(ba, t, re.I))
+    return 0 if s == b or re.search(duda, t, re.I) else 1 if s else -1
 
 
 CASAS = {"GS", "MS", "JPM", "BAC", "C", "BARC.L", "DBK.DE", "HSBA.L", "BLK", "WFC"}
 
 
-def clasificar(titulo, empresas):
+def clasificar(titulo, empresas, ing=False):
     v = [t for t, p in empresas.items() if re.search(p, titulo)]
-    for tema, patron, pide in TEMAS:
+    for tema, patron, pide in TEMAS_EN if ing else TEMAS:
         if re.search(patron, titulo, 0 if tema in ("ia", "divisa", "defensa") else re.I) and (v or not pide):
             if tema == "analistas":     # el banco que opina no es el protagonista
                 v = [t for t in v if t not in CASAS] or v
-            return v, tema, sentido(titulo, tema) if tema in CON_SENTIDO else 0
+            return v, tema, sentido(titulo, tema, ing) if tema in CON_SENTIDO else 0
     return v, None, 0
 
 
@@ -92,12 +141,15 @@ def leer(url):
             continue
 
 
-def recoger(valores, horas=96, maximo=28):
-    empresas = {v["ticker"]: ALIAS.get(v["ticker"], re.escape(v["nombre"])) for v in valores if v["sector"] and ALIAS.get(v["ticker"], "") is not None}
+def recoger(valores, horas=96, maximo=28, ing=False):
+    alias = dict(ALIAS, **ALIAS_EN) if ing else ALIAS
+    empresas = {v["ticker"]: alias.get(v["ticker"], re.escape(v["nombre"])) for v in valores if v["sector"] and alias.get(v["ticker"], "") is not None}
+    if ing:
+        empresas = {t: sin_tildes(p) for t, p in empresas.items()}
     empresas = {t: rf"\b(?:{p})(?!\w)" if not p.startswith("(?<") else rf"{p}(?!\w)" for t, p in empresas.items()}
     ahora, sal, vistos, fallos, resumen, cri = datetime.now(timezone.utc), [], [], [], 0, 0
     todas = []
-    for fuente, url in FUENTES:
+    for fuente, url in FUENTES_EN if ing else FUENTES:
         try:
             todas += [(f, t, u, fuente) for t, u, f in leer(url)]
         except Exception as e:
@@ -105,10 +157,10 @@ def recoger(valores, horas=96, maximo=28):
     for f, t, u, fuente in sorted(todas, key=lambda x: x[0], reverse=True):
         if not t or not u.startswith("https://") or not ahora - timedelta(hours=horas) < f < ahora + timedelta(hours=3):
             continue
-        v, tema, d = clasificar(t, empresas)
-        if (not v and not tema) or re.search(RUIDO, t):
+        v, tema, d = clasificar(sin_tildes(t) if ing else t, empresas, ing)
+        if (not v and not tema) or re.search(RUIDO_EN if ing else RUIDO, t):
             continue
-        pal = {w for w in re.findall(r"\w{4,}", t.lower())}
+        pal = {w for w in re.findall(r"\w{4,}", t.lower())} - COMUNES
         if any(len(pal & q) / max(1, len(pal | q)) > .3 for q in vistos):      # la misma noticia en otro medio
             continue
         dias = (ahora - f).total_seconds() / 86400

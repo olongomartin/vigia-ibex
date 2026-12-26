@@ -51,6 +51,16 @@ ETH-EUR,Ethereum,Cripto,,
 SOL-EUR,Solana,Cripto,,
 XRP-EUR,XRP,Cripto,,
 ADA-EUR,Cardano,Cripto,,
+BNB-EUR,BNB,Cripto,,
+DOGE-EUR,Dogecoin,Cripto,,
+LINK-EUR,Chainlink,Cripto,,
+TRX-EUR,TRON,Cripto,,
+XLM-EUR,Stellar,Cripto,,
+LTC-EUR,Litecoin,Cripto,,
+BCH-EUR,Bitcoin Cash,Cripto,,
+AVAX-EUR,Avalanche,Cripto,,
+HBAR-EUR,Hedera,Cripto,,
+DOT-EUR,Polkadot,Cripto,,
 ^IBEX,IBEX 35,Índice,,es
 AAPL,Apple,,tecnologia,us
 MSFT,Microsoft,,tecnologia,us
