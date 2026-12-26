@@ -640,12 +640,18 @@ def guardar_noticias(valores):
         f = datetime.now(MADRID).isoformat(timespec="minutes")
         ej = [("El BCE sube los tipos (titular inventado)", [], "tipos", 1), ("Iberdrola eleva su beneficio (titular inventado)", ["IBE.MC"], "resultados", 1),
               ("Nuevo arancel a la industria (titular inventado)", [], "aranceles", 0), ("Las Bolsas cierran con alzas (titular inventado)", [], "mercado", 0), ("Bitcoin pierde terreno (titular inventado)", [], "cripto", 0)]
-        return dict(hora=f, n=[dict(t=t, u="https://example.com", f=f, s="Demo", v=v, tema=k, d=d) for t, v, k, d in ej])
+        ei = ["ECB raises rates (made-up headline)", "Iberdrola profit rises (made-up headline)", "New tariff on industry (made-up headline)", "Stocks close higher (made-up headline)", "Bitcoin loses ground (made-up headline)"]
+        fila = lambda t, x: dict(t=t, u="https://example.com", f=f, s="Demo", v=x[1], tema=x[2], d=x[3])
+        return dict(hora=f, n=[fila(x[0], x) for x in ej], en=[fila(t, x) for t, x in zip(ei, ej)])
     try:
         import noticias
         n, fallos = noticias.recoger(valores)
-        print(f"{len(n)} noticias", fallos)
-        return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=n)
+        try:            # si el inglés falla, el español sale igual
+            e, fe = noticias.recoger(valores, ing=True)
+        except Exception as x:
+            e, fe = [], [type(x).__name__]
+        print(f"{len(n)} noticias", fallos, f"· en inglés {len(e)}", fe)
+        return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=n, en=e)
     except Exception as e:      # sin noticias, la app sigue funcionando
         print(f"::warning::Noticias: {type(e).__name__} {e}")
         return dict(hora=datetime.now(MADRID).isoformat(timespec="minutes"), n=[])
