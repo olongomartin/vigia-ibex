@@ -737,7 +737,8 @@ def resumen_indice(df, nombre, ticker):
     an = {a: round(((c.iloc[-1] / c[:hoy - pd.DateOffset(years=a)].iloc[-1]) ** (1 / a) - 1) * 100, 1) for a in (3, 5, 10) if c.index[0] <= hoy - pd.DateOffset(years=a)}
     return dict(nombre=nombre, t=ticker, desde=str(c.index[0].date()), an=an, peor=[round(float(caida.min()) * 100, 1), str(caida.idxmin().date())],
                 max=[round(float(c.max()), 1), str(c.idxmax().date())], ahora=round(float(caida.iloc[-1]) * 100, 1),
-                m=[None if pd.isna(x) else round(float(x), 1) for x in c.rolling(200).mean().iloc[-260:]], fecha=str(n.index[-1].date()), cierre=round(float(n.Close.iloc[-1]), 1),
+                m=[None if pd.isna(x) else round(float(x), 1) for x in c.rolling(200).mean().iloc[-260:]],
+                m50=[None if pd.isna(x) else round(float(x), 1) for x in c.rolling(50).mean().iloc[-260:]], fecha=str(n.index[-1].date()), cierre=round(float(n.Close.iloc[-1]), 1),
                 dia=round(float(n.Close.iloc[-1] / n.Close.iloc[-2] - 1) * 100, 2),
                 f=[str(x.date()) for x in n.index], c=[round(float(x), 1) for x in n.Close])
 
