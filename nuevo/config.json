@@ -1,0 +1,17 @@
+{
+  "media_larga": 200,
+  "maximo_sesiones": 250,
+  "cerca_pct": 3,
+  "atr_periodo": 14,
+  "atr_stop": 4,
+  "max_posiciones": 10,
+  "coste_compra_pct": 0.35,
+  "coste_venta_pct": 0.15,
+  "anios_datos": 20,
+  "corte": "2023-12-24",
+  "en_vivo": "2026-12-24",
+  "sin_regla": ["uk"],
+  "revision": "2027-06-24",
+  "nivel_giro": 10,
+  "nivel_margen_pct": 2
+}

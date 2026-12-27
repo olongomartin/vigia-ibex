@@ -1,0 +1,8532 @@
+{
+"ACS.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+false,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 25.0,
+"margen": 2.0,
+"crece": 19.4,
+"deuda": 242,
+"pe": 17.4,
+"div": 2.64,
+"trim": "2026-09-30",
+"obj": [
+124.811,
+104.0,
+150.0,
+19
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"ACX.MC": {
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 4.5,
+"margen": 2.0,
+"crece": 12.4,
+"deuda": 109,
+"pe": 10.2,
+"div": 3.92,
+"trim": "2026-09-30",
+"obj": [
+19.954,
+14.1,
+25.5,
+13
+],
+"res": [
+"2027-02-26",
+false
+],
+"dia": "2026-12-25"
+},
+"AENA.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 25.8,
+"margen": 34.3,
+"crece": 11.5,
+"deuda": 82,
+"pe": 17.4,
+"div": 3.82,
+"trim": "2026-09-30",
+"obj": [
+27.896,
+21.0,
+32.4,
+23
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"AMS.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 26.4,
+"margen": 19.9,
+"crece": 6.4,
+"deuda": 70,
+"pe": 15.9,
+"div": 2.46,
+"trim": "2026-09-30",
+"obj": [
+72.605,
+55.0,
+83.0,
+23
+],
+"res": [
+"2027-02-26",
+true
+],
+"dia": "2026-12-25"
+},
+"ANA.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 10.4,
+"margen": 1.6,
+"crece": 4.0,
+"deuda": 226,
+"pe": 17.5,
+"div": 3.05,
+"trim": "2026-06-30",
+"obj": [
+223.83,
+170.0,
+266.0,
+10
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"BBVA.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+null,
+true,
+null,
+null
+],
+"p": 4,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.8,
+"margen": 32.6,
+"crece": 18.4,
+"deuda": null,
+"pe": 9.3,
+"div": 4.45,
+"trim": "2026-09-30",
+"obj": [
+24.603,
+11.7,
+28.5,
+23
+],
+"res": [
+"2027-02-04",
+false
+],
+"dia": "2026-12-25"
+},
+"BKT.MC": {
+"fs": {
+"s": [
+true,
+false,
+true,
+false,
+null,
+null,
+true,
+null,
+null
+],
+"p": 3,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.6,
+"margen": 41.1,
+"crece": 5.5,
+"deuda": null,
+"pe": 9.1,
+"div": 4.94,
+"trim": "2026-09-30",
+"obj": [
+16.719,
+10.3,
+22.5,
+22
+],
+"res": [
+"2027-01-21",
+false
+],
+"dia": "2026-12-25"
+},
+"CABK.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+null,
+null,
+true,
+null,
+null
+],
+"p": 3,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 16.5,
+"margen": 40.6,
+"crece": 7.7,
+"deuda": null,
+"pe": 10.0,
+"div": 4.77,
+"trim": "2026-09-30",
+"obj": [
+13.378,
+6.8,
+15.3,
+21
+],
+"res": [
+"2027-02-05",
+false
+],
+"dia": "2026-12-25"
+},
+"CLNX.MC": {
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+false,
+false,
+true,
+null,
+true
+],
+"p": 4,
+"n": 8,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "flojos",
+"roe": -2.2,
+"margen": -7.5,
+"crece": 30.1,
+"deuda": 169,
+"pe": -404.2,
+"div": 2.81,
+"trim": "2026-09-30",
+"obj": [
+34.783,
+21.0,
+45.8,
+23
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"COL.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+null,
+null
+],
+"p": 5,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 75.2,
+"crece": -5.5,
+"deuda": 75,
+"pe": 13.5,
+"div": 6.28,
+"trim": "2026-09-30",
+"obj": [
+6.18,
+3.9,
+8.5,
+16
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"ELE.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 27.2,
+"margen": 10.9,
+"crece": 27.0,
+"deuda": 135,
+"pe": 18.3,
+"div": 3.56,
+"trim": "2026-09-30",
+"obj": [
+37.643,
+26.2,
+48.0,
+23
+],
+"res": [
+"2027-02-23",
+true
+],
+"dia": "2026-12-25"
+},
+"ENG.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 11.9,
+"margen": 30.1,
+"crece": -9.1,
+"deuda": 132,
+"pe": 15.4,
+"div": 5.61,
+"trim": "2026-09-30",
+"obj": [
+17.879,
+13.0,
+22.0,
+19
+],
+"res": [
+"2027-02-16",
+true
+],
+"dia": "2026-12-25"
+},
+"FDR.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+null,
+null
+],
+"p": 6,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.5,
+"margen": 7.2,
+"crece": 15.0,
+"deuda": 79,
+"pe": 12.2,
+"div": 3.49,
+"trim": "2026-09-30",
+"obj": [
+25.332,
+19.0,
+31.0,
+15
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"FER.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 11.6,
+"margen": 6.1,
+"crece": 5.2,
+"deuda": 144,
+"pe": 49.7,
+"div": 2.53,
+"trim": "2026-06-30",
+"obj": [
+60.831,
+48.5,
+72.0,
+21
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"GRF.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 7.3,
+"margen": 6.4,
+"crece": 9.4,
+"deuda": 112,
+"pe": 9.3,
+"div": 2.33,
+"trim": "2026-09-30",
+"obj": [
+14.836,
+9.0,
+23.7,
+11
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"IAG.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 8.6,
+"crece": 4.5,
+"deuda": 161,
+"pe": 7.7,
+"div": 1.86,
+"trim": "2026-09-30",
+"obj": [
+6.305,
+5.3,
+7.7,
+11
+],
+"res": [
+"2027-02-26",
+true
+],
+"dia": "2026-12-25"
+},
+"IBE.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 9.5,
+"margen": 14.7,
+"crece": 15.9,
+"deuda": 102,
+"pe": 21.3,
+"div": 2.85,
+"trim": "2026-09-30",
+"obj": [
+22.031,
+18.0,
+26.0,
+24
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"IDR.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 26.3,
+"margen": 7.7,
+"crece": 22.7,
+"deuda": 60,
+"pe": 21.3,
+"div": 0.42,
+"trim": "2026-09-30",
+"obj": [
+76.263,
+56.0,
+91.5,
+16
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"ITX.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 34.0,
+"margen": 15.6,
+"crece": 9.7,
+"deuda": 31,
+"pe": 25.2,
+"div": 2.01,
+"trim": "2026-10-31",
+"obj": [
+63.621,
+41.5,
+70.0,
+24
+],
+"res": [
+"2027-03-10",
+false
+],
+"dia": "2026-12-25"
+},
+"LOG.MC": {
+"fs": null,
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 43.6,
+"margen": 2.0,
+"crece": 2.0,
+"deuda": 51,
+"pe": 14.6,
+"div": 5.49,
+"trim": "2026-09-30",
+"obj": [
+36.031,
+32.64,
+40.0,
+11
+],
+"res": [
+"2027-02-04",
+true
+],
+"dia": "2026-12-25"
+},
+"MAP.MC": {
+"fs": null,
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.4,
+"margen": 3.9,
+"crece": 43.1,
+"deuda": 28,
+"pe": 9.7,
+"div": 4.64,
+"trim": "2026-09-30",
+"obj": [
+4.348,
+3.8,
+5.0,
+10
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"MRL.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+null,
+true
+],
+"p": 6,
+"n": 8,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 10.0,
+"margen": 145.3,
+"crece": -0.6,
+"deuda": 57,
+"pe": 20.3,
+"div": 3.47,
+"trim": "2026-09-30",
+"obj": [
+16.692,
+13.3,
+19.2,
+21
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"MTS.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 1.8,
+"margen": 1.6,
+"crece": 5.2,
+"deuda": 24,
+"pe": 10.1,
+"div": 0.92,
+"trim": "2026-09-30",
+"obj": [
+59.1,
+52.7,
+65.5,
+2
+],
+"res": [
+"2027-02-04",
+false
+],
+"dia": "2026-12-25"
+},
+"NTGY.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 23.7,
+"margen": 10.4,
+"crece": 14.1,
+"deuda": 163,
+"pe": 14.5,
+"div": 5.57,
+"trim": "2026-09-30",
+"obj": [
+32.088,
+24.3,
+35.5,
+18
+],
+"res": [
+"2027-02-18",
+true
+],
+"dia": "2026-12-25"
+},
+"PUIG.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 15.6,
+"margen": 11.4,
+"crece": 2.4,
+"deuda": 44,
+"pe": 18.0,
+"div": 1.93,
+"trim": "2026-06-30",
+"obj": [
+22.36,
+17.0,
+27.6,
+15
+],
+"res": [
+"2027-02-18",
+true
+],
+"dia": "2026-12-25"
+},
+"RED.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 9.8,
+"margen": 30.0,
+"crece": 9.2,
+"deuda": 101,
+"pe": 17.6,
+"div": 4.72,
+"trim": "2026-09-30",
+"obj": [
+16.84,
+14.0,
+19.4,
+22
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"REP.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+null,
+null
+],
+"p": 6,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 21.1,
+"margen": 9.4,
+"crece": 51.8,
+"deuda": 43,
+"pe": 5.6,
+"div": 4.01,
+"trim": "2026-09-30",
+"obj": [
+31.353,
+23.7,
+38.0,
+25
+],
+"res": [
+"2027-02-18",
+true
+],
+"dia": "2026-12-25"
+},
+"ROVI.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+true,
+false
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 28.7,
+"margen": 24.8,
+"crece": 26.4,
+"deuda": 13,
+"pe": 21.1,
+"div": 1.38,
+"trim": "2026-09-30",
+"obj": [
+74.056,
+65.0,
+89.0,
+9
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"SAB.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+null,
+null,
+true,
+null,
+null
+],
+"p": 3,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": null,
+"precio": true
+},
+"nota": "regulares",
+"roe": 8.9,
+"margen": 41.6,
+"crece": -15.1,
+"deuda": null,
+"pe": 10.2,
+"div": 2.05,
+"trim": "2026-09-30",
+"obj": [
+3.737,
+2.3,
+4.5,
+20
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"SAN.MC": {
+"fs": {
+"s": [
+true,
+false,
+true,
+false,
+true,
+null,
+true,
+null,
+null
+],
+"p": 4,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.1,
+"margen": 32.6,
+"crece": 8.8,
+"deuda": null,
+"pe": 8.7,
+"div": 2.37,
+"trim": "2026-09-30",
+"obj": [
+13.646,
+11.3,
+15.0,
+21
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"SCYR.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 12.0,
+"margen": 2.8,
+"crece": 14.0,
+"deuda": 414,
+"pe": 19.7,
+"div": 3.23,
+"trim": "2026-09-30",
+"obj": [
+5.349,
+4.8,
+5.75,
+10
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"SLR.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.9,
+"margen": 47.3,
+"crece": -3.9,
+"deuda": 141,
+"pe": 8.1,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+20.707,
+13.0,
+28.0,
+15
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"TEF.MC": {
+"fs": {
+"s": [
+false,
+null,
+false,
+null,
+true,
+true,
+true,
+false,
+true
+],
+"p": 4,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": -7.3,
+"margen": -7.8,
+"crece": -5.9,
+"deuda": 222,
+"pe": 9.3,
+"div": 4.0,
+"trim": "2026-09-30",
+"obj": [
+3.782,
+3.1,
+4.8,
+22
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"TRE.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 28.2,
+"margen": 2.5,
+"crece": -6.4,
+"deuda": 189,
+"pe": 10.7,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+42.683,
+29.5,
+49.0,
+9
+],
+"res": [
+"2027-03-05",
+true
+],
+"dia": "2026-12-25"
+},
+"UNI.MC": {
+"fs": {
+"s": [
+true,
+false,
+true,
+false,
+null,
+null,
+true,
+null,
+null
+],
+"p": 3,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.1,
+"margen": 32.8,
+"crece": 6.8,
+"deuda": null,
+"pe": 10.9,
+"div": 4.77,
+"trim": "2026-09-30",
+"obj": [
+3.241,
+3.0,
+3.9,
+18
+],
+"res": [
+"2027-02-02",
+false
+],
+"dia": "2026-12-25"
+},
+"VIS.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.1,
+"margen": 12.7,
+"crece": 5.5,
+"deuda": 40,
+"pe": 14.3,
+"div": 6.05,
+"trim": "2026-09-30",
+"obj": [
+67.675,
+56.5,
+75.0,
+10
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"CAF.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 3.6,
+"crece": 13.2,
+"deuda": 89,
+"pe": 11.4,
+"div": 2.08,
+"trim": "2026-09-30",
+"obj": [
+85.5,
+67.0,
+104.0,
+9
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"CIE.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.7,
+"margen": 8.3,
+"crece": 6.5,
+"deuda": 44,
+"pe": 9.7,
+"div": 3.97,
+"trim": "2026-09-30",
+"obj": [
+35.816,
+33.6,
+38.0,
+9
+],
+"res": [
+"2027-02-22",
+true
+],
+"dia": "2026-12-25"
+},
+"TUB.MC": {
+"fs": {
+"s": [
+false,
+false,
+false,
+true,
+false,
+false,
+true,
+false,
+true
+],
+"p": 3,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": -12.0,
+"margen": -8.0,
+"crece": -7.5,
+"deuda": 128,
+"pe": 11.7,
+"div": 1.87,
+"trim": "2026-09-30",
+"obj": [
+3.875,
+3.2,
+4.25,
+6
+],
+"res": [
+"2027-02-26",
+true
+],
+"dia": "2026-12-25"
+},
+"EBRO.MC": {
+"fs": {
+"s": [
+true,
+null,
+true,
+null,
+false,
+true,
+true,
+true,
+false
+],
+"p": 5,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": null,
+"margen": 7.1,
+"crece": 0.7,
+"deuda": 24,
+"pe": 12.7,
+"div": 5.76,
+"trim": "2026-09-30",
+"obj": [
+20.592,
+19.0,
+21.9,
+9
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"ANE.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "flojos",
+"roe": 3.3,
+"margen": 5.5,
+"crece": -34.4,
+"deuda": 83,
+"pe": 29.7,
+"div": 0.15,
+"trim": "2026-06-30",
+"obj": [
+23.32,
+18.85,
+28.1,
+16
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"ALM.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 4.0,
+"margen": 5.1,
+"crece": 9.8,
+"deuda": 18,
+"pe": 20.6,
+"div": 1.77,
+"trim": "2026-09-30",
+"obj": [
+14.092,
+11.0,
+17.5,
+12
+],
+"res": [
+"2027-02-22",
+false
+],
+"dia": "2026-12-25"
+},
+"MEL.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": null,
+"margen": 3.9,
+"crece": 7.0,
+"deuda": 195,
+"pe": 14.7,
+"div": 1.49,
+"trim": "2026-09-30",
+"obj": [
+11.678,
+9.6,
+14.3,
+12
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"VID.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+false,
+null,
+null
+],
+"p": 5,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 12.9,
+"margen": 14.4,
+"crece": 1.2,
+"deuda": 27,
+"pe": 14.4,
+"div": 1.71,
+"trim": "2026-06-30",
+"obj": [
+104.225,
+81.905,
+125.0,
+12
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"PHM.MC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 31.5,
+"margen": 28.8,
+"crece": 52.6,
+"deuda": 30,
+"pe": 19.9,
+"div": 1.85,
+"trim": "2026-09-30",
+"obj": [
+91.5,
+60.0,
+112.0,
+8
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"GEST.MC": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "flojos",
+"roe": 9.2,
+"margen": 1.7,
+"crece": -0.1,
+"deuda": 95,
+"pe": 7.4,
+"div": 1.52,
+"trim": "2026-09-30",
+"obj": [
+3.452,
+2.5,
+4.47,
+11
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"ENC.MC": {
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+false,
+false,
+true,
+false,
+false
+],
+"p": 3,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "flojos",
+"roe": -8.1,
+"margen": -5.4,
+"crece": 19.6,
+"deuda": 127,
+"pe": 56.9,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+3.024,
+2.6,
+3.65,
+7
+],
+"res": [
+"2027-02-23",
+true
+],
+"dia": "2026-12-25"
+},
+"AAPL": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 9,
+"n": 9,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 142.3,
+"margen": 27.6,
+"crece": 11.7,
+"deuda": 84,
+"pe": 32.7,
+"div": 0.31,
+"trim": "2026-09-26",
+"obj": [
+350.332,
+250.0,
+425.0,
+38
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"MSFT": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2026-06-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 34.2,
+"margen": 41.2,
+"crece": 18.8,
+"deuda": 28,
+"pe": 19.3,
+"div": 0.84,
+"trim": "2026-09-30",
+"obj": [
+635.325,
+440.0,
+870.0,
+54
+],
+"res": [
+"2027-01-27",
+true
+],
+"dia": "2026-12-25"
+},
+"NVDA": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+true,
+false,
+true,
+false,
+false
+],
+"p": 4,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 117.4,
+"margen": 62.5,
+"crece": 103.2,
+"deuda": 15,
+"pe": 8.5,
+"div": 0.71,
+"trim": "2026-10-25",
+"obj": [
+233.394,
+135.0,
+360.0,
+59
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"GOOGL": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 44.3,
+"margen": 50.0,
+"crece": 24.7,
+"deuda": 22,
+"pe": 18.9,
+"div": 0.3,
+"trim": "2026-09-30",
+"obj": [
+391.765,
+300.0,
+500.0,
+56
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"META": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+true,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 32.3,
+"margen": 31.1,
+"crece": 26.1,
+"deuda": 42,
+"pe": 20.7,
+"div": 0.29,
+"trim": "2026-09-30",
+"obj": [
+840.883,
+685.0,
+1050.0,
+59
+],
+"res": [
+"2027-01-27",
+true
+],
+"dia": "2026-12-25"
+},
+"AVGO": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-10-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 46.9,
+"margen": 42.7,
+"crece": 96.7,
+"deuda": 52,
+"pe": 12.9,
+"div": 0.72,
+"trim": "2026-11-01",
+"obj": [
+502.065,
+350.0,
+690.0,
+47
+],
+"res": [
+"2027-03-03",
+false
+],
+"dia": "2026-12-25"
+},
+"ORCL": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+false,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2026-05-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 31.6,
+"margen": 22.8,
+"crece": 37.6,
+"deuda": 230,
+"pe": 11.0,
+"div": 1.67,
+"trim": "2026-11-30",
+"obj": [
+204.253,
+100.0,
+400.0,
+41
+],
+"res": [
+"2027-03-11",
+true
+],
+"dia": "2026-12-25"
+},
+"NFLX": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 53.5,
+"margen": 29.7,
+"crece": 11.8,
+"deuda": 60,
+"pe": 17.5,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+83.241,
+57.0,
+126.0,
+44
+],
+"res": [
+"2027-01-21",
+false
+],
+"dia": "2026-12-25"
+},
+"AMD": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 12.0,
+"margen": 16.8,
+"crece": 44.7,
+"deuda": 13,
+"pe": 27.3,
+"div": 0.0,
+"trim": "2026-09-26",
+"obj": [
+643.335,
+500.0,
+1250.0,
+49
+],
+"res": [
+"2027-02-02",
+true
+],
+"dia": "2026-12-25"
+},
+"CRM": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.0,
+"margen": 21.2,
+"crece": 13.4,
+"deuda": 103,
+"pe": 9.7,
+"div": 1.12,
+"trim": "2026-10-31",
+"obj": [
+240.593,
+145.0,
+325.0,
+53
+],
+"res": [
+"2027-02-24",
+true
+],
+"dia": "2026-12-25"
+},
+"ADBE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-11-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 61.3,
+"margen": 27.4,
+"crece": 10.8,
+"deuda": 54,
+"pe": 6.8,
+"div": 0.0,
+"trim": "2026-11-27",
+"obj": [
+232.395,
+140.0,
+360.0,
+33
+],
+"res": [
+"2027-03-11",
+true
+],
+"dia": "2026-12-25"
+},
+"CSCO": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2026-07-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 30.4,
+"margen": 22.3,
+"crece": 24.4,
+"deuda": 61,
+"pe": 22.0,
+"div": 1.26,
+"trim": "2026-10-24",
+"obj": [
+129.042,
+109.0,
+160.0,
+24
+],
+"res": [
+"2027-02-10",
+false
+],
+"dia": "2026-12-25"
+},
+"INTC": {
+"fs": {
+"s": [
+false,
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "flojos",
+"roe": -9.6,
+"margen": -20.1,
+"crece": 20.9,
+"deuda": 38,
+"pe": 31.8,
+"div": 0.0,
+"trim": "2026-09-26",
+"obj": [
+86.81,
+50.0,
+160.0,
+42
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"QCOM": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 52.8,
+"margen": 31.6,
+"crece": -8.4,
+"deuda": 53,
+"pe": 13.6,
+"div": 2.23,
+"trim": "2026-09-27",
+"obj": [
+188.862,
+100.0,
+305.0,
+29
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"TXN": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 39.7,
+"margen": 34.3,
+"crece": 27.7,
+"deuda": 71,
+"pe": 24.9,
+"div": 2.07,
+"trim": "2026-09-30",
+"obj": [
+341.552,
+278.0,
+422.0,
+29
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"IBM": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 34.8,
+"margen": 16.0,
+"crece": 4.7,
+"deuda": 185,
+"pe": 21.5,
+"div": 2.38,
+"trim": "2026-09-30",
+"obj": [
+276.354,
+174.0,
+345.0,
+24
+],
+"res": [
+"2027-01-27",
+true
+],
+"dia": "2026-12-25"
+},
+"PLTR": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+true,
+false,
+true,
+true
+],
+"p": 7,
+"n": 8,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 40.9,
+"margen": 50.3,
+"crece": 95.9,
+"deuda": 2,
+"pe": 81.1,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+224.845,
+80.0,
+274.0,
+33
+],
+"res": [
+"2027-02-01",
+true
+],
+"dia": "2026-12-25"
+},
+"AMZN": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 27.4,
+"margen": 16.9,
+"crece": 12.1,
+"deuda": 50,
+"pe": 25.1,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+327.204,
+230.0,
+405.0,
+61
+],
+"res": [
+"2027-02-04",
+true
+],
+"dia": "2026-12-25"
+},
+"TSLA": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+false,
+true,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "flojos",
+"roe": 3.8,
+"margen": 3.1,
+"crece": -0.2,
+"deuda": 18,
+"pe": 181.8,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+407.373,
+128.11,
+600.0,
+43
+],
+"res": [
+"2027-01-27",
+true
+],
+"dia": "2026-12-25"
+},
+"WMT": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false
+],
+"p": 7,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 20.6,
+"margen": 2.8,
+"crece": 5.2,
+"deuda": 77,
+"pe": 38.6,
+"div": 0.79,
+"trim": "2026-10-31",
+"obj": [
+136.524,
+81.0,
+155.0,
+42
+],
+"res": [
+"2027-02-18",
+false
+],
+"dia": "2026-12-25"
+},
+"PG": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2026-06-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 29.6,
+"margen": 18.2,
+"crece": 4.0,
+"deuda": 70,
+"pe": 23.7,
+"div": 2.47,
+"trim": "2026-09-30",
+"obj": [
+181.391,
+151.0,
+205.0,
+23
+],
+"res": [
+"2027-01-22",
+false
+],
+"dia": "2026-12-25"
+},
+"HD": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 94.8,
+"margen": 8.4,
+"crece": 4.9,
+"deuda": 342,
+"pe": 21.2,
+"div": 2.8,
+"trim": "2026-11-01",
+"obj": [
+375.656,
+310.0,
+420.0,
+32
+],
+"res": [
+"2027-02-23",
+false
+],
+"dia": "2026-12-25"
+},
+"COST": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+null,
+null
+],
+"p": 6,
+"n": 7,
+"f": "2026-08-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 36.0,
+"margen": 3.1,
+"crece": 12.6,
+"deuda": 36,
+"pe": 42.0,
+"div": 0.56,
+"trim": "2026-11-22",
+"obj": [
+1119.472,
+770.0,
+1315.0,
+36
+],
+"res": [
+"2027-03-04",
+false
+],
+"dia": "2026-12-25"
+},
+"KO": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+false
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 40.6,
+"margen": 28.7,
+"crece": 7.4,
+"deuda": 107,
+"pe": 26.6,
+"div": 2.25,
+"trim": "2026-10-02",
+"obj": [
+101.04,
+88.0,
+112.0,
+25
+],
+"res": [
+"2027-02-09",
+true
+],
+"dia": "2026-12-25"
+},
+"PEP": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 52.2,
+"margen": 11.1,
+"crece": 5.6,
+"deuda": 231,
+"pe": 16.6,
+"div": 4.17,
+"trim": "2026-09-05",
+"obj": [
+141.545,
+106.0,
+165.0,
+22
+],
+"res": [
+"2027-02-10",
+false
+],
+"dia": "2026-12-25"
+},
+"MCD": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": false
+},
+"nota": null,
+"roe": null,
+"margen": 32.4,
+"crece": 1.1,
+"deuda": null,
+"pe": 21.1,
+"div": 2.69,
+"trim": "2026-09-30",
+"obj": [
+298.7,
+230.0,
+360.0,
+30
+],
+"res": [
+"2027-02-11",
+true
+],
+"dia": "2026-12-25"
+},
+"NKE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+true,
+false,
+true,
+true,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2026-05-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 19.2,
+"margen": 6.4,
+"crece": -11.3,
+"deuda": 64,
+"pe": 26.9,
+"div": 4.93,
+"trim": "2026-11-30",
+"obj": [
+35.408,
+19.0,
+60.0,
+38
+],
+"res": [
+"2027-03-30",
+true
+],
+"dia": "2026-12-25"
+},
+"SBUX": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+false,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": false,
+"deuda": null,
+"precio": false
+},
+"nota": null,
+"roe": null,
+"margen": 6.7,
+"crece": -4.5,
+"deuda": null,
+"pe": 28.6,
+"div": 2.36,
+"trim": "2026-09-27",
+"obj": [
+111.484,
+82.0,
+141.0,
+31
+],
+"res": [
+"2027-01-27",
+true
+],
+"dia": "2026-12-25"
+},
+"DIS": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+null,
+null
+],
+"p": 5,
+"n": 7,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 9.1,
+"margen": 9.7,
+"crece": 15.5,
+"deuda": 40,
+"pe": 15.8,
+"div": 1.47,
+"trim": "2026-10-03",
+"obj": [
+139.895,
+86.0,
+195.0,
+32
+],
+"res": [
+"2027-02-01",
+true
+],
+"dia": "2026-12-25"
+},
+"BRK-B": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+true,
+null,
+true,
+null,
+false
+],
+"p": 4,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": false
+},
+"nota": "buenos",
+"roe": 10.6,
+"margen": 19.5,
+"crece": 11.2,
+"deuda": 17,
+"pe": 25.8,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+564.667,
+510.0,
+628.0,
+3
+],
+"res": [
+"2027-03-01",
+true
+],
+"dia": "2026-12-25"
+},
+"JPM": {
+"fs": {
+"s": [
+true,
+false,
+false,
+false,
+true,
+null,
+true,
+null,
+false
+],
+"p": 3,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.0,
+"margen": 34.6,
+"crece": 10.2,
+"deuda": null,
+"pe": 12.2,
+"div": 2.12,
+"trim": "2026-09-30",
+"obj": [
+369.958,
+312.0,
+425.0,
+24
+],
+"res": [
+"2027-01-14",
+false
+],
+"dia": "2026-12-25"
+},
+"V": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": false
+},
+"nota": "buenos",
+"roe": 63.5,
+"margen": 51.2,
+"crece": 13.2,
+"deuda": 64,
+"pe": 26.1,
+"div": 0.7,
+"trim": "2026-09-30",
+"obj": [
+462.657,
+358.0,
+500.0,
+38
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"MA": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 9,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": false
+},
+"nota": "buenos",
+"roe": 231.4,
+"margen": 46.7,
+"crece": 14.0,
+"deuda": 355,
+"pe": 29.6,
+"div": 0.58,
+"trim": "2026-09-30",
+"obj": [
+734.784,
+570.0,
+800.0,
+40
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"BAC": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+null,
+true,
+null,
+true
+],
+"p": 5,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.7,
+"margen": 28.1,
+"crece": 3.4,
+"deuda": null,
+"pe": 9.2,
+"div": 2.7,
+"trim": "2026-09-30",
+"obj": [
+61.196,
+54.0,
+71.0,
+23
+],
+"res": [
+"2027-01-15",
+false
+],
+"dia": "2026-12-25"
+},
+"WFC": {
+"fs": {
+"s": [
+true,
+false,
+false,
+false,
+true,
+null,
+true,
+null,
+false
+],
+"p": 3,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 12.9,
+"margen": 27.6,
+"crece": 0.4,
+"deuda": null,
+"pe": 10.0,
+"div": 2.51,
+"trim": "2026-09-30",
+"obj": [
+96.962,
+79.0,
+108.0,
+26
+],
+"res": [
+"2027-01-14",
+false
+],
+"dia": "2026-12-25"
+},
+"GS": {
+"fs": {
+"s": [
+true,
+false,
+true,
+false,
+false,
+null,
+true,
+null,
+true
+],
+"p": 4,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.7,
+"margen": 31.2,
+"crece": 23.3,
+"deuda": 756,
+"pe": 11.0,
+"div": 2.44,
+"trim": "2026-09-30",
+"obj": [
+1010.524,
+730.0,
+1250.0,
+21
+],
+"res": [
+"2027-01-19",
+false
+],
+"dia": "2026-12-25"
+},
+"MS": {
+"fs": {
+"s": [
+true,
+false,
+true,
+false,
+false,
+null,
+true,
+null,
+false
+],
+"p": 3,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.0,
+"margen": 25.6,
+"crece": 10.8,
+"deuda": 490,
+"pe": 12.4,
+"div": 2.73,
+"trim": "2026-09-30",
+"obj": [
+208.909,
+185.0,
+262.0,
+22
+],
+"res": [
+"2027-01-14",
+false
+],
+"dia": "2026-12-25"
+},
+"C": {
+"fs": {
+"s": [
+true,
+false,
+false,
+false,
+true,
+null,
+true,
+null,
+false
+],
+"p": 3,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 9.4,
+"margen": 23.2,
+"crece": 8.0,
+"deuda": null,
+"pe": 8.5,
+"div": 2.39,
+"trim": "2026-09-30",
+"obj": [
+147.604,
+127.0,
+170.0,
+24
+],
+"res": [
+"2027-01-14",
+false
+],
+"dia": "2026-12-25"
+},
+"AXP": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+null,
+true,
+null,
+null
+],
+"p": 4,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 35.9,
+"margen": 16.8,
+"crece": 11.3,
+"deuda": 168,
+"pe": 15.2,
+"div": 1.24,
+"trim": "2026-09-30",
+"obj": [
+364.29,
+329.0,
+425.0,
+24
+],
+"res": [
+"2027-01-29",
+false
+],
+"dia": "2026-12-25"
+},
+"BLK": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+true,
+false,
+true,
+false,
+false
+],
+"p": 4,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 11.6,
+"margen": 24.2,
+"crece": 19.1,
+"deuda": 22,
+"pe": 17.8,
+"div": 2.01,
+"trim": "2026-09-30",
+"obj": [
+1372.778,
+1250.0,
+1450.0,
+18
+],
+"res": [
+"2027-01-14",
+true
+],
+"dia": "2026-12-25"
+},
+"LLY": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 86.0,
+"margen": 31.9,
+"crece": 38.6,
+"deuda": 123,
+"pe": 26.5,
+"div": 0.59,
+"trim": "2026-09-30",
+"obj": [
+1531.426,
+960.0,
+1795.0,
+30
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"UNH": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 15.8,
+"margen": 3.5,
+"crece": -0.4,
+"deuda": 70,
+"pe": 14.8,
+"div": 2.65,
+"trim": "2026-09-30",
+"obj": [
+464.693,
+354.03,
+531.0,
+26
+],
+"res": [
+"2027-01-15",
+false
+],
+"dia": "2026-12-25"
+},
+"JNJ": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+false,
+true,
+false,
+false
+],
+"p": 4,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 20.0,
+"margen": 16.2,
+"crece": 5.9,
+"deuda": 55,
+"pe": 22.9,
+"div": 2.08,
+"trim": "2026-09-27",
+"obj": [
+285.756,
+220.0,
+320.0,
+22
+],
+"res": [
+"2027-01-26",
+false
+],
+"dia": "2026-12-25"
+},
+"ABBV": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": null,
+"roe": null,
+"margen": 15.7,
+"crece": 10.3,
+"deuda": null,
+"pe": 18.0,
+"div": 2.36,
+"trim": "2026-09-30",
+"obj": [
+318.643,
+237.0,
+350.0,
+28
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"MRK": {
+"fs": {
+"s": [
+true,
+true,
+false,
+false,
+false,
+true,
+true,
+false,
+false
+],
+"p": 4,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 5.1,
+"margen": 3.6,
+"crece": 4.7,
+"deuda": 120,
+"pe": 15.6,
+"div": 2.53,
+"trim": "2026-09-30",
+"obj": [
+161.385,
+105.0,
+186.0,
+26
+],
+"res": [
+"2027-02-02",
+false
+],
+"dia": "2026-12-25"
+},
+"PFE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 4.5,
+"margen": 6.3,
+"crece": -0.4,
+"deuda": 71,
+"pe": 9.3,
+"div": 6.44,
+"trim": "2026-09-27",
+"obj": [
+29.683,
+23.0,
+37.0,
+26
+],
+"res": [
+"2027-02-02",
+false
+],
+"dia": "2026-12-25"
+},
+"TMO": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 13.4,
+"margen": 14.9,
+"crece": 9.1,
+"deuda": 75,
+"pe": 26.2,
+"div": 0.26,
+"trim": "2026-09-26",
+"obj": [
+766.006,
+590.0,
+850.0,
+28
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"ABT": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 9.1,
+"margen": 9.7,
+"crece": 14.5,
+"deuda": 61,
+"pe": 18.2,
+"div": 2.48,
+"trim": "2026-09-30",
+"obj": [
+119.349,
+100.0,
+130.0,
+27
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"XOM": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 15.5,
+"margen": 10.5,
+"crece": 32.6,
+"deuda": 13,
+"pe": 13.1,
+"div": 2.67,
+"trim": "2026-09-30",
+"obj": [
+183.565,
+162.0,
+213.0,
+23
+],
+"res": [
+"2027-01-29",
+true
+],
+"dia": "2026-12-25"
+},
+"CVX": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+false,
+true,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.9,
+"margen": 11.9,
+"crece": 34.8,
+"deuda": 17,
+"pe": 12.9,
+"div": 3.39,
+"trim": "2026-09-30",
+"obj": [
+241.52,
+202.0,
+272.0,
+25
+],
+"res": [
+"2027-01-29",
+true
+],
+"dia": "2026-12-25"
+},
+"COP": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.7,
+"margen": 16.8,
+"crece": 29.3,
+"deuda": 35,
+"pe": 12.3,
+"div": 2.73,
+"trim": "2026-09-30",
+"obj": [
+154.31,
+122.0,
+185.0,
+29
+],
+"res": [
+"2027-02-04",
+false
+],
+"dia": "2026-12-25"
+},
+"NEE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+false,
+true,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 14.1,
+"margen": 40.4,
+"crece": 1.6,
+"deuda": 153,
+"pe": 19.2,
+"div": 2.97,
+"trim": "2026-09-30",
+"obj": [
+95.047,
+57.0,
+115.0,
+19
+],
+"res": [
+"2027-01-27",
+true
+],
+"dia": "2026-12-25"
+},
+"CAT": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 56.1,
+"margen": 15.2,
+"crece": 17.3,
+"deuda": 210,
+"pe": 18.3,
+"div": 1.11,
+"trim": "2026-09-30",
+"obj": [
+774.76,
+575.0,
+1013.0,
+26
+],
+"res": [
+"2027-02-02",
+false
+],
+"dia": "2026-12-25"
+},
+"DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-10-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": false,
+"precio": false
+},
+"nota": "flojos",
+"roe": 17.9,
+"margen": 10.2,
+"crece": -2.3,
+"deuda": 220,
+"pe": 24.3,
+"div": 1.06,
+"trim": "2026-11-01",
+"obj": [
+704.053,
+590.0,
+891.0,
+24
+],
+"res": [
+"2027-02-11",
+true
+],
+"dia": "2026-12-25"
+},
+"GE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+false,
+true,
+true,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 50.2,
+"margen": 17.3,
+"crece": 15.9,
+"deuda": 116,
+"pe": 38.5,
+"div": 0.52,
+"trim": "2026-09-30",
+"obj": [
+379.273,
+245.0,
+431.0,
+22
+],
+"res": [
+"2027-01-21",
+false
+],
+"dia": "2026-12-25"
+},
+"HON": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 44.4,
+"margen": 18.7,
+"crece": 1.3,
+"deuda": 76,
+"pe": 23.7,
+"div": 1.19,
+"trim": "2026-09-30",
+"obj": [
+255.391,
+186.0,
+290.0,
+23
+],
+"res": [
+"2027-01-28",
+true
+],
+"dia": "2026-12-25"
+},
+"BA": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": null,
+"margen": 8.1,
+"crece": 3.9,
+"deuda": 739,
+"pe": 78.4,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+229.75,
+153.0,
+305.0,
+28
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"RTX": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 9,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 12.8,
+"margen": 8.8,
+"crece": 11.1,
+"deuda": 55,
+"pe": 26.1,
+"div": 1.38,
+"trim": "2026-09-30",
+"obj": [
+227.833,
+200.0,
+250.0,
+24
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"LMT": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 80.2,
+"margen": 8.2,
+"crece": 11.3,
+"deuda": 204,
+"pe": 18.8,
+"div": 2.3,
+"trim": "2026-09-27",
+"obj": [
+665.25,
+498.0,
+765.0,
+24
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"UPS": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 28.6,
+"margen": 4.8,
+"crece": 6.7,
+"deuda": 203,
+"pe": 14.2,
+"div": 5.7,
+"trim": "2026-09-30",
+"obj": [
+115.923,
+76.0,
+135.0,
+26
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"UNP": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+false
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 38.7,
+"margen": 28.9,
+"crece": 15.3,
+"deuda": 141,
+"pe": 20.0,
+"div": 1.96,
+"trim": "2026-09-30",
+"obj": [
+332.75,
+256.0,
+375.0,
+24
+],
+"res": [
+"2027-01-26",
+true
+],
+"dia": "2026-12-25"
+},
+"UBER": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 12.3,
+"margen": 6.1,
+"crece": 9.6,
+"deuda": 61,
+"pe": 14.0,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+94.672,
+46.0,
+150.0,
+46
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"ADS.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 26.3,
+"margen": 6.1,
+"crece": 9.4,
+"deuda": 90,
+"pe": 13.9,
+"div": 1.72,
+"trim": "2026-09-30",
+"obj": [
+196.833,
+157.0,
+245.0,
+30
+],
+"res": [
+"2027-03-03",
+true
+],
+"dia": "2026-12-25"
+},
+"BEI.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+null,
+true,
+true,
+false,
+true
+],
+"p": 6,
+"n": 8,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.9,
+"margen": 9.8,
+"crece": -4.5,
+"deuda": 1,
+"pe": 19.2,
+"div": 1.31,
+"trim": "2026-06-30",
+"obj": [
+80.619,
+67.0,
+95.0,
+21
+],
+"res": [
+"2027-03-01",
+false
+],
+"dia": "2026-12-25"
+},
+"HEN3.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 9.4,
+"margen": 9.4,
+"crece": -0.5,
+"deuda": 32,
+"pe": 14.5,
+"div": 2.39,
+"trim": "2026-06-30",
+"obj": [
+85.356,
+70.0,
+105.0,
+18
+],
+"res": [
+"2027-03-08",
+false
+],
+"dia": "2026-12-25"
+},
+"ZAL.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 2.3,
+"margen": 0.5,
+"crece": 5.1,
+"deuda": 52,
+"pe": 13.4,
+"div": 0.0,
+"trim": "2026-09-30",
+"obj": [
+35.696,
+25.0,
+53.0,
+23
+],
+"res": [
+"2027-03-11",
+false
+],
+"dia": "2026-12-25"
+},
+"AIR.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+false,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 23.5,
+"margen": 8.0,
+"crece": -2.0,
+"deuda": 52,
+"pe": 43.9,
+"div": 1.52,
+"trim": "2026-09-30",
+"obj": null,
+"res": [
+"2027-02-18",
+false
+],
+"dia": "2026-12-25"
+},
+"BAS.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 6.1,
+"margen": 9.1,
+"crece": 14.2,
+"deuda": 60,
+"pe": 15.8,
+"div": 4.49,
+"trim": "2026-09-30",
+"obj": [
+54.0,
+42.0,
+69.0,
+19
+],
+"res": [
+"2027-02-26",
+false
+],
+"dia": "2026-12-25"
+},
+"BMW.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 6.3,
+"margen": 4.8,
+"crece": -5.8,
+"deuda": 121,
+"pe": 8.2,
+"div": 7.02,
+"trim": "2026-09-30",
+"obj": [
+64.485,
+50.0,
+81.5,
+20
+],
+"res": [
+"2027-03-11",
+false
+],
+"dia": "2026-12-25"
+},
+"BNR.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 8.7,
+"margen": 2.4,
+"crece": 14.7,
+"deuda": 84,
+"pe": 13.5,
+"div": 3.48,
+"trim": "2026-09-30",
+"obj": [
+58.733,
+48.0,
+75.0,
+15
+],
+"res": [
+"2027-03-10",
+false
+],
+"dia": "2026-12-25"
+},
+"DTG.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 6.2,
+"margen": 6.0,
+"crece": 19.2,
+"deuda": 122,
+"pe": 10.1,
+"div": 3.96,
+"trim": "2026-09-30",
+"obj": [
+50.644,
+33.0,
+63.0,
+18
+],
+"res": [
+"2027-03-11",
+true
+],
+"dia": "2026-12-25"
+},
+"G1A.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.0,
+"margen": 7.7,
+"crece": 7.0,
+"deuda": 11,
+"pe": 18.8,
+"div": 1.8,
+"trim": "2026-09-30",
+"obj": [
+74.588,
+60.0,
+83.0,
+17
+],
+"res": [
+"2027-03-08",
+false
+],
+"dia": "2026-12-25"
+},
+"MBG.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 5.9,
+"margen": 4.2,
+"crece": -4.5,
+"deuda": 103,
+"pe": 7.1,
+"div": 8.8,
+"trim": "2026-09-30",
+"obj": [
+46.376,
+30.0,
+65.0,
+21
+],
+"res": [
+"2027-02-18",
+false
+],
+"dia": "2026-12-25"
+},
+"MTX.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 21.1,
+"margen": 9.7,
+"crece": 13.6,
+"deuda": 56,
+"pe": 15.9,
+"div": 1.09,
+"trim": "2026-09-30",
+"obj": [
+406.867,
+300.0,
+530.0,
+15
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"PAH3.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+null,
+null
+],
+"p": 5,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": null,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": -3.9,
+"margen": 0.0,
+"crece": null,
+"deuda": 19,
+"pe": 2.0,
+"div": 6.1,
+"trim": "2026-09-30",
+"obj": [
+33.062,
+22.0,
+42.0,
+8
+],
+"res": [
+"2027-03-25",
+true
+],
+"dia": "2026-12-25"
+},
+"RHM.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+false,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 26.7,
+"margen": 7.0,
+"crece": 36.4,
+"deuda": 57,
+"pe": 17.8,
+"div": 1.4,
+"trim": "2026-09-30",
+"obj": [
+1146.909,
+880.0,
+1735.0,
+22
+],
+"res": [
+"2027-03-10",
+true
+],
+"dia": "2026-12-25"
+},
+"SIE.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+null,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 8,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.0,
+"margen": 10.2,
+"crece": 10.5,
+"deuda": 62,
+"pe": 20.0,
+"div": 2.09,
+"trim": "2026-09-30",
+"obj": [
+306.587,
+240.0,
+340.0,
+22
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"ENR.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+false,
+true,
+true,
+false
+],
+"p": 6,
+"n": 8,
+"f": "2026-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 36.9,
+"margen": 8.6,
+"crece": 23.0,
+"deuda": 25,
+"pe": 15.3,
+"div": 0.51,
+"trim": "2026-09-30",
+"obj": [
+190.065,
+100.0,
+260.0,
+28
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"SY1.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": false
+},
+"nota": "flojos",
+"roe": 6.7,
+"margen": 5.0,
+"crece": -0.6,
+"deuda": 61,
+"pe": 22.2,
+"div": 1.26,
+"trim": "2026-06-30",
+"obj": [
+106.393,
+93.5,
+120.0,
+14
+],
+"res": [
+"2027-03-04",
+true
+],
+"dia": "2026-12-25"
+},
+"VOW3.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 0.4,
+"margen": 0.5,
+"crece": -6.3,
+"deuda": 143,
+"pe": 4.1,
+"div": 7.57,
+"trim": "2026-09-30",
+"obj": [
+93.578,
+65.9,
+120.0,
+18
+],
+"res": [
+"2027-03-09",
+false
+],
+"dia": "2026-12-25"
+},
+"HEI.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 11.7,
+"margen": 9.2,
+"crece": 1.7,
+"deuda": 50,
+"pe": 11.8,
+"div": 2.1,
+"trim": "2026-06-30",
+"obj": [
+210.947,
+140.0,
+285.0,
+19
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"ALV.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+null,
+true,
+null,
+null
+],
+"p": 5,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.4,
+"margen": 9.8,
+"crece": 8.2,
+"deuda": null,
+"pe": 14.4,
+"div": 3.54,
+"trim": "2026-09-30",
+"obj": [
+462.173,
+375.0,
+684.0,
+17
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"CBK.DE": {
+"fs": {
+"s": [
+true,
+false,
+false,
+false,
+null,
+null,
+true,
+null,
+null
+],
+"p": 2,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.3,
+"margen": 28.1,
+"crece": 8.5,
+"deuda": null,
+"pe": 8.7,
+"div": 3.29,
+"trim": "2026-09-30",
+"obj": [
+40.354,
+32.0,
+45.6,
+13
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"DBK.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+null,
+true,
+null,
+true
+],
+"p": 6,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 9.0,
+"margen": 22.7,
+"crece": 2.8,
+"deuda": null,
+"pe": 7.7,
+"div": 3.28,
+"trim": "2026-09-30",
+"obj": [
+37.05,
+25.5,
+47.75,
+17
+],
+"res": [
+"2027-01-28",
+false
+],
+"dia": "2026-12-25"
+},
+"DB1.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": false
+},
+"nota": "buenos",
+"roe": 20.3,
+"margen": 27.4,
+"crece": 16.2,
+"deuda": 72,
+"pe": 23.4,
+"div": 1.29,
+"trim": "2026-09-30",
+"obj": [
+324.214,
+252.0,
+378.0,
+14
+],
+"res": [
+"2027-02-10",
+false
+],
+"dia": "2026-12-25"
+},
+"HNR1.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+null,
+true,
+null,
+null
+],
+"p": 6,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 21.4,
+"margen": 12.2,
+"crece": 2.2,
+"deuda": 28,
+"pe": 12.2,
+"div": 4.19,
+"trim": "2026-09-30",
+"obj": [
+292.733,
+255.0,
+340.0,
+15
+],
+"res": [
+"2027-03-11",
+false
+],
+"dia": "2026-12-25"
+},
+"MUV2.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+null,
+true,
+null,
+null
+],
+"p": 4,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 20.1,
+"margen": 10.4,
+"crece": 11.7,
+"deuda": 22,
+"pe": 11.4,
+"div": 4.03,
+"trim": "2026-09-30",
+"obj": [
+565.188,
+480.0,
+641.0,
+16
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"BAYN.DE": {
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": -4.6,
+"margen": -3.2,
+"crece": 4.1,
+"deuda": 134,
+"pe": 11.4,
+"div": 0.2,
+"trim": "2026-09-30",
+"obj": [
+63.306,
+48.5,
+75.0,
+18
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"FME.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 7.8,
+"margen": 4.2,
+"crece": 1.1,
+"deuda": 79,
+"pe": 10.9,
+"div": 3.7,
+"trim": "2026-09-30",
+"obj": [
+38.562,
+28.0,
+62.0,
+17
+],
+"res": [
+"2027-02-23",
+false
+],
+"dia": "2026-12-25"
+},
+"MRK.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 6.4,
+"margen": 8.9,
+"crece": 5.8,
+"deuda": 38,
+"pe": 16.9,
+"div": 1.43,
+"trim": "2026-09-30",
+"obj": [
+167.6,
+140.0,
+200.0,
+15
+],
+"res": [
+"2027-03-04",
+false
+],
+"dia": "2026-12-25"
+},
+"QIA.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.8,
+"margen": 18.2,
+"crece": 2.9,
+"deuda": 47,
+"pe": 19.5,
+"div": 0.68,
+"trim": "2026-09-30",
+"obj": [
+44.0,
+34.0,
+46.5,
+5
+],
+"res": [
+"2027-02-03",
+true
+],
+"dia": "2026-12-25"
+},
+"SHL.DE": {
+"fs": null,
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 11.8,
+"margen": 9.4,
+"crece": 7.3,
+"deuda": 74,
+"pe": 17.6,
+"div": 2.17,
+"trim": "2026-09-30",
+"obj": [
+47.667,
+39.0,
+55.0,
+18
+],
+"res": [
+"2027-02-04",
+false
+],
+"dia": "2026-12-25"
+},
+"DHL.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 17.9,
+"margen": 4.3,
+"crece": 12.6,
+"deuda": 118,
+"pe": 14.7,
+"div": 3.24,
+"trim": "2026-09-30",
+"obj": [
+60.4,
+45.0,
+73.5,
+19
+],
+"res": [
+"2027-03-05",
+false
+],
+"dia": "2026-12-25"
+},
+"DTE.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 15.4,
+"margen": 7.3,
+"crece": 7.5,
+"deuda": 160,
+"pe": 11.4,
+"div": 3.43,
+"trim": "2026-09-30",
+"obj": [
+34.756,
+28.1,
+44.0,
+18
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"IFX.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+false,
+false
+],
+"p": 4,
+"n": 9,
+"f": "2025-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 8.5,
+"margen": 9.2,
+"crece": 19.3,
+"deuda": 39,
+"pe": 12.7,
+"div": 0.71,
+"trim": "2026-09-30",
+"obj": [
+78.28,
+50.0,
+124.0,
+25
+],
+"res": [
+"2027-02-03",
+false
+],
+"dia": "2026-12-25"
+},
+"SAP.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+false,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 18.2,
+"margen": 20.4,
+"crece": 13.2,
+"deuda": 23,
+"pe": 22.4,
+"div": 1.32,
+"trim": "2026-09-30",
+"obj": [
+243.95,
+198.84,
+290.0,
+27
+],
+"res": [
+"2027-01-28",
+false
+],
+"dia": "2026-12-25"
+},
+"G24.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 8,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.1,
+"margen": 34.3,
+"crece": 19.7,
+"deuda": 54,
+"pe": 19.1,
+"div": 1.64,
+"trim": "2026-09-30",
+"obj": [
+108.017,
+87.0,
+140.0,
+18
+],
+"res": [
+"2027-03-25",
+false
+],
+"dia": "2026-12-25"
+},
+"EOAN.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+null,
+false,
+true,
+false,
+false
+],
+"p": 4,
+"n": 8,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.1,
+"margen": 5.8,
+"crece": 6.2,
+"deuda": 150,
+"pe": 15.5,
+"div": 2.97,
+"trim": "2026-09-30",
+"obj": [
+21.173,
+18.5,
+23.0,
+18
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"RWE.DE": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 2.7,
+"margen": 4.0,
+"crece": 45.6,
+"deuda": 54,
+"pe": 17.6,
+"div": 1.98,
+"trim": "2026-09-30",
+"obj": [
+71.089,
+60.0,
+81.0,
+18
+],
+"res": [
+"2027-03-04",
+false
+],
+"dia": "2026-12-25"
+},
+"VNA.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+null,
+null
+],
+"p": 5,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": false,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 6.6,
+"margen": 29.5,
+"crece": -0.6,
+"deuda": 133,
+"pe": 10.2,
+"div": 6.97,
+"trim": "2026-09-30",
+"obj": [
+21.64,
+14.0,
+45.0,
+15
+],
+"res": [
+"2027-03-05",
+false
+],
+"dia": "2026-12-25"
+},
+"AZN.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+false
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 22.6,
+"margen": 17.7,
+"crece": 6.7,
+"deuda": 66,
+"pe": 16.5,
+"div": 1.72,
+"trim": "2026-09-30",
+"obj": [
+165.556,
+125.467,
+205.766,
+22
+],
+"res": [
+"2027-02-09",
+false
+],
+"dia": "2026-12-25"
+},
+"GSK.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 9,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 28.3,
+"margen": 13.0,
+"crece": 4.0,
+"deuda": 130,
+"pe": 10.3,
+"div": 3.53,
+"trim": "2026-09-30",
+"obj": [
+21.345,
+14.55,
+30.04,
+21
+],
+"res": [
+"2027-02-03",
+false
+],
+"dia": "2026-12-25"
+},
+"HLN.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.1,
+"margen": 14.6,
+"crece": 2.2,
+"deuda": 50,
+"pe": 16.4,
+"div": 2.0,
+"trim": "2026-06-30",
+"obj": [
+3.78,
+3.05,
+4.78,
+17
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"SHEL.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 17.4,
+"margen": 10.2,
+"crece": 36.2,
+"deuda": 38,
+"pe": 8.6,
+"div": 3.14,
+"trim": "2026-09-30",
+"obj": [
+43.503,
+38.722,
+50.184,
+16
+],
+"res": [
+"2027-02-04",
+false
+],
+"dia": "2026-12-25"
+},
+"BP.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.4,
+"margen": 3.8,
+"crece": 41.4,
+"deuda": 87,
+"pe": 7.7,
+"div": 4.54,
+"trim": "2026-09-30",
+"obj": [
+6.671,
+5.019,
+7.96,
+19
+],
+"res": [
+"2027-02-09",
+false
+],
+"dia": "2026-12-25"
+},
+"NG.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2026-03-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.3,
+"margen": 21.1,
+"crece": 15.2,
+"deuda": 132,
+"pe": 12.9,
+"div": 3.86,
+"trim": "2026-09-30",
+"obj": [
+13.514,
+10.9,
+15.0,
+16
+],
+"res": [
+"2027-05-13",
+true
+],
+"dia": "2026-12-25"
+},
+"SSE.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+false,
+false,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2026-03-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 11.0,
+"margen": 12.1,
+"crece": 21.3,
+"deuda": 68,
+"pe": 12.7,
+"div": 2.6,
+"trim": "2026-09-30",
+"obj": [
+29.111,
+20.36,
+34.2,
+17
+],
+"res": [
+"2027-05-26",
+false
+],
+"dia": "2026-12-25"
+},
+"HSBA.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+null,
+null,
+true,
+null,
+null
+],
+"p": 4,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 14.2,
+"margen": 41.2,
+"crece": 6.0,
+"deuda": null,
+"pe": 8.8,
+"div": 2.5,
+"trim": "2026-09-30",
+"obj": [
+15.39,
+8.344,
+18.975,
+17
+],
+"res": [
+"2027-02-23",
+false
+],
+"dia": "2026-12-25"
+},
+"LSEG.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+null,
+null
+],
+"p": 6,
+"n": 7,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 7.7,
+"margen": 14.6,
+"crece": 6.7,
+"deuda": 64,
+"pe": 19.9,
+"div": 1.44,
+"trim": "2026-06-30",
+"obj": [
+119.838,
+104.0,
+137.7,
+16
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"BARC.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+null,
+true,
+null,
+null
+],
+"p": 5,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.5,
+"margen": 28.2,
+"crece": 4.9,
+"deuda": null,
+"pe": 6.6,
+"div": 2.81,
+"trim": "2026-09-30",
+"obj": [
+5.651,
+4.6,
+6.95,
+18
+],
+"res": [
+"2027-02-09",
+false
+],
+"dia": "2026-12-25"
+},
+"LLOY.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+null,
+true,
+null,
+null
+],
+"p": 5,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.7,
+"margen": 30.6,
+"crece": 9.8,
+"deuda": null,
+"pe": 8.4,
+"div": 4.24,
+"trim": "2026-09-30",
+"obj": [
+1.149,
+0.53,
+1.3,
+20
+],
+"res": [
+"2027-02-04",
+false
+],
+"dia": "2026-12-25"
+},
+"NWG.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+null,
+true,
+null,
+null
+],
+"p": 5,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 14.6,
+"margen": 36.9,
+"crece": 4.4,
+"deuda": null,
+"pe": 7.5,
+"div": 5.85,
+"trim": "2026-09-30",
+"obj": [
+7.763,
+6.45,
+8.5,
+19
+],
+"res": [
+"2027-02-12",
+false
+],
+"dia": "2026-12-25"
+},
+"PRU.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+null,
+true,
+null,
+null
+],
+"p": 5,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 18.7,
+"margen": 25.5,
+"crece": -1.8,
+"deuda": 29,
+"pe": 9.3,
+"div": 2.16,
+"trim": "2026-06-30",
+"obj": [
+14.268,
+12.0,
+16.1,
+12
+],
+"res": [
+"2027-03-17",
+true
+],
+"dia": "2026-12-25"
+},
+"STAN.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+null,
+null,
+true,
+null,
+null
+],
+"p": 5,
+"n": 5,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 10.9,
+"margen": 27.2,
+"crece": 15.6,
+"deuda": null,
+"pe": 9.2,
+"div": 2.68,
+"trim": "2026-09-30",
+"obj": [
+25.707,
+18.873,
+31.866,
+14
+],
+"res": [
+"2027-02-19",
+false
+],
+"dia": "2026-12-25"
+},
+"AV.L": {
+"fs": {
+"s": [
+true,
+false,
+true,
+false,
+true,
+null,
+false,
+null,
+null
+],
+"p": 3,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "regulares",
+"roe": 7.1,
+"margen": 2.1,
+"crece": 16.9,
+"deuda": 61,
+"pe": 11.0,
+"div": 5.23,
+"trim": "2026-06-30",
+"obj": [
+7.711,
+5.43,
+8.5,
+14
+],
+"res": [
+"2027-02-26",
+false
+],
+"dia": "2026-12-25"
+},
+"LGEN.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+null,
+true,
+null,
+null
+],
+"p": 6,
+"n": 6,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 27.0,
+"margen": 18.0,
+"crece": 15.3,
+"deuda": 993,
+"pe": 12.3,
+"div": 7.19,
+"trim": "2026-06-30",
+"obj": [
+2.791,
+1.93,
+3.85,
+15
+],
+"res": [
+"2027-03-08",
+false
+],
+"dia": "2026-12-25"
+},
+"III.L": {
+"fs": null,
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": null,
+"precio": true
+},
+"nota": "buenos",
+"roe": 12.0,
+"margen": 94.2,
+"crece": -49.3,
+"deuda": 5,
+"pe": 4.5,
+"div": 3.35,
+"trim": "2026-09-30",
+"obj": [
+32.535,
+19.0,
+41.5,
+12
+],
+"res": [
+"2027-05-13",
+true
+],
+"dia": "2026-12-25"
+},
+"ULVR.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 31.9,
+"margen": 18.3,
+"crece": 0.5,
+"deuda": 175,
+"pe": 17.4,
+"div": 3.06,
+"trim": "2026-06-30",
+"obj": [
+53.559,
+40.087,
+62.957,
+15
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"DGE.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2026-06-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 15.0,
+"margen": 8.8,
+"crece": -1.7,
+"deuda": 171,
+"pe": 14.6,
+"div": 2.37,
+"trim": "2026-06-30",
+"obj": [
+21.622,
+16.465,
+25.276,
+22
+],
+"res": [
+"2027-02-10",
+false
+],
+"dia": "2026-12-25"
+},
+"BATS.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 13.4,
+"margen": 25.0,
+"crece": 1.4,
+"deuda": 72,
+"pe": 11.7,
+"div": 5.42,
+"trim": "2026-06-30",
+"obj": [
+52.029,
+38.0,
+56.0,
+14
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"CPG.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "regulares",
+"roe": 27.2,
+"margen": 4.4,
+"crece": 10.1,
+"deuda": 95,
+"pe": 20.4,
+"div": 1.88,
+"trim": "2026-09-30",
+"obj": [
+40.247,
+35.0,
+44.0,
+19
+],
+"res": [
+"2027-05-12",
+false
+],
+"dia": "2026-12-25"
+},
+"TSCO.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2026-02-28"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 17.0,
+"margen": 2.5,
+"crece": 3.7,
+"deuda": 127,
+"pe": 15.6,
+"div": 2.75,
+"trim": "2026-08-29",
+"obj": [
+5.767,
+5.05,
+6.35,
+15
+],
+"res": [
+"2027-04-15",
+true
+],
+"dia": "2026-12-25"
+},
+"IMB.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 40.9,
+"margen": 9.6,
+"crece": 2.5,
+"deuda": 242,
+"pe": 9.7,
+"div": 4.35,
+"trim": "2026-09-30",
+"obj": [
+35.938,
+27.0,
+60.0,
+8
+],
+"res": [
+"2027-05-12",
+true
+],
+"dia": "2026-12-25"
+},
+"RKT.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 48.0,
+"margen": 21.1,
+"crece": -8.2,
+"deuda": 180,
+"pe": 14.4,
+"div": 4.24,
+"trim": "2026-06-30",
+"obj": [
+62.564,
+50.0,
+76.6,
+19
+],
+"res": [
+"2027-02-25",
+true
+],
+"dia": "2026-12-25"
+},
+"NXT.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 54.5,
+"margen": 12.9,
+"crece": 9.6,
+"deuda": 120,
+"pe": 17.0,
+"div": 1.86,
+"trim": "2026-08-01",
+"obj": [
+167.303,
+144.0,
+195.0,
+20
+],
+"res": [
+"2027-03-25",
+true
+],
+"dia": "2026-12-25"
+},
+"ABF.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+false,
+false
+],
+"p": 4,
+"n": 9,
+"f": "2026-08-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 8.2,
+"margen": 4.7,
+"crece": 1.6,
+"deuda": 33,
+"pe": 11.1,
+"div": 3.48,
+"trim": "2026-09-12",
+"obj": [
+18.111,
+15.7,
+20.0,
+18
+],
+"res": [
+"2027-04-20",
+true
+],
+"dia": "2026-12-25"
+},
+"JD.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 17.4,
+"margen": 4.5,
+"crece": -0.7,
+"deuda": 104,
+"pe": 7.2,
+"div": 1.62,
+"trim": "2026-08-01",
+"obj": [
+1.002,
+0.75,
+1.5,
+18
+],
+"res": [
+"2027-04-21",
+true
+],
+"dia": "2026-12-25"
+},
+"KGF.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2026-01-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 4.8,
+"margen": 2.3,
+"crece": 0.8,
+"deuda": 38,
+"pe": 12.1,
+"div": 3.52,
+"trim": "2026-07-31",
+"obj": [
+3.548,
+2.91,
+4.85,
+18
+],
+"res": [
+"2027-03-23",
+false
+],
+"dia": "2026-12-25"
+},
+"MKS.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+true,
+false,
+false,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2026-03-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 16.1,
+"margen": 2.8,
+"crece": 15.4,
+"deuda": 103,
+"pe": 11.8,
+"div": 1.03,
+"trim": "2026-09-26",
+"obj": [
+5.135,
+4.5,
+7.5,
+19
+],
+"res": [
+"2027-05-19",
+true
+],
+"dia": "2026-12-25"
+},
+"RIO.L": {
+"fs": {
+"s": [
+true,
+true,
+false,
+true,
+false,
+false,
+true,
+true,
+false
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 19.3,
+"margen": 19.6,
+"crece": 15.5,
+"deuda": 32,
+"pe": 10.9,
+"div": 5.74,
+"trim": "2026-06-30",
+"obj": [
+74.285,
+63.955,
+85.318,
+21
+],
+"res": [
+"2027-02-18",
+true
+],
+"dia": "2026-12-25"
+},
+"RR.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 114.5,
+"margen": 13.1,
+"crece": 20.6,
+"deuda": 152,
+"pe": 29.3,
+"div": 0.8,
+"trim": "2026-06-30",
+"obj": [
+17.421,
+15.4,
+20.0,
+20
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"BA.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+false,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 18.6,
+"margen": 7.2,
+"crece": 7.7,
+"deuda": 73,
+"pe": 22.6,
+"div": 1.75,
+"trim": "2026-06-30",
+"obj": [
+23.089,
+17.0,
+26.7,
+20
+],
+"res": [
+"2027-02-19",
+false
+],
+"dia": "2026-12-25"
+},
+"GLEN.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 16.0,
+"margen": 1.8,
+"crece": 48.6,
+"deuda": 124,
+"pe": 10.7,
+"div": 2.6,
+"trim": "2026-06-30",
+"obj": [
+6.647,
+5.594,
+7.923,
+20
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+},
+"AAL.L": {
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": -3.1,
+"margen": -13.9,
+"crece": 10.9,
+"deuda": 74,
+"pe": 18.5,
+"div": 0.9,
+"trim": "2026-06-30",
+"obj": [
+42.503,
+27.273,
+55.298,
+17
+],
+"res": [
+"2027-02-25",
+false
+],
+"dia": "2026-12-25"
+},
+"ANTO.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": false
+},
+"nota": "buenos",
+"roe": 17.8,
+"margen": 17.8,
+"crece": 17.9,
+"deuda": 54,
+"pe": 20.6,
+"div": 2.01,
+"trim": "2026-06-30",
+"obj": [
+36.584,
+23.364,
+51.799,
+21
+],
+"res": [
+"2027-02-16",
+true
+],
+"dia": "2026-12-25"
+},
+"REL.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+true,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": false
+},
+"nota": "regulares",
+"roe": 131.9,
+"margen": 23.3,
+"crece": 2.7,
+"deuda": 710,
+"pe": 21.2,
+"div": 2.07,
+"trim": "2026-06-30",
+"obj": [
+36.615,
+24.0,
+50.7,
+17
+],
+"res": [
+"2027-02-11",
+false
+],
+"dia": "2026-12-25"
+},
+"EXPN.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"p": 9,
+"n": 9,
+"f": "2026-03-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 29.1,
+"margen": 17.7,
+"crece": 9.3,
+"deuda": 118,
+"pe": 19.1,
+"div": 1.6,
+"trim": "2026-09-30",
+"obj": [
+38.22,
+25.477,
+45.719,
+18
+],
+"res": [
+"2027-05-19",
+false
+],
+"dia": "2026-12-25"
+},
+"VOD.L": {
+"fs": {
+"s": [
+false,
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2026-03-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": -8.9,
+"margen": -14.1,
+"crece": 11.4,
+"deuda": 126,
+"pe": 12.2,
+"div": 3.11,
+"trim": "2026-09-30",
+"obj": [
+1.251,
+0.919,
+1.597,
+16
+],
+"res": [
+"2027-05-18",
+false
+],
+"dia": "2026-12-25"
+},
+"BT-A.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+false,
+true,
+false
+],
+"p": 6,
+"n": 9,
+"f": "2026-03-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "regulares",
+"roe": 9.3,
+"margen": 6.3,
+"crece": 0.6,
+"deuda": 180,
+"pe": 11.8,
+"div": 3.76,
+"trim": "2026-09-30",
+"obj": [
+2.288,
+1.43,
+3.4,
+17
+],
+"res": [
+"2027-05-20",
+true
+],
+"dia": "2026-12-25"
+},
+"SGE.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+false,
+true,
+false,
+true
+],
+"p": 6,
+"n": 9,
+"f": "2025-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": true,
+"margen": true,
+"crece": true,
+"deuda": false,
+"precio": true
+},
+"nota": "buenos",
+"roe": 71.2,
+"margen": 14.4,
+"crece": 11.7,
+"deuda": 493,
+"pe": 17.6,
+"div": 1.93,
+"trim": "2026-09-30",
+"obj": [
+12.782,
+10.0,
+14.74,
+19
+],
+"res": [
+"2027-05-13",
+true
+],
+"dia": "2026-12-25"
+},
+"IHG.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+false
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": null,
+"margen": true,
+"crece": true,
+"deuda": null,
+"precio": false
+},
+"nota": null,
+"roe": null,
+"margen": 13.4,
+"crece": 5.6,
+"deuda": null,
+"pe": 26.5,
+"div": 1.1,
+"trim": "2026-06-30",
+"obj": [
+174.082,
+125.0,
+215.0,
+17
+],
+"res": [
+"2027-02-23",
+false
+],
+"dia": "2026-12-25"
+},
+"EZJ.L": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+true,
+true
+],
+"p": 8,
+"n": 9,
+"f": "2025-09-30"
+},
+"dfs": "2026-12-24",
+"ok": {
+"roe": false,
+"margen": false,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "regulares",
+"roe": 0.5,
+"margen": 0.2,
+"crece": 3.2,
+"deuda": 72,
+"pe": 12.6,
+"div": 1.9,
+"trim": "2026-09-30",
+"obj": [
+6.757,
+4.5,
+7.15,
+14
+],
+"res": [
+"2027-05-20",
+true
+],
+"dia": "2026-12-25"
+},
+"CON.DE": {
+"fs": {
+"s": [
+false,
+true,
+false,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 5,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-25",
+"ok": {
+"roe": true,
+"margen": false,
+"crece": false,
+"deuda": false,
+"precio": true
+},
+"nota": "flojos",
+"roe": 18.7,
+"margen": 4.6,
+"crece": -11.4,
+"deuda": 142,
+"pe": 11.6,
+"div": 3.43,
+"trim": "2026-09-30",
+"obj": [
+81.667,
+74.0,
+90.0,
+12
+],
+"res": [
+"2027-03-02",
+false
+],
+"dia": "2026-12-25"
+},
+"FRE.DE": {
+"fs": {
+"s": [
+true,
+true,
+true,
+true,
+false,
+true,
+true,
+false,
+true
+],
+"p": 7,
+"n": 9,
+"f": "2025-12-31"
+},
+"dfs": "2026-12-25",
+"ok": {
+"roe": false,
+"margen": true,
+"crece": true,
+"deuda": true,
+"precio": true
+},
+"nota": "buenos",
+"roe": 8.3,
+"margen": 6.6,
+"crece": 5.9,
+"deuda": 57,
+"pe": 13.9,
+"div": 2.01,
+"trim": "2026-09-30",
+"obj": [
+61.6,
+54.0,
+67.0,
+14
+],
+"res": [
+"2027-02-24",
+false
+],
+"dia": "2026-12-25"
+}
+}
