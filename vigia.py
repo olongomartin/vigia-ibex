@@ -778,6 +778,25 @@ def escribe_noticias(valores):
     (DIR / "sitio/noticias.json").write_text(json.dumps(guardar_noticias(valores), ensure_ascii=False), encoding="utf-8")
 
 
+def cambio_hist():
+    """Cambio de cierre de los últimos 13 meses, para valorar la cartera en fechas pasadas. Si falla, la app no calcula esos periodos."""
+    try:
+        if DEMO:
+            f = pd.bdate_range(end=datetime.now(MADRID).date(), periods=280)
+            return dict(f=[str(x.date()) for x in f], **{"$": [round(1.07 + .03 * float(np.sin(k / 40)), 4) for k in range(280)], "£": [round(.84 + .01 * float(np.cos(k / 50)), 4) for k in range(280)]})
+        import yfinance as yf
+        s = {}
+        for k, t in (("$", "EURUSD=X"), ("£", "EURGBP=X")):
+            c = yf.Ticker(t).history(period="2y").Close.dropna()
+            c.index = pd.DatetimeIndex([str(x.date()) for x in c.index])
+            s[k] = c[~c.index.duplicated(keep="last")]
+        d = pd.DataFrame(s).ffill().dropna().iloc[-285:]
+        return dict(f=[str(x.date()) for x in d.index], **{k: [round(float(y), 5) for y in d[k]] for k in s})
+    except Exception as e:
+        print("AVISO: sin histórico de cambio", e)
+        return None
+
+
 def cambio():
     """Unidades de cada moneda por euro."""
     if DEMO:
@@ -1024,7 +1043,7 @@ def main():
     hist = [] if DEMO else apunta_luces(filas, {m: d for m, d in mer.items() if "ultima" in d}, hoy.date())
     prods = productos(fallos)
     ultima, global_ = mer["es"]["ultima"], {m: d.get("global") for m, d in mer.items()}
-    datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(),
+    datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(), fxh=cambio_hist(),
                  cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, vivo=mide_luces(hist, dss), avisos=json.loads(os.getenv("HECHOS") or "{}"), gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
         ej = [dict(fecha=str(f.date()), mercado="es", version=str(VERSION_LUZ), **{c: " ".join(list(dss["es"])[k::3]) for k, c in enumerate(("verde", "ambar", "rojo"))}) for f in dss["es"]["SAN.MC"].index[-90:-1]]
@@ -1096,6 +1115,7 @@ def main():
     print("SEMAFORO", [(r["fecha"], r["mercado"], *(len(r[c].split()) for c in ("verde", "ambar", "rojo"))) for r in hist[-4:]], datos["vivo"])
     print("OBJETIVOS", sum(bool((x["fund"] or {}).get("obj")) for x in filas), [(x["ticker"], x["cierre"], x["mon"], x["fund"]["obj"]) for x in filas if (x["fund"] or {}).get("obj") and x["ticker"] in ("SAN.MC", "AAPL", "SHEL.L", "HSBA.L", "IHG.L", "SAP.DE")])
     print("PRODUCTOS", len(prods), *[(x["nombre"], x["fecha"], x["cierre"], x["ter"], x["a"], x["vol"], x["peor"], x["bt"]) for x in prods], sep="\n")
+    print("CAMBIO HISTORICO", datos["fxh"] and (len(datos["fxh"]["f"]), datos["fxh"]["f"][0], datos["fxh"]["$"][0], datos["fxh"]["£"][0], datos["fxh"]["f"][-1], datos["fxh"]["$"][-1]))
     print("CAMBIO", datos["fx"], [(x["ticker"], x["cierre"], x["mon"]) for x in filas if x["ticker"] in ("IHG.L", "SHEL.L", "HSBA.L", "AAPL", "SAP.DE")])
     if not DEMO and (DIR / "sitio/precios.json").exists():
         p = json.loads((DIR / "sitio/precios.json").read_text(encoding="utf-8"))["p"]
