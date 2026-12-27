@@ -9,6 +9,5 @@ with P() as p:
     print("RES version",g.evaluate("[APP,!!INLINE,!!LV,LV&&Object.keys(LV.p).length,D.genc]"))
     try:print("RES directo",g.evaluate("precC().then(()=>'bien').catch(e=>String(e))"))
     except Exception as e:print("RES ex",e)
-    g.evaluate("A.lab({dataset:{q:'acc'}})");g.wait_for_selector("#m table",timeout=20000);print("RES",g.inner_text("#m table").replace("\n"," | "))
-    g.click("[data-a=labB]");g.wait_for_selector("#labR");print("RES",g.inner_text("#labR").replace("\n"," "))
-    g.click('[data-lq=cri]');g.wait_for_timeout(300);print("RES",g.inner_text("#m table").replace("\n"," | "));g.click("[data-a=labB]");g.wait_for_selector("#labR");print("RES",g.inner_text("#labR").replace("\n"," "))
+    g.evaluate("vista='hot';pinta()");print("RES",g.inner_text(".hl").replace("\n"," "),"|",g.inner_text(".h3").replace("\n"," "),"|",g.evaluate("!!LAB||typeof traeLab"))
+    g.evaluate("A.lab({dataset:{q:'cri'}})");g.wait_for_selector("#m table",timeout=20000);print("RES lab bien")
