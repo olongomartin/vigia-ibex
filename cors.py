@@ -9,5 +9,6 @@ with P() as p:
     print("RES version",g.evaluate("[APP,!!INLINE,!!LV,LV&&Object.keys(LV.p).length,D.genc]"))
     try:print("RES directo",g.evaluate("precC().then(()=>'bien').catch(e=>String(e))"))
     except Exception as e:print("RES ex",e)
-    g.evaluate("mvista='cripto';pinta()");T=lambda:print("RES",g.inner_text("#hora"),"|",g.inner_text("#cpv"),"|",g.inner_text("#car>.c:nth-child(2) .gr"),"|",g.evaluate("[px(D.criptos[0]),LV&&new Date(LV.t).toISOString(),JSON.stringify(V.i['BTC-USD']||0).slice(0,120)]"))
-    for _ in range(3):g.wait_for_timeout(4000 if not _ else 31000);T()
+    g.evaluate("A.lab({dataset:{q:'acc'}})");g.wait_for_selector("#m table",timeout=20000);print("RES",g.inner_text("#m table").replace("\n"," | "))
+    g.click("[data-a=labB]");g.wait_for_selector("#labR");print("RES",g.inner_text("#labR").replace("\n"," "))
+    g.click('[data-lq=cri]');g.wait_for_timeout(300);print("RES",g.inner_text("#m table").replace("\n"," | "));g.click("[data-a=labB]");g.wait_for_selector("#labR");print("RES",g.inner_text("#labR").replace("\n"," "))

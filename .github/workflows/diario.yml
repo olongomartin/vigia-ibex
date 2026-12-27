@@ -13,4 +13,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - run: cd nuevo && python -u genera_lab.py && xz -9e -k sitio/lab.json && base64 -w 4000 sitio/lab.json.xz | sed 's/^/B64 /'
+      - run: python -u cors.py
