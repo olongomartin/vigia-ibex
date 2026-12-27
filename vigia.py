@@ -519,6 +519,48 @@ def cripto(df, nombre, ticker, btc=None):
                 bt=[[str(c.index[vale][0].year) + "-2020", tramo(c.index < "2021")], ["2021-" + str(c.index[-1].year), tramo(c.index >= "2021")]])
 
 
+def monedas(valores):
+    """Todas las criptos, en euros y en dólares. Devuelve (monedas, fallos)."""
+    sal, fallos, btc, btcu = [], [], None, None
+    for i, v in enumerate(valores):
+        t, nombre = v["ticker"].strip(), v["nombre"].strip()
+        if v["grupo"].strip() != "Cripto":
+            continue
+        try:
+            df = inventar(i) if DEMO else descargar(t, True)
+            k = cripto(df, nombre, t, btc)
+            btc = df.Close if t.startswith("BTC") else btc
+            sal.append(k)
+        except Exception as e:
+            fallos.append(f"{nombre} ({t}): {e}")
+            continue
+        try:            # lo mismo en dólares, con su propia serie: medias, récord y regla no son una simple conversión
+            dfu = df * (1.1 + .1 * np.sin(np.arange(len(df)) / 90)[:, None]) if DEMO else descargar(en_dolares(t), True)
+            u = cripto(dfu, nombre, t, btcu)
+            btcu = dfu.Close if t.startswith("BTC") else btcu
+            k["usd"] = {q: y for q, y in u.items() if q not in ("nombre", "ticker") and y != k[q]}
+        except Exception as e:
+            print(f"{nombre} en dólares: {e}")
+    return sal, fallos
+
+
+def renueva_criptos(ant, valores):
+    """Las criptos cierran cada día a medianoche UTC, también en fin de semana. Si falta el último cierre, rehace solo su parte."""
+    ayer = str((datetime.now(timezone.utc) - timedelta(days=1)).date())
+    viejas = {k["ticker"]: k for k in ant.get("criptos", [])}
+    if viejas and min(k["fecha"] for k in viejas.values()) >= ayer:
+        return False
+    nuevas, fallos = monedas(valores)
+    print("CRIPTO recalculadas", len(nuevas), sorted({k["fecha"] for k in nuevas}), fallos)
+    if not nuevas or not nuevas[0]["ticker"].startswith("BTC") or "usd" not in nuevas[0]:
+        return False            # sin Bitcoin no hay regla: se queda lo anterior y se reintenta a la hora siguiente
+    viejas.update({k["ticker"]: k for k in nuevas})
+    orden = [v["ticker"].strip() for v in valores]
+    ant["criptos"] = [viejas[t] for t in orden if t in viejas]
+    ant["genc"] = datetime.now(MADRID).isoformat(timespec="minutes")
+    return True
+
+
 def lee_productos():
     with open(DIR / "productos.csv", encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh, delimiter="|", quoting=csv.QUOTE_NONE))
@@ -701,6 +743,8 @@ def precios():
     ant = json.loads((DIR / "sitio/datos.json").read_text(encoding="utf-8"))
     if not escribe_precios(valores, {x["ticker"]: x.get("mon", "€") for x in ant["filas"]}):
         sys.exit("Faltan demasiados precios: no se publica nada")
+    if renueva_criptos(ant, valores):
+        (DIR / "sitio/datos.json").write_text(json.dumps(ant, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     escribe_noticias(valores)
 
 
@@ -856,26 +900,16 @@ def main():
     with open(DIR / "isin.csv", encoding="utf-8", newline="") as fh:
         isin = {x["ticker"]: x["isin"] for x in csv.DictReader(fh)}
     idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
-    filas, dss, fallos, criptos, btc, btcu, mer = [], {}, [], [], None, None, {m: {} for m in MERCADOS}
+    filas, dss, mer = [], {}, {m: {} for m in MERCADOS}
+    criptos, fallos = monedas(valores)
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
-        es_cripto = v["grupo"].strip() == "Cripto"
+        if v["grupo"].strip() == "Cripto":
+            continue
         try:
-            df = inventar(i) if DEMO else descargar(t, es_cripto, m)
+            df = inventar(i) if DEMO else descargar(t, False, m)
             if t.startswith("^"):
                 mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
-                continue
-            if es_cripto:
-                k = cripto(df, nombre, t, btc)
-                btc = df.Close if t.startswith("BTC") else btc
-                criptos.append(k)
-                try:            # lo mismo en dólares, con su propia serie: medias, récord y regla no son una simple conversión
-                    dfu = df * (1.1 + .1 * np.sin(np.arange(len(df)) / 90)[:, None]) if DEMO else descargar(en_dolares(t), True, m)
-                    u = cripto(dfu, nombre, t, btcu)
-                    btcu = dfu.Close if t.startswith("BTC") else btcu
-                    k["usd"] = {q: y for q, y in u.items() if q not in ("nombre", "ticker") and y != k[q]}
-                except Exception as e:
-                    print(f"{nombre} en dólares: {e}")
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d

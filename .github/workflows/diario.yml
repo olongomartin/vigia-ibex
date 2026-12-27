@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: "30 17 * * 1-5"         # Análisis tras el cierre: 18:30 (invierno) / 19:30 (verano) en Madrid
     - cron: "45 21 * * 1-5"         # Análisis tras el cierre de EE. UU.: 22:45 (invierno) / 23:45 (verano)
-    - cron: "20 7-23 * * 1-5"        # Un intento cada hora: precios y noticias, o el análisis si faltaba
+    - cron: "20 6-23 * * *"        # Un intento cada hora, también en fin de semana: precios, noticias y criptos, o el análisis si faltaba
   workflow_dispatch:
     inputs:
       solo_precios:
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Un fallo suelto de precios no manda correo: se reintenta a la hora siguiente
-    continue-on-error: ${{ github.event.schedule == '20 7-23 * * 1-5' }}
+    continue-on-error: ${{ github.event.schedule == '20 6-23 * * *' }}
     environment:
       name: github-pages
       url: ${{ steps.web.outputs.page_url }}
