@@ -472,7 +472,8 @@ def analizar(ticker, nombre, df):
 
 def regla_cripto(c, btc):
     """Dentro si cierra en su máximo de 55 días con Bitcoin sobre su media de 200; fuera si pierde el mínimo de 20 días o Bitcoin su media.
-    Elegida en la rama investigacion (criptos_reglas.py): recortó las caídas en 2017-2021 y en 2022-2026, también con otros plazos y costes."""
+    Elegida en la rama investigacion (criptos_reglas.py): recortó las caídas en 2017-2021 y en 2022-2026, también con otros plazos y costes.
+    En criptos_oficio.py y criptos_stop.py se probó lo que más usan otros (banda de 20 semanas, varios plazos, stop móvil, cruce 50/200): nada mejoró de forma estable."""
     sobre = (btc > btc.rolling(200).mean()).reindex(c.index, method="ffill").fillna(False)
     est = pd.Series(np.nan, c.index)
     est[c >= c.rolling(55).max()] = 1
@@ -484,6 +485,9 @@ def en_dolares(t):
     return t.replace("-EUR", "-USD")
 
 
+MUEVE_REF = .015      # con este movimiento medio al día o menos se pone la parte entera; igual que tamC() en la web
+
+
 def cripto(df, nombre, ticker, btc=None):
     """Moneda, sus medias y la regla de cripto. La prueba cobra un 0,6 % por cambio."""
     c = df.Close
@@ -491,9 +495,10 @@ def cripto(df, nombre, ticker, btc=None):
     if ticker.startswith("BTC"):
         btc = c
     q, sobre = regla_cripto(c, btc) if btc is not None else (c > c + 1, None)
-    dentro = q.astype(float).shift().fillna(0)
     r = c.pct_change().fillna(0)
-    est = (1 + r * dentro) * (1 - .006 * dentro.diff().abs().fillna(0)) - 1
+    # Tamaño fijado al entrar: menos cuanto más se mueve la moneda (criptos_tamano.py). Mejoró en los dos periodos y en las dos monedas
+    peso = (MUEVE_REF / r.abs().rolling(90).mean()).clip(upper=1).where(q & ~q.shift(fill_value=False)).ffill().where(q, 0).shift().fillna(0)
+    est = (1 + r * peso) * (1 - .006 * peso.diff().abs().fillna(0)) - 1
 
     def med(x):
         eq = (1 + x).cumprod()
