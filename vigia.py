@@ -329,6 +329,7 @@ def metodo(ds):
                    maximo=d.entrada)
         hoy = {k: next((i for i in range(3) if bool(e.iloc[-1 - i])), None) for k, e in ent.items()}
         ap = ent["apoyo"] & ~ent["apoyo"].shift().rolling(10, min_periods=1).max().fillna(0).astype(bool)
+        d["apoyo"] = ap
         res[t] = dict(l=[None if pd.isna(y) else round(float(y), 3 if C.iloc[-1] < 10 else 2) for y in m50.iloc[-260:]],
                       r=[i for i, y in enumerate(ap.iloc[-260:]) if y], t=[bool(c.iloc[-1]) for c in cond], e={k: i for k, i in hoy.items() if i is not None},
                       m50=round(float(m50.iloc[-1]), 3), mx=round(float(mx.iloc[-1]), 3))
@@ -524,6 +525,9 @@ def cripto(df, nombre, ticker, btc=None):
                 bt=[[str(c.index[vale][0].year) + "-2020", tramo(c.index < "2021")], ["2021-" + str(c.index[-1].year), tramo(c.index >= "2021")]])
 
 
+SERIES = {}          # cierres completos de cada cripto, para «Probar reglas»
+
+
 def monedas(valores):
     """Todas las criptos, en euros y en dólares. Devuelve (monedas, fallos)."""
     sal, fallos, btc, btcu = [], [], None, None
@@ -534,6 +538,7 @@ def monedas(valores):
         try:
             df = inventar(i) if DEMO else descargar(t, True)
             k = cripto(df, nombre, t, btc)
+            SERIES[t] = df.Close
             btc = df.Close if t.startswith("BTC") else btc
             sal.append(k)
         except Exception as e:
@@ -542,6 +547,7 @@ def monedas(valores):
         try:            # lo mismo en dólares, con su propia serie: medias, récord y regla no son una simple conversión
             dfu = df * (1.1 + .1 * np.sin(np.arange(len(df)) / 90)[:, None]) if DEMO else descargar(en_dolares(t), True)
             u = cripto(dfu, nombre, t, btcu)
+            SERIES[en_dolares(t)] = dfu.Close
             btcu = dfu.Close if t.startswith("BTC") else btcu
             k["usd"] = {q: y for q, y in u.items() if q not in ("nombre", "ticker") and y != k[q]}
         except Exception as e:
@@ -564,6 +570,70 @@ def renueva_criptos(ant, valores):
     ant["criptos"] = [viejas[t] for t in orden if t in viejas]
     ant["genc"] = datetime.now(MADRID).isoformat(timespec="minutes")
     return True
+
+
+LAB_DESDE, LAB_STOPS = "2014-01-01", (3, 4, 5, 6)
+
+
+def prueba_entradas(ds, indice):
+    """Qué pasó con cada recomendación pasada de un mercado: compra en la apertura siguiente, vende bajo su media de 200 o en el stop.
+    Cada fila: valor, tipo (0 ruptura, 1 rebote en la media de 50), fecha, pausa, índice sobre su media y, por cada stop, [resultado %, ventaja sobre la lista en esos días, días, abierta]."""
+    P = pd.DataFrame({t: d.Close for t, d in ds.items()}).sort_index()
+    lista = (1 + P.pct_change(fill_method=None).mean(axis=1).fillna(0)).cumprod()
+    ix = (indice.Close > indice.Close.rolling(200).mean()) if indice is not None else None
+    cc, cv, n, sal = CFG["coste_compra_pct"] / 100, CFG["coste_venta_pct"] / 100, CFG["maximo_sesiones"], []
+    for t, d in ds.items():
+        O, L, C, A, S, F = d.Open.values, d.Low.values, d.Close.values, d.atr.values, d.salida.values, d.index
+        E = lista.reindex(F).values
+        ev = [(int(k), 0) for k in np.flatnonzero(d.nueva.values)] + [(int(k), 1) for k in np.flatnonzero(d.apoyo.values)] if "apoyo" in d else [(int(k), 0) for k in np.flatnonzero(d.nueva.values)]
+        for k, tipo in sorted(ev):
+            if str(F[k].date()) < LAB_DESDE or k < n or k + 1 >= len(C) or not A[k] > 0:
+                continue
+            pausa = 0
+            if tipo == 0:
+                pv = C[k - n:k]
+                pausa = len(pv) - 1 - int(np.flatnonzero(pv == pv.max())[-1])
+                if C[k] / pv.max() > 1.05:       # ya lejos del nivel: la app no la enseña
+                    continue
+            res = []
+            for a in LAB_STOPS:
+                px, stop, fin, v = O[k + 1], O[k + 1] - a * A[k], len(C) - 1, None
+                for i in range(k + 1, len(C)):
+                    if i > k + 1 and S[i - 1]:
+                        fin, v = i, O[i]
+                        break
+                    if L[i] <= stop:
+                        fin, v = i, min(O[i], stop)
+                        break
+                r = ((v * (1 - cv) if v else C[-1]) / (px * (1 + cc)) - 1) * 100
+                res.append([round(float(r), 1), round(float(r - (E[fin] / E[k] - 1) * 100), 1), int((F[fin] - F[k]).days), int(v is None)])
+            b = ix[:F[k]].iloc[-1] if ix is not None and len(ix[:F[k]]) else True
+            sal.append([t, tipo, str(F[k].date()), pausa, int(b), res])
+    return sal
+
+
+def serie_lab(c):
+    """Cierres diarios seguidos de una cripto: [primer día, precios con 5 cifras]."""
+    c = c[c.index >= "2015-01-01"].asfreq("D").ffill()
+    return [str(c.index[0].date()), [float(f"{x:.5g}") for x in c]]
+
+
+def escribe_lab(dss=None, idx=None):
+    """Datos de «Probar reglas». Las criptos se renuevan cada día; las acciones, en el análisis completo."""
+    f = DIR / "sitio/lab.json"
+    try:
+        lab = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        lab = {}
+    if dss is not None:
+        lab["acc"] = {m: prueba_entradas(ds, idx.get(m)) for m, ds in dss.items()}
+    if SERIES:
+        lab["cri"] = {t: serie_lab(c) for t, c in SERIES.items()}
+    lab["hora"] = datetime.now(MADRID).isoformat(timespec="minutes")
+    if DEMO:
+        return lab
+    f.write_text(json.dumps(lab, separators=(",", ":")), encoding="utf-8")
+    print("LAB", {m: len(x) for m, x in lab.get("acc", {}).items()}, len(lab.get("cri", {})), f.stat().st_size // 1024, "KB")
 
 
 def lee_productos():
@@ -750,6 +820,7 @@ def precios():
         sys.exit("Faltan demasiados precios: no se publica nada")
     if renueva_criptos(ant, valores):
         (DIR / "sitio/datos.json").write_text(json.dumps(ant, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        escribe_lab()
     escribe_noticias(valores)
 
 
@@ -967,8 +1038,16 @@ def main():
             t, n = x.get("ticker") or x["t"], 35
             c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
             P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
+        datos["lab"] = escribe_lab(dss, idx)
         datos["precios"] = dict(hora=hoy.isoformat(timespec="minutes"), fx=cambio(), p=P, i=ses)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    if not DEMO:
+        try:
+            t0 = time.time()
+            escribe_lab(dss, idx)
+            print("LAB segundos", round(time.time() - t0))
+        except Exception as e:      # la app sigue con la prueba anterior
+            print(f"::warning::Probar reglas: {type(e).__name__} {e}")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
         (DIR / "demo.html").write_text(html.replace("url(letra/", "url(web/letra/"), encoding="utf-8")

@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p sitio
           curl -fsS --retry 3 "${APP_URL}datos.json?t=$(date +%s)" -o sitio/datos.json || rm -f sitio/datos.json
+          curl -fsS --retry 3 "${APP_URL}lab.json?t=$(date +%s)" -o sitio/lab.json || rm -f sitio/lab.json
           python vigia.py --toca
         env:
           EVENTO: ${{ github.event_name }}
