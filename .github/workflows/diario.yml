@@ -13,4 +13,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - run: cd nuevo && python -u genera_lab.py && cp sitio/lab.json ../lab.json && cd .. && git config user.name vigia && git config user.email actions@users.noreply.github.com && git add -f lab.json && git commit -qm "Datos de prueba" && git push
+      - run: cd nuevo && python -u genera_lab.py && xz -9e -k sitio/lab.json && base64 -w 4000 sitio/lab.json.xz | sed 's/^/B64 /'
