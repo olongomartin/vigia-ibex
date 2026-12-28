@@ -263,7 +263,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="12.1",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="12.2",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
@@ -307,17 +307,17 @@ let RS=null;const RSK=["global","es","us","uk","de","cripto"],dosT=x=>Array.isAr
 const rsOk=r=>r?.v==1&&!isNaN(new Date(r.gen))&&typeof r.datos=="string"&&RSK.every(k=>{const b=r.b?.[k];return b&&dosT(b.t)&&dosT(b.r)&&[b.pq,b.vi].every(v=>Array.isArray(v)&&v.every(z=>dosT(z.x)))&&b.pq.every(z=>Array.isArray(z.fu)&&z.fu.every(f=>dosT(f)&&/^https:\/\//.test(f[1])))});
 async function traeRS(){try{let r=INLINE?.resumenes;if(!INLINE){const q=await fetch("https://raw.githubusercontent.com/olongomartin/vigia-ibex/resumenes/resumenes.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store",signal:AbortSignal.timeout?.(8000)});if(!q.ok)throw 0;r=await q.json()}if(rsOk(r))RS=r}catch(e){}
  document.querySelectorAll("[data-rs]").forEach(e=>{e.innerHTML=tarRS(e.dataset.rs)})}
-const rsH=()=>(Date.now()-new Date(RS.gen))/36e5,rsNom=k=>k=="global"?L("General","Overall"):k=="cripto"?L("Cripto","Crypto"):MK()[k][0];
+const rsH=()=>(Date.now()-new Date(RS.gen))/36e5,rsNom=k=>k=="macro"?L("Macro y geopolítica","Macro and geopolitics"):k=="global"?L("General","Overall"):k=="cripto"?L("Cripto","Crypto"):MK()[k][0];
 // ¿Hay una sesión posterior a los datos con los que se escribió? Cripto y general no cierran: ahí cuenta la edad
 const rsViejo=k=>{const p=D.mer[k]&&V?.p?.[D.mer[k].indice.t];return p?new Date(p[1]+"T"+p[2])-new Date(RS.datos.slice(0,16))>36e5:rsH()>16};
 const rsAv=k=>rsViejo(k)?D.mer[k]?L("Ya hay precios posteriores: este resumen no los tiene en cuenta.","There are newer prices: this summary doesn't include them."):L(`Escrito ${hace(RS.gen)}: puede haber cambiado.`,`Written ${hace(RS.gen)}: things may have changed.`):"";
 const hueRS=k=>`<div data-rs="${k}">${tarRS(k)}</div>`;
 function tarRS(k){if(!RS||rsH()>168)return D.mer[k]?iaB("mercado"):"";const b=RS.b[k],i=en()?1:0;
  return`<button class="c rsm" data-a="rsm" data-k="${k}"><span class="n"><span aria-hidden="true">✦</span> ${L("Resumen de Claude","Claude's summary")} · ${rsNom(k)} · ${hace(RS.gen)}</span><b>${esc(b.t[i])}</b><span class="rsr">${esc(b.r[i])}</span>${rsViejo(k)?`<span class="n">${D.mer[k]?L("Anterior a los últimos precios.","Older than the latest prices."):rsAv(k)}</span>`:""}<span class="n">${L("Por qué y qué vigilar","Why, and what to watch")} ›</span></button>`}
-function abreRS(k){if(!RS)return;const b=RS.b[k],i=en()?1:0,xs=["global",...mks(),"cripto"];
+function abreRS(k){if(!RS)return;const b=RS.b[k],i=en()?1:0,xs=["global","macro",...mks(),"cripto"].filter(q=>RS.b[q]);
  abre(`${volver(L("Volver","Back"))}</div><h1>${L("Resumen del mercado","Market summary")}</h1><div class="f" id="rsf">${xs.map(q=>`<button data-a="rsm" data-k="${q}" aria-pressed="${q==k}">${rsNom(q)}</button>`).join("")}</div>
  <h2 style="margin-top:14px">${esc(b.t[i])}</h2><p>${esc(b.r[i])}</p>${rsViejo(k)?`<div class="av">${rsAv(k)}</div>`:""}
- <h2>${L("Por qué","Why")}</h2><div class="c rsl">${b.pq.map(z=>`<p>${esc(z.x[i])}<br><span class="n">${z.fu.length?z.fu.map(f=>`<a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a>`).join(" · "):L("Interpretación, sin fuente","Interpretation, no source")}</span></p>`).join("")}</div>
+ <h2>${k=="macro"?L("Claves y cómo pueden afectar","Key points and how they may matter"):L("Por qué","Why")}</h2><div class="c rsl">${b.pq.map(z=>`<p>${esc(z.x[i])}<br><span class="n">${z.fu.length?z.fu.map(f=>`<a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a>`).join(" · "):L("Interpretación, sin fuente","Interpretation, no source")}</span></p>`).join("")}</div>
  <h2>${L("Qué vigilar","What to watch")}</h2><div class="c rsl">${b.vi.map(z=>`<p>${z.f?`<b>${fe(z.f)}</b> · `:""}${esc(z.x[i])}</p>`).join("")}</div>
  <button class="iab" data-ia="mercado" data-iat=""><span aria-hidden="true">✦</span>${L("Preguntar más a la IA","Ask the AI more")}</button>
  <p class="n">${L(`Lo escribe Claude solo, dos veces al día de lunes a viernes. Este es del ${cuando(RS.gen)}, con precios de las ${RS.datos.slice(11,16)} (Madrid). Puede equivocarse: comprueba la fuente. No conoce tu cartera ni te dice qué comprar.`,`Claude writes it on its own, twice a day from Monday to Friday. This one is from ${cuando(RS.gen)}, with prices from ${RS.datos.slice(11,16)} (Madrid). It can be wrong: check the source. It doesn't know your portfolio or tell you what to buy.`)}</p>`);

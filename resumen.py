@@ -8,11 +8,12 @@
   python3 resumen.py --telegram            (GitHub, resumen.yml) manda la versión corta del resumen de hoy
 
 Es público: nunca lleva posiciones, importes ni favoritos de nadie. Formato del fichero (todo texto va en [español, inglés]):
-{"b": {"global": B, "es": B, "us": B, "uk": B, "de": B, "cripto": B}}
+{"b": {"global": B, "macro": B, "es": B, "us": B, "uk": B, "de": B, "cripto": B}}
 B = {"t": [es, en],                          titular, hasta 80 letras
      "r": [es, en],                          qué ha pasado, hasta 330 letras
      "pq": [{"x": [es, en], "fu": [[medio, enlace https]]}],        por qué: de 1 a 3; sin fuente, "fu": [] y la app lo marca como interpretación
      "vi": [{"x": [es, en], "f": "AAAA-MM-DD" o null}]}             qué vigilar: de 1 a 3
+En «macro» (geopolítica, guerras, petróleo, tipos, inflación, comercio), «pq» lleva de 3 a 5 claves, una por tema: qué pasa y cómo puede afectar a los mercados
 """
 import json, os, re, subprocess, sys, urllib.parse, urllib.request
 from datetime import date, datetime
@@ -20,7 +21,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 DIR, MADRID = Path(__file__).parent, ZoneInfo("Europe/Madrid")
-BLOQUES = ["global", "es", "us", "uk", "de", "cripto"]
+BLOQUES = ["global", "macro", "es", "us", "uk", "de", "cripto"]
 # La app no aconseja comprar ni vender
 CONSEJO = r"\b(?:compra|vende|compre|venda|deberías? (?:comprar|vender)|recomendamos|aconsejamos|buen momento para (?:comprar|vender|entrar)|oportunidad de compra|you should (?:buy|sell)|we recommend|good time to (?:buy|sell)|buying opportunity|(?:buy|sell) now)\b"
 
@@ -47,7 +48,7 @@ def cambios(x, p):
     return r
 
 
-MATERIAS = [("Petróleo Brent", "BZ=F", "$"), ("Gas europeo (TTF)", "TTF=F", "€"), ("Oro", "GC=F", "$"), ("Plata", "SI=F", "$"), ("Cobre", "HG=F", "$")]
+MATERIAS = [("Petróleo Brent", "BZ=F", "$/barril"), ("Gas europeo (TTF)", "TTF=F", "€/MWh"), ("Oro", "GC=F", "$/onza"), ("Plata", "SI=F", "$/onza"), ("Cobre", "HG=F", "$/libra")]
 
 
 def materias():
@@ -125,8 +126,9 @@ def revisa(o, ent):
         txt(k + ".t", z["t"], 80)
         txt(k + ".r", z["r"], 330)
         for c in ("pq", "vi"):
-            if not isinstance(z[c], list) or not 1 <= len(z[c]) <= 3:
-                mal.append(f"{k}.{c}: de 1 a 3 puntos")
+            a, b_ = (3, 5) if (k, c) == ("macro", "pq") else (1, 3)
+            if not isinstance(z[c], list) or not a <= len(z[c]) <= b_:
+                mal.append(f"{k}.{c}: de {a} a {b_} puntos")
                 continue
             for i, y in enumerate(z[c]):
                 q = f"{k}.{c}.{i}"
@@ -181,8 +183,10 @@ def corto(o, ent):
     dia = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][d.weekday()]
     num = lambda x, k: f"{x:,.{k}f}".replace(",", "·").replace(".", ",").replace("·", ".")
     pct = lambda x: f"{x:+.1f} %".replace(".", ",").replace("-", "−")
-    pre = lambda x: f"{x['nombre']}: {num(x['precio'], 0 if x['precio'] >= 1000 else 2)} {x['mon']} ({pct(x['dia'])})"
+    pre = lambda x: f"{x['nombre']}: {num(x['precio'], 0 if x['precio'] >= 1000 else 2)} {x['mon']} ({pct(x['dia'])}" + (f", el {date.fromisoformat(x['sesion']):%d/%m}" if x["sesion"] < ent["hora"][:10] else "") + ")"
     par = [f"☀️ Mercados · {dia} {d:%d/%m}", b["global"]["t"][0] + "\n" + b["global"]["r"][0], "\n".join(f"{e} {b[k]['t'][0]}" for k, e in BAND.items())]
+    if "macro" in b:
+        par.insert(2, "🌍 Macro y geopolítica · " + b["macro"]["t"][0] + "\n" + "\n".join("• " + z["x"][0] for z in b["macro"]["pq"]))
     top = ent.get("top") or {}
     for k, t in (("suben", "📈 Mayores subidas"), ("bajan", "📉 Mayores bajadas")):
         if top.get(k):
@@ -190,7 +194,7 @@ def corto(o, ent):
     par.append("₿ Cripto · " + b["cripto"]["t"][0] + "\n" + "\n".join(pre(x) for x in ent["criptos"][:4] if "dia" in x))
     if ent.get("materias"):
         par.append("🛢 Materias primas (futuros)\n" + "\n".join(pre(x) for x in ent["materias"]))
-    return "\n\n".join(par + [f"Escrito por Claude con datos de las {o['datos'][11:16]} de Madrid. Puede equivocarse. Causas y qué vigilar, en la app:\n" + os.getenv("APP_URL", "")])
+    return "\n\n".join(par + [f"Textos de Claude, con datos de las {o['datos'][11:16]}; precios de las {ent['hora'][11:16]} (Madrid). Puede equivocarse. Causas y qué vigilar, en la app:\n" + os.getenv("APP_URL", "")])
 
 
 def telegram():
