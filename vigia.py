@@ -689,6 +689,61 @@ def escribe_lab(dss=None, idx=None):
     print("LAB", {m: len(x) for m, x in lab.get("acc", {}).items()}, len(lab.get("cri", {})), f.stat().st_size // 1024, "KB")
 
 
+LARGO = {}
+
+
+def por_meses(c, salto=None):
+    """Un cierre al mes: {d: primer mes, c: precios}. Con salto, empieza tras el último cambio imposible, que es un fallo del dato."""
+    c = c.dropna()
+    c = c[c > 0]
+    c = c.groupby(c.index.to_period("M")).last()
+    if salto and len(c) > 1:
+        r = c / c.shift()
+        malos = r.index[(r > salto) | (r < 1 / salto)]
+        if len(malos):
+            c = c[malos[-1]:]
+    if len(c) < 14:
+        return None
+    c = c.reindex(pd.period_range(c.index[0], c.index[-1], freq="M")).ffill()
+    return dict(d=str(c.index[0]), c=[float(f"{x:.4g}") if x < 1000 else round(float(x), 1) for x in c])
+
+
+def escribe_max(tickers):
+    """Cotización desde que hay datos, para el botón MÁX. Se renueva cada semana y la app la pide solo si se usa."""
+    f, t0, hoy = DIR / "sitio/max.json", time.time(), datetime.now(MADRID).date()
+    try:
+        m = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        m = {}
+    for t, c in LARGO.items():
+        q = por_meses(c)
+        if q:
+            m[t] = dict(q, h=str(hoy))
+    fallos = 0
+    if not DEMO:
+        import yfinance as yf
+        for t in tickers:
+            if t in m and (hoy - pd.Timestamp(m[t]["h"]).date()).days < 7 or time.time() - t0 > 240:
+                continue
+            try:
+                tk = yf.Ticker(t)
+                c = tk.history(period="max", interval="1mo", auto_adjust=False)["Close"]
+                c.index = pd.DatetimeIndex([str(x.date()) for x in c.index])
+                q = por_meses(c / (100 if (tk.history_metadata or {}).get("currency") == "GBp" else 1), None if t.startswith("^") else 40 if t.endswith(("-EUR", "-USD")) else 2.9)
+                if q:
+                    m[t] = dict(q, h=str(hoy))
+            except Exception as e:
+                fallos += 1
+                print(f"histórico {t}: {type(e).__name__}")
+    else:
+        for i, t in enumerate(tickers):
+            m[t] = dict(por_meses(inventar(i).Close if i % 9 else inventar(i).Close.iloc[-900:]), h=str(hoy))
+        return m
+    m = {t: q for t, q in m.items() if (hoy - pd.Timestamp(q["h"]).date()).days < 60}
+    f.write_text(json.dumps(m, separators=(",", ":")), encoding="utf-8")
+    print("MAX", len(m), "fallos", fallos, "segundos", round(time.time() - t0), f.stat().st_size // 1024, "KB")
+
+
 def lee_productos():
     with open(DIR / "productos.csv", encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh, delimiter="|", quoting=csv.QUOTE_NONE))
@@ -759,6 +814,7 @@ def productos(fallos):
             if p.get("historico") and not DEMO:
                 c, propio = empalma(c, [yf_historico(t).Close for t in p["historico"].split()])
             x = producto(p, c)
+            LARGO[p["ticker"]] = c
             if DEMO and p["clase"] == "etf" and i % 4 == 0:
                 inventa_div(p["ticker"], x["cierre"], 4)
             dv = dividendos(p["ticker"], x["cierre"], pd.Timestamp(datetime.now(MADRID).date()))
@@ -1128,6 +1184,10 @@ def main():
             c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
             P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
         datos["lab"] = escribe_lab(dss, idx)
+        datos["max"] = escribe_max([x["ticker"] for x in filas + criptos] + [en_dolares(k["ticker"]) for k in criptos] + [d["indice"]["t"] for d in mer.values() if "indice" in d])
+        for x in filas + criptos + [dict(k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [d["indice"] | {"ticker": d["indice"]["t"]} for d in mer.values() if "indice" in d]:      # que el dato inventado acabe en el precio de hoy
+            z = datos["max"][x["ticker"]]
+            z["c"] = [float(f"{y * x['cierre'] / z['c'][-1]:.4g}") for y in z["c"]]
         datos["precios"] = dict(hora=hoy.isoformat(timespec="minutes"), fx=cambio(), p=P, i=ses)
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if not DEMO:
@@ -1137,6 +1197,10 @@ def main():
             print("LAB segundos", round(time.time() - t0))
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Probar reglas: {type(e).__name__} {e}")
+        try:
+            escribe_max([d["indice"]["t"] for d in mer.values() if "indice" in d] + [x["ticker"] for x in filas] + [z for k in criptos for z in (k["ticker"], en_dolares(k["ticker"]))])
+        except Exception as e:      # la app sigue con la prueba anterior
+            print(f"::warning::Histórico largo: {type(e).__name__} {e}")
     if DEMO:
         html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
         (DIR / "demo.html").write_text(html.replace("url(letra/", "url(web/letra/"), encoding="utf-8")
