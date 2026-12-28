@@ -47,8 +47,28 @@ def cambios(x, p):
     return r
 
 
+MATERIAS = [("Petróleo Brent", "BZ=F", "$"), ("Gas europeo (TTF)", "TTF=F", "€"), ("Oro", "GC=F", "$"), ("Plata", "SI=F", "$"), ("Cobre", "HG=F", "$")]
+
+
+def materias():
+    """Futuros de materias primas: último precio frente al cierre anterior. Lo que falle no sale."""
+    sal = []
+    try:
+        import yfinance as yf
+    except ImportError:
+        return sal
+    for nombre, t, mon in MATERIAS:
+        try:
+            c = yf.Ticker(t).history(period="1mo").Close.dropna()
+            q = lambda n: round((float(c.iloc[-1]) / float(c.iloc[-1 - n]) - 1) * 100, 2)
+            sal.append(dict(nombre=nombre, mon=mon, precio=round(float(c.iloc[-1]), 2), sesion=str(c.index[-1].date()), dia=q(1), semana=q(5)))
+        except Exception as e:
+            print(f"::warning::{nombre}: {type(e).__name__}")
+    return sal
+
+
 def entrada(d, v, nt):
-    p, mer = (v or {}).get("p", {}), {}
+    p, mer, todos = (v or {}).get("p", {}), {}, []
     for m, z in d["mer"].items():
         ix, xs = z["indice"], []
         fs = z.get("f") or ix["f"]
@@ -57,6 +77,7 @@ def entrada(d, v, nt):
                 y = cambios({"f": x.get("f") or fs[-len(x["c"]):], **{k: x[k] for k in ("c", "cierre", "fecha")}}, p.get(x["ticker"]))
                 if "dia" in y:
                     xs.append((y["dia"], x["nombre"], y["sesion"], x))
+        todos += [(x[0], x[1], m, x[2]) for x in xs]
         ses = max((x[2] for x in xs), default=None)
         xs = sorted((x for x in xs if x[2] == ses), key=lambda x: x[0])
         n = lambda q: [f"{x[1]} {x[0]:+.1f} %" for x in q]
@@ -68,7 +89,11 @@ def entrada(d, v, nt):
     cr = [dict(nombre=k["nombre"], mon="$" if "usd" in k else "€", **cambios({"f": k["f"][-len((k.get("usd") or k)["c"]):], **{q: (k.get("usd") or k).get(q, k[q]) for q in ("c", "cierre", "fecha")}},
                p.get(k["ticker"].replace("-EUR", "-USD") if "usd" in k else k["ticker"]))) for k in d["criptos"][:8] if (k.get("usd") or k).get("c")]
     t = lambda xs, n: [dict(titular=x["t"], medio=x["s"], fecha=x["f"], tema=x["tema"], enlace=x["u"]) for x in (xs or [])[:n]]
-    return dict(hora=max(d["gen"], (v or {}).get("hora") or ""), mercados=mer, criptos=cr, titulares_es=t((nt or {}).get("n"), 40), titulares_en=t((nt or {}).get("en"), 40))
+    # Los que más se mueven de los cuatro mercados juntos, todos de la misma sesión: la más reciente
+    ult = max((x[3] for x in todos), default=None)
+    todos = sorted(x[:3] for x in todos if x[3] == ult)
+    top = dict(sesion=ult, suben=[x for x in todos[::-1][:5] if x[0] > 0], bajan=[x for x in todos[:5] if x[0] < 0])
+    return dict(hora=max(d["gen"], (v or {}).get("hora") or ""), mercados=mer, top=top, criptos=cr, materias=materias(), titulares_es=t((nt or {}).get("n"), 40), titulares_en=t((nt or {}).get("en"), 40))
 
 
 def revisa(o, ent):
@@ -147,20 +172,32 @@ def de_manana(gen):
     return d.date() if d.hour < 12 and d.weekday() < 5 else None
 
 
-def corto(o):
-    """Muy alto nivel: lo general y una línea por mercado."""
+BAND = {"es": "🇪🇸", "us": "🇺🇸", "uk": "🇬🇧", "de": "🇩🇪"}
+
+
+def corto(o, ent):
+    """Muy alto nivel: lo general, una línea por mercado, los que más se mueven, cripto y materias primas."""
     b, d = o["b"], datetime.fromisoformat(o["gen"])
     dia = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][d.weekday()]
-    nom = [("es", "🇪🇸"), ("us", "🇺🇸"), ("uk", "🇬🇧"), ("de", "🇩🇪"), ("cripto", "₿")]
-    return "\n\n".join([f"☀️ Mercados · {dia} {d:%d/%m}", b["global"]["t"][0] + "\n" + b["global"]["r"][0],
-                        "\n".join(f"{e} {b[k]['t'][0]}" for k, e in nom), f"Escrito por Claude con datos de las {o['datos'][11:16]} de Madrid. Puede equivocarse. Causas y qué vigilar, en la app:\n" + os.getenv("APP_URL", "")])
+    num = lambda x, k: f"{x:,.{k}f}".replace(",", "·").replace(".", ",").replace("·", ".")
+    pct = lambda x: f"{x:+.1f} %".replace(".", ",").replace("-", "−")
+    pre = lambda x: f"{x['nombre']}: {num(x['precio'], 0 if x['precio'] >= 1000 else 2)} {x['mon']} ({pct(x['dia'])})"
+    par = [f"☀️ Mercados · {dia} {d:%d/%m}", b["global"]["t"][0] + "\n" + b["global"]["r"][0], "\n".join(f"{e} {b[k]['t'][0]}" for k, e in BAND.items())]
+    top = ent.get("top") or {}
+    for k, t in (("suben", "📈 Mayores subidas"), ("bajan", "📉 Mayores bajadas")):
+        if top.get(k):
+            par.append(f"{t} · sesión del {date.fromisoformat(top['sesion']):%d/%m}\n" + "\n".join(f"{i}. {BAND[m]} {n} {pct(v)}" for i, (v, n, m) in enumerate(top[k], 1)))
+    par.append("₿ Cripto · " + b["cripto"]["t"][0] + "\n" + "\n".join(pre(x) for x in ent["criptos"][:4] if "dia" in x))
+    if ent.get("materias"):
+        par.append("🛢 Materias primas (futuros)\n" + "\n".join(pre(x) for x in ent["materias"]))
+    return "\n\n".join(par + [f"Escrito por Claude con datos de las {o['datos'][11:16]} de Madrid. Puede equivocarse. Causas y qué vigilar, en la app:\n" + os.getenv("APP_URL", "")])
 
 
 def telegram():
     o = publicado()
     if not o or datetime.fromisoformat(o["gen"]).astimezone(MADRID).date() != datetime.now(MADRID).date():
         sys.exit("No hay resumen de hoy: no se manda nada")
-    cuerpo = urllib.parse.urlencode(dict(chat_id=os.environ["TELEGRAM_CHAT_ID"], text=corto(o), disable_web_page_preview="true")).encode()
+    cuerpo = urllib.parse.urlencode(dict(chat_id=os.environ["TELEGRAM_CHAT_ID"], text=corto(o, leer()), disable_web_page_preview="true")).encode()
     try:
         urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_TOKEN']}/sendMessage", cuerpo, timeout=30).read()
     except Exception as e:      # sin mostrar la URL: contiene el token
