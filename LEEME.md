@@ -17,6 +17,16 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 
 **Resumen de la mañana:** al publicar el primer resumen de cada mañana, de lunes a viernes, `resumen.py` lanza `resumen.yml`, que manda la versión corta por Telegram.
 
+## Publicar y volver atrás
+
+1. Todo lo que se sube a `main` aparece solo en `/vigia-ibex/pruebas/`, con una copia aparte de tu cartera.
+2. Para que llegue a todos: Actions > **publicar** > Run workflow, con la versión vacía. Antes pasa las pruebas de `tests/`; si fallan, no se publica.
+3. Para volver atrás: lo mismo, escribiendo la versión, por ejemplo `v13.1`.
+
+La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambio en `valores.csv` o `productos.csv` también necesita publicarse.
+
+**Precios raros:** si uno cambia más de un 35 % (50 % en cripto) frente al último cierre, se publica marcado y la app avisa a quien lo tenga. Si son muchos a la vez, o falta más del 30 % de un mercado, se queda lo anterior. Si has quitado muchos valores a propósito, ejecuta una vez con `FORZAR=1`.
+
 ## Cambios
 
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.

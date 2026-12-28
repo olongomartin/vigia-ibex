@@ -1,6 +1,7 @@
 """Vigía IBEX: calcula señales y backtest y prepara la web en sitio/. No envía órdenes.
 Uso: python vigia.py          datos reales de Yahoo Finance
      python vigia.py --precios   solo últimos precios, durante la sesión
+     python vigia.py --pruebas CARPETA   monta esa versión de la app en sitio/pruebas
      python vigia.py --demo   precios inventados, sin conexión ni avisos"""
 import csv, hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -860,14 +861,14 @@ def resumen_indice(df, nombre, ticker):
                 f=[str(x.date()) for x in n.index], c=[round(float(x), 1) for x in n.Close])
 
 
-def montar_web():
+def montar_web(origen=DIR / "web", destino=DIR / "sitio"):
     """Copia la app a sitio/ con su versión: la huella del código, para que el móvil sepa si está anticuado."""
-    shutil.copytree(DIR / "web", DIR / "sitio", dirs_exist_ok=True)
-    html = (DIR / "web/index.html").read_text(encoding="utf-8")
+    shutil.copytree(origen, destino, dirs_exist_ok=True)
+    html = (origen / "index.html").read_text(encoding="utf-8")
     v = hashlib.sha256(html.encode()).hexdigest()[:7]
     assert html.count("__HUELLA__") == 1
-    (DIR / "sitio/index.html").write_text(html.replace("__HUELLA__", v), encoding="utf-8")
-    (DIR / "sitio/version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
+    (destino / "index.html").write_text(html.replace("__HUELLA__", v), encoding="utf-8")
+    (destino / "version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
 
 
 def guardar_noticias(valores):
@@ -923,7 +924,34 @@ def cambio():
     return {"€": 1, **{k: round(float(yf.Ticker(t).history(period="5d").Close.dropna().iloc[-1]), 5) for k, t in (("$", "EURUSD=X"), ("£", "EURGBP=X"))}}
 
 
-def escribe_precios(valores, moneda):
+SALTO, SALTO_CRIPTO = .35, .5
+
+
+def ultimos_cierres(datos):
+    """{ticker: último cierre} de acciones, ETFs y criptos del análisis publicado."""
+    c = {x["ticker"]: x["cierre"] for x in datos.get("filas", []) + datos.get("criptos", []) + datos.get("prods", []) if x.get("cierre")}
+    c.update({en_dolares(k["ticker"]): k["usd"]["cierre"] for k in datos.get("criptos", []) if (k.get("usd") or {}).get("cierre")})
+    return c
+
+
+def precios_raros(p, cierres):
+    """Tickers con un salto enorme frente al último cierre: error de la fuente o división de acciones. Se publican marcados."""
+    r = []
+    for t, (v, *_) in p.items():
+        c = cierres.get(t)
+        if not v > 0 or c and abs(v / c - 1) > (SALTO_CRIPTO if "-" in t and t.endswith(("-EUR", "-USD")) else SALTO):
+            r.append(t)
+    return r
+
+
+def completo(filas, previo, minimo=.7):
+    """¿Hay bastantes valores para sustituir el análisis publicado? Con menos del 70 % por mercado se deja el anterior."""
+    n = lambda xs, m: sum(x.get("mer") == m for x in xs)
+    ant = (previo or {}).get("filas") or []
+    return [m for m in {x.get("mer") for x in ant} if n(filas, m) < minimo * n(ant, m)]
+
+
+def escribe_precios(valores, moneda, cierres=None):
     """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
     import yfinance as yf
     tks = [v["ticker"].strip() for v in valores] + [p["ticker"] for p in lee_productos() if p["clase"] == "etf"]
@@ -943,8 +971,14 @@ def escribe_precios(valores, moneda):
     print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
     if len(p) < len(tks) / 2:
         return False
+    rar = precios_raros(p, cierres or {})
+    if rar:
+        print("::warning::Precios por confirmar: " + ", ".join(rar))
+    if len(rar) > max(5, len(p) * .1):      # tantos a la vez no es el mercado, es la fuente
+        print("::warning::Demasiados precios raros: se deja lo publicado")
+        return False
     hora = datetime.now(MADRID).isoformat(timespec="minutes")
-    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p, i=ses), separators=(",", ":")), encoding="utf-8")
+    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p, i=ses, raros=rar), separators=(",", ":")), encoding="utf-8")
     return True
 
 
@@ -953,7 +987,7 @@ def precios():
         valores = list(csv.DictReader(fh))
     montar_web()
     ant = json.loads((DIR / "sitio/datos.json").read_text(encoding="utf-8"))
-    if not escribe_precios(valores, {x["ticker"]: x.get("mon", "€") for x in ant["filas"]}):
+    if not escribe_precios(valores, {x["ticker"]: x.get("mon", "€") for x in ant["filas"]}, ultimos_cierres(ant)):
         sys.exit("Faltan demasiados precios: no se publica nada")
     if renueva_criptos(ant, valores):
         (DIR / "sitio/datos.json").write_text(json.dumps(ant, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1160,6 +1194,16 @@ def main():
     if "es" not in dss:
         telegram("⚠️ Vigía: hoy no se ha podido descargar ningún valor.")
         sys.exit("Sin datos:\n" + "\n".join(fallos))
+    if not DEMO:
+        try:
+            previo = json.loads((DIR / "sitio/datos.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            previo = {}
+        faltan = completo(filas, previo)
+        if faltan and os.getenv("FORZAR") != "1":
+            if datetime.now(MADRID).hour in (8, 19, 23):       # se reintenta cada hora: que no avise en todas
+                telegram(f"⚠️ Vigía: faltan demasiados valores ({', '.join(sorted(faltan))}). Se queda publicado el análisis anterior.")
+            sys.exit("Análisis incompleto, no se publica:\n" + "\n".join(fallos))
     hoy = datetime.now(MADRID)
     fund = fundamentales([x["ticker"] for x in filas])
     vivo = {m: dict(ipc=[prev[m]["ipc"][0], "2026-11"], tipo=[prev[m]["tipo"], "2026-12-23"]) for m in MERCADOS} if DEMO else macro.ultimos()
@@ -1244,7 +1288,7 @@ def main():
         (DIR / "sitio/datos.json").write_text(js, encoding="utf-8")
         escribe_noticias(valores)
         try:
-            escribe_precios(valores, MONEDA)
+            escribe_precios(valores, MONEDA, ultimos_cierres(datos))
         except Exception as e:      # el análisis se publica igual
             print(f"::warning::Precios: {type(e).__name__}")
         avisa_caidas(datos)
@@ -1299,4 +1343,4 @@ def main():
 
 
 if __name__ == "__main__":
-    toca() if "--toca" in sys.argv else precios() if "--precios" in sys.argv else main()
+    montar_web(Path(sys.argv[2]), DIR / "sitio/pruebas") if "--pruebas" in sys.argv else toca() if "--toca" in sys.argv else precios() if "--precios" in sys.argv else main()

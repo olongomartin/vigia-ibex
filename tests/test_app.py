@@ -1,0 +1,180 @@
+"""La app en un móvil simulado, con precios inventados. Antes: python vigia.py --demo"""
+import functools, http.server, json, re, shutil, sys, threading
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+R = Path(__file__).parent.parent
+sys.path.insert(0, str(R))
+import vigia
+
+OP = dict(cla="accion", mer="es", mon="€", fx=1, id="a1", t="SAN.MC", nombre="Santander", tipo="real", plat="tr", fecha="2026-11-02", n=10, ent=5, stop=4.5, obj=None, cierre=None)
+VIEJA = dict(v=1, idioma="es", cambios=2, fav=["SAN.MC"], ops=[OP, dict(OP, id="a2", t="BBVA.MC", nombre="BBVA")])      # formato anterior a la 12.4
+OBJ = dict(vigia="objetivo", v=1, fecha="2026-12-28", resumen="Prueba <b>x</b>", anios=5, caida=50, uso="activa", tamano=dict(euros=5000, meses=24), ahorro_dentro=False,
+           fuera=[dict(tipo="jubilacion", nombre="<img src=x onerror=window.MALO=1>", anios=17)], reparto=dict(nuc=55, seg=5, acc=20, otr=20), plazos=dict(largo=80, medio=10, corto=10),
+           corto=dict(operaciones=2, perdida=10), limites=dict(valor=10, sector=25, perdida_compra=1, perdida_total=5), evitar_sectores=[], mercados=["es"], cripto=True, reglas=["Una <i>regla</i>"])
+
+
+@pytest.fixture(scope="session")
+def web(tmp_path_factory):
+    """Un sitio como el publicado: la app, /pruebas/ y los datos inventados."""
+    raiz = tmp_path_factory.mktemp("w"); s = raiz / "vigia-ibex"
+    vigia.montar_web(R / "web", s); vigia.montar_web(R / "web", s / "pruebas")
+    d = json.loads(re.search(r"const INLINE=(\{.*\});\n", (R / "demo.html").read_text(encoding="utf-8")).group(1))
+    for k in ("precios", "noticias", "caidas", "lab", "max"):
+        (s / f"{k}.json").write_text(json.dumps(d.pop(k)), encoding="utf-8")
+    d["demo"] = False
+    (s / "datos.json").write_text(json.dumps(d), encoding="utf-8")
+
+    class H(http.server.SimpleHTTPRequestHandler):
+        log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(raiz)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://localhost:{srv.server_port}/vigia-ibex/", s
+    srv.shutdown()
+
+
+@pytest.fixture(scope="session")
+def nav():
+    with sync_playwright() as p:
+        b = p.chromium.launch(); yield b; b.close()
+
+
+@pytest.fixture
+def abre(nav, web):
+    cs, err = [], []
+
+    def f(guardado=None, ruta="", clave="vigia"):
+        c = nav.new_context(viewport=dict(width=390, height=844), is_mobile=True, has_touch=True, locale="es-ES"); cs.append(c)
+        c.route(lambda u: "localhost" not in u, lambda r: r.abort())
+        g = c.new_page(); g.on("pageerror", lambda e: err.append(str(e))); g.on("dialog", lambda d: d.accept())
+        if guardado is not None:
+            g.goto(web[0] + "manifest.json"); g.evaluate("([k,v])=>localStorage.setItem(k,v)", [clave, guardado if isinstance(guardado, str) else json.dumps(guardado)])
+        g.goto(web[0] + ruta); g.wait_for_selector("nav:not([hidden])", timeout=20000)
+        return g
+    yield f
+    [c.close() for c in cs]
+    assert err == []
+
+
+def texto(g):
+    return g.inner_text("#m")
+
+
+def perfil(g, k):
+    g.evaluate("k=>{vista='perfil';pf=k;pinta()}", k)
+
+
+@pytest.mark.parametrize("idioma", ["es", "en"])
+@pytest.mark.parametrize("mod", ["completo", "sencillo"])
+def test_todas_las_pantallas(abre, idioma, mod):
+    g = abre(dict(VIEJA, idioma=idioma, mod=mod))
+    for v in g.evaluate("[...document.querySelectorAll('nav button:not([hidden])')].map(b=>b.dataset.v)") + ["guia", "perfil"]:
+        g.evaluate("v=>{vista=v;pf=null;pinta()}", v)
+        assert len(texto(g)) > 80 and g.locator("[data-a=recarga]").count() == 0, v
+        assert g.evaluate("document.documentElement.scrollWidth") <= 390, v
+    for k in g.evaluate("Object.keys(PF())"):
+        perfil(g, k)
+        assert g.locator("[data-a=recarga]").count() == 0, k
+    for m in ("bolsa", "fondos", "etfs", "cripto", "favs"):
+        g.evaluate("m=>{vista='hoy';pf=null;mvista=m;pinta()}", m)
+        assert g.locator("[data-a=recarga]").count() == 0, m
+
+
+def test_copia_antigua_se_lee_entera(abre):
+    g = abre(VIEJA)
+    assert g.evaluate("[S.ops.length,S.mod,S.fuera.length,S.vol]") == [2, "completo", 0, None]
+    assert g.evaluate("JSON.stringify(sanear(JSON.parse(JSON.stringify(S))))==JSON.stringify(S)")
+
+
+def test_operacion_dañada_se_aparta(abre):
+    g = abre(dict(VIEJA, ops=[OP, dict(OP, id="a2", n="diez"), None]))
+    assert g.evaluate("S.ops.length") == 1
+    assert "apartado" in texto(g)
+    assert len(json.loads(g.evaluate("localStorage.getItem('vigia-apartadas')"))) == 2
+
+
+def test_todo_ilegible_conserva_el_original(abre):
+    g = abre('{"v":1,"ops":[')
+    assert "versión anterior" in texto(g)
+    assert g.evaluate("localStorage.getItem('vigia-dañado')") == '{"v":1,"ops":['
+
+
+def test_volver_a_una_version(abre):
+    g = abre(VIEJA)
+    g.evaluate("S.ops.pop();guarda(1)"); perfil(g, "copia")
+    g.locator("[data-a=verR]").first.click()
+    assert g.evaluate("S.ops.length") == 2
+    assert g.evaluate("leeK('-versiones',[]).map(z=>z.n)") == [1, 2]
+
+
+def test_versiones_no_crecen_sin_limite(abre):
+    g = abre(VIEJA)
+    g.evaluate("for(let i=0;i<40;i++){S.fav=['F'+i];version('objetivo')}")
+    assert g.evaluate("leeK('-versiones',[]).length") == 12
+
+
+def test_objetivo_completo_y_sin_codigo_ajeno(abre):
+    g = abre(VIEJA)
+    perfil(g, "meta"); g.evaluate("t=>{meB=leeMeta(sacaJ(t));pinta()}", "Aquí tienes: " + json.dumps(OBJ)); g.click("[data-a=metS]")
+    for k in ("meta", "gen"):
+        perfil(g, k)
+    g.evaluate("metTxt();genIA()"); g.wait_for_timeout(200)
+    assert g.evaluate("window.MALO") is None
+    a = g.evaluate("JSON.stringify([S.meta,S.plan,S.vol,S.fuera])"); g.reload(); g.wait_for_selector("nav:not([hidden])")
+    assert g.evaluate("JSON.stringify([S.meta,S.plan,S.vol,S.fuera])") == a
+
+
+def test_los_encargos_no_llevan_importes(abre):
+    g = abre(VIEJA)
+    t = g.evaluate("metTxt().split('MI CARTERA HOY')[1]") + g.evaluate("(iaS={k:'merc',t:'',i:2},iaTxt().split('MERCADOS')[0])")
+    assert not re.search(r"\d ?€", t)
+
+
+def test_una_pantalla_rota_no_tumba_la_app(abre):
+    g = abre(VIEJA)
+    g.evaluate("()=>{D.noticias0=NT;NT={get n(){throw new Error('prueba rota')}};vista='not';pinta()}")
+    assert "Esta pantalla ha fallado" in texto(g)
+    assert "prueba rota" in g.evaluate("infE()") and "Santander" not in g.evaluate("infE()")
+    g.click('nav button[data-v="ops"]')
+    assert "Santander" in texto(g)
+
+
+def test_sin_conexion(abre):
+    g = abre(VIEJA)
+    g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.reload(); g.wait_for_selector("nav:not([hidden])"); g.wait_for_timeout(800)
+    g.context.unroute_all(); g.context.set_offline(True); g.reload(); g.wait_for_selector("nav:not([hidden])", timeout=20000)
+    assert "Sin conexión" in texto(g) and g.evaluate("S.ops.length") == 2
+    g.context.set_offline(False)
+
+
+def test_pruebas_no_toca_la_cartera_de_verdad(abre):
+    g = abre(VIEJA, "pruebas/")
+    assert "VERSIÓN DE PRUEBAS" in texto(g) and g.evaluate("S.ops.length") == 2
+    g.evaluate("S.ops=[];guarda(1)")
+    assert len(json.loads(g.evaluate("localStorage.getItem('vigia')"))["ops"]) == 2
+
+
+def test_otra_pestaña_no_pisa_los_cambios(abre):
+    g = abre(VIEJA); h = g.context.new_page(); h.goto(g.url); h.wait_for_selector("nav:not([hidden])")
+    h.evaluate("S.ops.pop();guarda(1)"); g.wait_for_timeout(300)
+    assert g.evaluate("S.ops.length") == 1
+
+
+def test_bienvenida(abre):
+    g = abre()
+    assert "Bienvenido" in g.inner_text("#d")
+    g.click("#d [data-a=bvI]"); g.click("#d [data-a=bvI][data-k='2']")
+    assert "bróker" in g.inner_text("#er")
+    g.click("#d [data-a=bvK][data-k=ing]"); g.click("#d [data-a=bvG][data-k=us]"); g.click("#d [data-a=bvI][data-k='2']"); g.click("#d [data-k=ver]")
+    assert g.evaluate("[S.mod,S.reg,S.plat,S.brk.join()]") == ["sencillo", "us", "ing", "ing"]
+    assert g.locator('nav button[data-v="hot"]').is_hidden()
+    g.reload(); g.wait_for_selector("nav:not([hidden])")
+    assert not g.evaluate("$('d').open")
+
+
+def test_precio_raro_avisa(abre):
+    g = abre(VIEJA)
+    g.evaluate("()=>{V.raros=['SAN.MC'];vista='ops';pinta()}")
+    assert "Precio por confirmar" in texto(g)

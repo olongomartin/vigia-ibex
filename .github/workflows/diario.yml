@@ -4,6 +4,10 @@ on:
     - cron: "30 17 * * 1-5"         # Análisis tras el cierre: 18:30 (invierno) / 19:30 (verano) en Madrid
     - cron: "45 21 * * 1-5"         # Análisis tras el cierre de EE. UU.: 22:45 (invierno) / 23:45 (verano)
     - cron: "20 6-23 * * *"        # Un intento cada hora, también en fin de semana: precios, noticias y criptos, o el análisis si faltaba
+  # Un cambio en main solo llega a /pruebas/. La app de todos sale de la rama estable (publicar.yml)
+  push:
+    branches: [main]
+    paths: ["web/**", "vigia.py", ".github/workflows/diario.yml"]
   workflow_dispatch:
     inputs:
       solo_precios:
@@ -38,6 +42,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      # Todo el código sale de la rama estable. De main quedan los registros diarios y la app nueva, para /pruebas/
+      - name: Código publicado
+        run: |
+          cp -r web /tmp/nueva
+          git fetch --depth 1 origin estable
+          git restore --source=FETCH_HEAD --worktree -- . ':!registro.csv' ':!fundamentales.json' ':!semaforo.csv'
       # GitHub no garantiza los horarios: cada intento mira lo último publicado y hace lo que falte
       - name: Qué toca
         run: |
@@ -49,7 +59,7 @@ jobs:
           python vigia.py --toca
         env:
           EVENTO: ${{ github.event_name }}
-          SOLO: ${{ inputs.solo_precios && '1' || '' }}
+          SOLO: ${{ (inputs.solo_precios || github.event_name == 'push') && '1' || '' }}
       - name: Análisis completo
         if: env.MODO == 'todo'
         run: python vigia.py
@@ -64,6 +74,15 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Versión de pruebas
+        continue-on-error: true
+        run: |
+          if grep -q -- --pruebas vigia.py; then python vigia.py --pruebas /tmp/nueva
+          else git show HEAD:vigia.py > /tmp/monta.py && mkdir -p sitio/pruebas && cp -r /tmp/nueva/. sitio/pruebas/ && python -c "
+          import hashlib, json, pathlib
+          d = pathlib.Path('sitio/pruebas'); h = (d / 'index.html').read_text(encoding='utf-8'); v = hashlib.sha256(h.encode()).hexdigest()[:7]
+          (d / 'index.html').write_text(h.replace('__HUELLA__', v), encoding='utf-8'); (d / 'version.json').write_text(json.dumps({'v': v}))"
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sitio
@@ -85,4 +104,4 @@ jobs:
           git config user.name "vigia"
           git config user.email "actions@users.noreply.github.com"
           git add registro.csv fundamentales.json semaforo.csv
-          git commit -m "Registro diario" && git pull --rebase && git push || true
+          git commit -m "Registro diario" && git restore . && git pull --rebase && git push || true

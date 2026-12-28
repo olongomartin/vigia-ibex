@@ -1,0 +1,39 @@
+# Pasa a todos lo que está en /pruebas/, o vuelve a una versión anterior.
+name: publicar
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Vacío: publica lo último. Para volver atrás, escribe la versión, por ejemplo v13.1"
+        default: ""
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: publicar
+jobs:
+  pruebas:
+    if: inputs.version == ''
+    uses: ./.github/workflows/pruebas.yml
+    permissions: { contents: read }
+    with: { ref: "${{ github.sha }}" }
+  publicar:
+    needs: pruebas
+    if: ${{ !cancelled() && (needs.pruebas.result == 'success' || inputs.version != '') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$VERSION" ]; then
+            git rev-parse -q --verify "refs/tags/$VERSION^{commit}" || { echo "::error::No existe la versión $VERSION"; git tag; exit 1; }
+            C=$(git rev-parse "refs/tags/$VERSION^{commit}")
+          else
+            C=$GITHUB_SHA; T=v$(grep -oP 'const APP="\K[^"]+' web/index.html)
+            git rev-parse -q --verify "refs/tags/$T" || { git tag "$T" "$C" && git push origin "$T"; }
+          fi
+          git push --force origin "$C:refs/heads/estable"
+          gh workflow run diario.yml -f solo_precios=true

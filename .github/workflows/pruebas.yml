@@ -1,0 +1,23 @@
+name: pruebas
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["*.csv", "fundamentales.json"]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref: { type: string, default: "" }
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt pytest playwright && playwright install --with-deps chromium
+      - run: python vigia.py --demo > /dev/null
+      - run: pytest -q tests
