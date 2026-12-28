@@ -471,3 +471,44 @@ def test_complementar_vive_en_cartera(abre, idioma, titulo):
     assert -5 <= g.evaluate("$('cpl').getBoundingClientRect().top") <= 700
     g.locator("[data-a=est]").first.tap()
     assert g.evaluate("vista=='perfil'&&pf=='meta'")
+
+
+# Cartera variada para comparar con el mercado y para la radiografía
+VARIADA = """()=>{const mk=(x,cla,i,n,f)=>({id:'q'+i,cla,mer:x.mer||'es',mon:x.mon||'€',fx:1,t:x.ticker,nombre:x.nombre,tipo:'real',plat:'myi',fecha:f,n:n/x.cierre,ent:x.cierre*.9,stop:null,obj:null,r0:null,puesto:false,hor:'largo',cierre:null});
+ const p=t=>fila(t);S.ops=[mk(p('IWDA.AS'),'etf',1,1000,'2026-06-01'),mk(p('SAN.MC'),'accion',2,500,'2026-07-01'),mk(D.criptos.find(k=>k.ticker=='BTC-EUR'),'cripto',3,300,'2021-11-18')];
+ vista='ops';vO='pyl';S.pr='C';pinta()}"""
+
+
+@pytest.mark.parametrize("idioma", ["es", "en"])
+def test_frente_al_mercado(abre, idioma):
+    g = abre(dict(VIEJA, idioma=idioma))
+    g.evaluate(VARIADA)
+    # Comprar el propio ETF de referencia, a su precio de ese día y sin comisión, tiene que dar lo mismo que la referencia
+    igual = g.evaluate("""()=>{const x=fila('IWDA.AS'),f='2026-06-01',p=mirA(x.f,x.c,f),o={...S.ops[0],n:10,ent:p,co:0,fecha:f};return['C','YTD','1A','3M'].map(q=>{const r=frenteM([o],q);return Math.abs(r.g-r.m)})}""")
+    assert max(igual) < .01, igual
+    # Con una venta por medio, también
+    assert g.evaluate("""()=>{const x=fila('IWDA.AS'),p=t=>mirA(x.f,x.c,t),o={...S.ops[0],n:10,ent:p('2026-03-02'),co:0,fecha:'2026-03-02',cierre:{fecha:'2026-09-01',precio:p('2026-09-01'),fx:1,co:0}};const r=frenteM([o],'YTD');return Math.abs(r.g-r.m)}""") < .01
+    assert g.evaluate("frenteM(S.ops,'C').fu.length") == 0                 # la compra de 2021 usa la serie semanal
+    assert g.evaluate("frenteM(S.ops,'1D')") is None
+    # La cifra propia es la misma que la de arriba
+    assert g.evaluate("['C','YTD','1A','6M','1S'].every(q=>{const z=ganG(S.ops,q,true),f=frenteM(S.ops,q,z.com);return!f||z.fu.length||Math.abs(z.g-f.g)<.01})")
+    assert ("Frente a la bolsa mundial" if idioma == "es" else "Against world stocks") in texto(g)
+
+
+def test_radiografia(abre):
+    g = abre(VIEJA)
+    g.evaluate(VARIADA)
+    g.evaluate("vO='ana';pinta()")
+    t = g.inner_text(".rads")
+    assert all(x in t for x in ("Lo que te cuesta al año", "Dividendos en un año", "Peor caída en el último año", "Cuánto se parecen")), t
+    r = g.evaluate("(()=>{const r=radio();return[r.ct.map(z=>z.e),vale(S.ops[0])*.002,r.dv.map(z=>z.o.t),r.ca,r.pa.length]})()")
+    assert abs(sum(r[0]) - r[1]) < .001 and "IWDA.AS" not in r[2] and r[3] <= 0 and r[4] == 3, r
+    assert g.evaluate("(()=>{const w=semanas(S.ops[0]);return Math.abs(parecido(w,w)-1)<1e-9})()")
+    assert g.evaluate("caidaDe([10,12,6,9])") == -50
+    g.evaluate("document.querySelectorAll('.rads details').forEach(d=>d.open=true)")
+    g.set_viewport_size(dict(width=320, height=700))
+    assert g.evaluate("document.documentElement.scrollWidth") <= 321
+    # Sin posiciones no sale, y si falta la referencia nada se rompe
+    g.evaluate("S.ops=[];pinta()"); assert g.locator(".rads").count() == 0
+    g.evaluate(VARIADA); g.evaluate("D.prods=D.prods.filter(x=>x.indice!='MSCI World');pinta();vO='ana';pinta()")
+    assert g.locator(".rads").count() == 1
