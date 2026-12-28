@@ -229,3 +229,13 @@ def test_sin_analisis_comprimido_usa_el_normal(abre, web):
         assert abre(VIEJA).evaluate("D.todas.length>100")
     finally:
         f.with_suffix(".x").rename(f)
+
+
+def test_lo_de_fuera_se_junta_sin_repetir(abre):
+    g = abre(VIEJA)
+    pon = lambda fuera: g.evaluate("t=>{meB=leeMeta(sacaJ(t));A.metS()}", json.dumps(dict(OBJ, fuera=fuera)))
+    ver = lambda: g.evaluate("S.fuera.map(z=>[z.k,z.n,z.e,z.a,z.s])")
+    pon([dict(tipo="jubilacion", nombre="", anios=17), dict(tipo="emergencia", nombre="", anios=None)])
+    n = [dict(tipo="jubilacion", nombre="Plan A", anios=17, euros=100, sitio="Banco"), dict(tipo="jubilacion", nombre="Plan B", anios=17, euros=200), dict(tipo="emergencia", nombre="", anios=None)]
+    pon(n); pon(n)
+    assert ver() == [["jubilacion", "Plan A", 100, 17, "Banco"], ["emergencia", "", None, None, ""], ["jubilacion", "Plan B", 200, 17, ""]]
