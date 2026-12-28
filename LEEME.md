@@ -15,6 +15,8 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 
 **Caídas fuertes:** `caidas.py` avisa por Telegram y en la portada cuando un índice o Bitcoin supera los umbrales de `caidas` en `config.json`. Se eligieron con `alertas_caida.py` (rama `investigacion`) para que salten unas 12 veces al año o menos por mercado. `sitio/caidas.json` recuerda lo avisado. Los favoritos solo se miran en el móvil. Para probar Telegram: Actions > vigia > Run workflow > «Enviar un mensaje de prueba».
 
+**Resumen de la mañana:** al publicar el primer resumen de cada mañana, de lunes a viernes, `resumen.py` lanza `resumen.yml`, que manda la versión corta por Telegram.
+
 ## Cambios
 
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.

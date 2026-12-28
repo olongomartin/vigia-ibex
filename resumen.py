@@ -4,6 +4,8 @@
   python3 resumen.py --leer                (Claude) muestra la última entrada, de la rama «datos»
   python3 resumen.py --comprobar FICHERO   (Claude) revisa el resumen sin publicarlo
   python3 resumen.py --publicar FICHERO    (Claude) lo revisa y lo sube a la rama «resumenes», de donde lo lee la app
+                                           El primero de cada mañana laborable pide además a GitHub que lo mande por Telegram
+  python3 resumen.py --telegram            (GitHub, resumen.yml) manda la versión corta del resumen de hoy
 
 Es público: nunca lleva posiciones, importes ni favoritos de nadie. Formato del fichero (todo texto va en [español, inglés]):
 {"b": {"global": B, "es": B, "us": B, "uk": B, "de": B, "cripto": B}}
@@ -12,7 +14,7 @@ B = {"t": [es, en],                          titular, hasta 80 letras
      "pq": [{"x": [es, en], "fu": [[medio, enlace https]]}],        por qué: de 1 a 3; sin fuente, "fu": [] y la app lo marca como interpretación
      "vi": [{"x": [es, en], "f": "AAAA-MM-DD" o null}]}             qué vigilar: de 1 a 3
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys, urllib.parse, urllib.request
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -131,6 +133,41 @@ def sube(rama, nombre, texto, mensaje, padre=None):
     git("push", "-q", *([] if padre else ["-f"]), "origin", f"{c}:refs/heads/{rama}")
 
 
+def publicado():
+    """El último resumen publicado, o None."""
+    if not git("ls-remote", "origin", "refs/heads/resumenes"):
+        return None
+    git("fetch", "-q", "--depth=1", "origin", "+resumenes:refs/remotes/origin/resumenes")
+    return json.loads(git("show", "origin/resumenes:resumenes.json"))
+
+
+def de_manana(gen):
+    """El día, si el resumen es de una mañana de lunes a viernes (hora de Madrid)."""
+    d = datetime.fromisoformat(gen).astimezone(MADRID)
+    return d.date() if d.hour < 12 and d.weekday() < 5 else None
+
+
+def corto(o):
+    """Muy alto nivel: lo general y una línea por mercado."""
+    b, d = o["b"], datetime.fromisoformat(o["gen"])
+    dia = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][d.weekday()]
+    nom = [("es", "🇪🇸"), ("us", "🇺🇸"), ("uk", "🇬🇧"), ("de", "🇩🇪"), ("cripto", "₿")]
+    return "\n\n".join([f"☀️ Mercados · {dia} {d:%d/%m}", b["global"]["t"][0] + "\n" + b["global"]["r"][0],
+                        "\n".join(f"{e} {b[k]['t'][0]}" for k, e in nom), f"Escrito por Claude con datos de las {o['datos'][11:16]} de Madrid. Puede equivocarse. Causas y qué vigilar, en la app:\n" + os.getenv("APP_URL", "")])
+
+
+def telegram():
+    o = publicado()
+    if not o or datetime.fromisoformat(o["gen"]).astimezone(MADRID).date() != datetime.now(MADRID).date():
+        sys.exit("No hay resumen de hoy: no se manda nada")
+    cuerpo = urllib.parse.urlencode(dict(chat_id=os.environ["TELEGRAM_CHAT_ID"], text=corto(o), disable_web_page_preview="true")).encode()
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_TOKEN']}/sendMessage", cuerpo, timeout=30).read()
+    except Exception as e:      # sin mostrar la URL: contiene el token
+        sys.exit(f"Telegram ha fallado ({type(e).__name__} {getattr(e, 'code', '')})")
+    print("Telegram: resumen enviado")
+
+
 def main():
     a = sys.argv[1:] + [""]
     if a[0] == "--entrada":
@@ -149,12 +186,17 @@ def main():
         if a[0] == "--publicar":
             o = dict(v=1, gen=datetime.now(MADRID).isoformat(timespec="minutes"), datos=ent["hora"], b=o["b"])
             hay = git("ls-remote", "origin", "refs/heads/resumenes").split()
-            if hay:
-                git("fetch", "-q", "--depth=1", "origin", "+resumenes:refs/remotes/origin/resumenes")
+            antes = publicado()
             sube("resumenes", "resumenes.json", json.dumps(o, ensure_ascii=False, separators=(",", ":")), f"Resumen {o['gen']}", hay[0] if hay else None)
             print("PUBLICADO", o["gen"], "con datos de", o["datos"])
+            # Solo el primero de cada mañana: si se corrige y se vuelve a publicar, no se repite el mensaje
+            if (d := de_manana(o["gen"])) and not (antes and de_manana(antes["gen"]) == d):
+                r = subprocess.run(["gh", "workflow", "run", "resumen.yml", "--ref", "main"], cwd=DIR, capture_output=True, text=True)
+                print("TELEGRAM pedido" if r.returncode == 0 else f"TELEGRAM no se ha podido pedir: {r.stderr.strip()[:200]}")
         else:
             print("BIEN")
+    elif a[0] == "--telegram":
+        telegram()
     else:
         print(__doc__)
 
