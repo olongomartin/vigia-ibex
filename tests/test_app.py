@@ -526,3 +526,23 @@ def test_pedir_que_se_incluya(abre):
     g.fill("#bq", "LU2037748774"); assert g.evaluate("[...document.querySelectorAll('#bsl .bsr')].map(b=>b.dataset.k)") == ["ECR3.DE"]
     import incluir
     assert set(incluir.GRUPOS) == set(g.evaluate("Object.keys(GR())"))      # la app y el proceso ofrecen lo mismo
+
+
+def test_no_propone_bonos(abre):
+    g = abre(VIEJA)
+    o = dict(OBJ, reglas=["Lo nuevo va primero a la parte más atrasada: hoy, acciones y bonos", "Otra"])
+    for tam in (dict(euros=5000, meses=24), None):
+        g.evaluate("([o,t])=>{const r=leeMeta({...o,tamano:t||undefined});S.plan=r.plan;S.meta=r.meta;S.vol=r.vol||null;vista='ops';vO='ana';pinta()}", [o, tam])
+        assert g.locator("#cpl").count() == 1 and "ono" not in texto(g).split("Cómo complementar")[1].split("Radiografía")[0]
+    perfil(g, "meta")
+    antes = g.evaluate("crisis(S.plan.m)")
+    g.locator("[data-a=sinB]").tap()
+    assert g.evaluate("S.plan.m") == dict(nuc=60, seg=0, acc=20, otr=20) and g.evaluate("crisis(S.plan.m)") > antes
+    assert g.evaluate("S.meta.re") == ["Lo nuevo va primero a la parte más atrasada", "Otra"] and g.locator("[data-a=sinB]").count() == 0
+    assert "Bonos" not in texto(g)
+    # Se guarda y se vuelve a leer igual
+    g.reload(); g.wait_for_selector("nav:not([hidden])")
+    assert g.evaluate("[S.plan.m.seg,S.plan.m.nuc,S.meta.re.length]") == [0, 60, 2]
+    # Si el monetario cuenta en el reparto, se ofrece monetario, no bonos
+    g.evaluate("o=>{const r=leeMeta({...o,ahorro_dentro:true});S.plan=r.plan;S.meta=r.meta;S.plan.m={nuc:40,seg:20,acc:20,otr:20};S.vol=null;vista='ops';vO='ana';pinta()}", o)
+    assert g.locator("[data-a=metG][data-k=monetario]").count() == 1 and g.locator("[data-a=metG][data-k=bonos]").count() == 0
