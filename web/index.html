@@ -264,7 +264,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="13.1",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="13.2",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
@@ -307,6 +307,7 @@ async function miraVersion(){if(INLINE)return;try{const r=await fetch("version.j
 let RS=null;const RSK=["global","es","us","uk","de","cripto"],dosT=x=>Array.isArray(x)&&x.length==2&&x.every(z=>typeof z=="string");
 const rsOk=r=>r?.v==1&&!isNaN(new Date(r.gen))&&typeof r.datos=="string"&&RSK.every(k=>{const b=r.b?.[k];return b&&dosT(b.t)&&dosT(b.r)&&[b.pq,b.vi].every(v=>Array.isArray(v)&&v.every(z=>dosT(z.x)))&&b.pq.every(z=>Array.isArray(z.fu)&&z.fu.every(f=>dosT(f)&&/^https:\/\//.test(f[1])))});
 async function traeRS(){try{let r=INLINE?.resumenes;if(!INLINE){const q=await fetch("https://raw.githubusercontent.com/olongomartin/vigia-ibex/resumenes/resumenes.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store",signal:AbortSignal.timeout?.(8000)});if(!q.ok)throw 0;r=await q.json()}if(rsOk(r))RS=r}catch(e){}
+ {const q=vista=="ops"&&$("impl");if(q&&!q.querySelector("details[open]"))q.innerHTML=vImpl()}
  document.querySelectorAll("[data-rs]").forEach(e=>{e.innerHTML=tarRS(e.dataset.rs)})}
 const rsH=()=>(Date.now()-new Date(RS.gen))/36e5,rsNom=k=>k=="macro"?L("Macro y geopolítica","Macro and geopolitics"):k=="global"?L("General","Overall"):k=="cripto"?L("Cripto","Crypto"):MK()[k][0];
 // ¿Hay una sesión posterior a los datos con los que se escribió? Cripto y general no cierran: ahí cuenta la edad
@@ -1288,7 +1289,21 @@ function vOps(){const C4=CLV(),t=tipoC2(),hayR=hayT("real"),hayS=S.ops.some(o=>o
  if(ri)ana+=`<h2>${L("Riesgo","Risk")}</h2>${ri}`;if(ab.length)ana+=`<h2>${L("Segunda opinión","Second opinion")}</h2><p class="n">${L("Prepara un texto con tu cartera en porcentajes, sin euros, para preguntar a una IA.","Prepares a text with your portfolio in percentages, no euro amounts, to ask an AI.")}</p>${iaB("cartera")}`;
  const fl=(a,n,d)=>`<button class="c" data-a="${a}"><span class="x"><span><b>${n}</b><span class="n" style="display:block">${d}</span></span><span aria-hidden="true" class="n" style="align-self:center">›</span></span></button>`;
  cue+=`<h2>${L("Datos","Data")}</h2><div class="lst">${fl("imp",L("Importar posiciones","Import positions"),L("Desde un texto o un archivo","From text or a file"))}${fl("fisc",L("Impuestos","Taxes"),L("Ventas por año, para la declaración","Sales by year, for your tax return"))}${fl("csv",L("Descargar historial","Download history"),L("Todas tus operaciones, en CSV","All your trades, as CSV"))}${fl("copiar",L("Guardar copia","Save backup"),S.cambios?sinCopiar():L("Está todo al día.","Everything is up to date."))}</div>`;
- return h+({pos,pyl,ana,cue})[vO]}
+ return h+(vO=="pos"&&cv!="efe"?`<div id="impl">${vImpl()}</div>`:"")+({pos,pyl,ana,cue})[vO]}
+// Lo que las claves macro del resumen pueden suponer para tu cartera. Se cruza aquí, en el móvil: tus posiciones no salen de él
+const macroV=()=>RS?.b.macro&&rsH()<=36?RS.b.macro.pq.filter(z=>z.ef):[];
+function efectos(x,cripto){const r=[];for(const z of macroV()){const v=cripto?z.ef.cripto:z.ef[x.ticker]??z.ef[x.sector];if(v)r.push([v,z.x[en()?1:0].split(":")[0]])}return r}
+function vImpl(){const t=tipoC2(),ab=abiertas().filter(o=>o.tipo==t),js=junta(ab);if(!js.length)return"";
+ const hoy=ganG(ab,"1D"),mv=js.map(g=>[ganG(g,"1D"),g[0]]).filter(z=>z[0].r!=null&&Math.abs(z[0].g)>=.01).sort((a,b)=>b[0].g-a[0].g),su=mv.filter(z=>z[0].g>0).slice(0,3),ba=mv.filter(z=>z[0].g<0).reverse().slice(0,3);
+ const ln=(c,f,xs)=>xs.length?`<p><b class="${c}">${f}</b> ${xs.map(([g,o])=>`${esc(o.nombre)} <span class="${c}">${eu(g.g,1)}</span>`).join(" · ")}</p>`:"";
+ const cr=js.filter(g=>["accion","cripto"].includes(g[0].cla)).map(g=>{const x=fila(g[0].t);return x&&[g[0].nombre,efectos(x,g[0].cla=="cripto")]}).filter(z=>z&&z[1].length),temas=(e,q)=>e.filter(z=>z[0]==q).map(z=>z[1]).join(", ");
+ const gr=[["up",L("▲ Viento a favor","▲ Tailwinds"),e=>e.every(z=>z[0]>0)],["dn",L("▼ Viento en contra","▼ Headwinds"),e=>e.every(z=>z[0]<0)],["",L("A favor y en contra","Both ways"),e=>e.some(z=>z[0]>0)&&e.some(z=>z[0]<0)]].map(([c,n,f])=>{const xs=cr.filter(z=>f(z[1]));return xs.length?`<p><b class="${c}">${n}</b><br>${xs.map(([m,e])=>`${esc(m)} <span class="n">(${[temas(e,1)&&(c?"":"▲ ")+esc(temas(e,1)),temas(e,-1)&&(c?"":"▼ ")+esc(temas(e,-1))].filter(Boolean).join(" · ")})</span>`).join("<br>")}</p>`:""}).join("");
+ // Ideas: las que ya da Hot sin avisos, que no tienes y a las que hoy la macro no les viene en contra. Primero tus favoritos
+ const mias=new Set(js.flatMap(g=>g.flatMap(o=>[o.t,fila(o.t)?.isin])).filter(Boolean)),ideas=D.todas.filter(x=>!mias.has(x.ticker)&&!mias.has(x.isin)&&!efectos(x).some(z=>z[0]<0)).map(x=>[x,juicio(x)]).filter(([,j])=>j.n==0&&j.ms.some(m=>m[0]=="retro"||m[0]=="rup")).sort(([a],[b])=>S.fav.includes(b.ticker)-S.fav.includes(a.ticker)||(b.fuerza??-99)-(a.fuerza??-99)).slice(0,3);
+ return`<details class="c mm impl"><summary><span><b>${L("Tu cartera y el mercado de hoy","Your portfolio and today's market")}</b></span>${hoy.r!=null?`<b class="${col(hoy.g)}">${eu(hoy.g,1)}</b>`:""}</summary>
+ <h3>${L("Cómo vas en el día","How you are doing on the day")}</h3>${ln("up","▲",su)+ln("dn","▼",ba)||`<p class="n">${L("Sin movimientos.","No moves.")}</p>`}
+ <h3>${L("Qué puede influir","What may influence it")}</h3>${gr||`<p class="n">${macroV().length?L("Las claves macro de hoy no apuntan directamente a tus acciones ni criptos.","Today's macro points don't bear directly on your stocks or crypto."):L("Aún no hay claves macro recientes.","No recent macro points yet.")}</p>`}<p class="n">${L("Efectos habituales según el sector, no una previsión de lo que subirá o bajará. Los fondos y ETFs no se cruzan.","Usual effects by sector, not a forecast of what will rise or fall. Funds and ETFs are not matched.")}</p>
+ <h3>${L("Ideas para mirar","Ideas to look at")}</h3>${ideas.length?ideas.map(([x,j])=>{const m=j.ms.find(z=>z[0]=="retro"||z[0]=="rup");return`<button class="w x" style="margin:4px 0;text-align:left;align-items:center" data-t="${esc(x.ticker)}"><span>${S.fav.includes(x.ticker)?"★ ":""}<b>${esc(x.nombre)}</b><span class="n" style="display:block">${m[1]}</span></span><span aria-hidden="true">›</span></button>`}).join(""):`<p class="n">${L("Hoy ninguna que no tengas pasa los filtros sin avisos. No hacer nada también es una opción.","None you don't own passes the filters without warnings today. Doing nothing is an option too.")}</p>`}<p class="n">${L("Salen de los filtros de Hot. Son para estudiar, no una recomendación.","They come from the Hot filters. They are to study, not a recommendation.")}</p></details>`}
 // Mercado de una operación de acciones
 const mO=o=>fila(o.t)?.mer||o.mer||"es";
 const hayT=t=>S.ops.some(o=>o.tipo==t)||t=="real"&&cashT()>0,tipoC2=()=>ctipo&&hayT(ctipo)?ctipo:hayT("real")?"real":"simulada";

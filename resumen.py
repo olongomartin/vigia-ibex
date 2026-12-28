@@ -13,9 +13,12 @@ B = {"t": [es, en],                          titular, hasta 80 letras
      "r": [es, en],                          qué ha pasado, hasta 330 letras
      "pq": [{"x": [es, en], "fu": [[medio, enlace https]]}],        por qué: de 1 a 3; sin fuente, "fu": [] y la app lo marca como interpretación
      "vi": [{"x": [es, en], "f": "AAAA-MM-DD" o null}]}             qué vigilar: de 1 a 3
-En «macro» (geopolítica, guerras, petróleo, tipos, inflación, comercio), «pq» lleva de 3 a 5 claves, una por tema: qué pasa y cómo puede afectar a los mercados
+En «macro» (geopolítica, guerras, petróleo, tipos, inflación, comercio), «pq» lleva de 3 a 5 claves, una por tema: qué pasa y cómo puede afectar a los mercados.
+Cada una lleva además "ef": {clave: 1 o -1}, a quién suele favorecer (1) o perjudicar (-1). La clave es un sector (banca, energia, construccion, tecnologia,
+inmobiliario, consumo, industria, salud, turismo), «cripto» o el ticker de un valor de valores.csv, que manda sobre su sector. Solo efectos directos y conocidos;
+si no los hay, {}. En «energia» están juntas petroleras y eléctricas: para el petróleo usa tickers (REP.MC, SHEL.L, BP.L, XOM, CVX). La app lo cruza en el móvil con la cartera
 """
-import json, os, re, subprocess, sys, urllib.parse, urllib.request
+import csv, json, os, re, subprocess, sys, urllib.parse, urllib.request
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -97,8 +100,13 @@ def entrada(d, v, nt):
     return dict(hora=max(d["gen"], (v or {}).get("hora") or ""), mercados=mer, top=top, criptos=cr, materias=materias(), titulares_es=t((nt or {}).get("n"), 40), titulares_en=t((nt or {}).get("en"), 40))
 
 
+SECTORES = {"banca", "energia", "construccion", "tecnologia", "inmobiliario", "consumo", "industria", "salud", "turismo", "cripto"}
+
+
 def revisa(o, ent):
     mal, ojo = [], []
+    with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
+        claves = SECTORES | {x["ticker"].strip() for x in csv.DictReader(fh)}
     nums = set(re.findall(r"\d+(?:[.,]\d+)?", json.dumps(ent, ensure_ascii=False).replace(",", ".")))
     redondo = {f"{abs(float(x)):.1f}" for x in nums if len(x) < 12} | {f"{abs(float(x)):.0f}" for x in nums if len(x) < 12}
 
@@ -132,10 +140,13 @@ def revisa(o, ent):
                 continue
             for i, y in enumerate(z[c]):
                 q = f"{k}.{c}.{i}"
-                if not isinstance(y, dict) or set(y) != {"x", "fu" if c == "pq" else "f"}:
+                ef = {"ef"} if (k, c) == ("macro", "pq") else set()
+                if not isinstance(y, dict) or set(y) != {"x", "fu" if c == "pq" else "f"} | ef:
                     mal.append(f"{q}: campos incorrectos")
                     continue
                 txt(q, y["x"], 220)
+                if ef and not (isinstance(y["ef"], dict) and all(z_ in claves and v in (1, -1) for z_, v in y["ef"].items())):
+                    mal.append(f"{q}: «ef» lleva sectores o tickers de la lista, con 1 o -1")
                 if c == "vi" and y["f"] is not None:
                     try:
                         if date.fromisoformat(y["f"]) < datetime.now(MADRID).date():

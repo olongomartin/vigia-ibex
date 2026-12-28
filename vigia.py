@@ -1222,7 +1222,7 @@ def main():
                                    for m, n, q, d, z in (("es", "IBEX 35", 9000, -3.4, True), ("cripto", "Bitcoin", 90000, -11.2, False))])
         datos["resumenes"] = dict(v=1, gen=hoy.isoformat(timespec="minutes"), datos=hoy.isoformat(timespec="minutes"), b={k: dict(
             t=dos(f"Titular de {k}", f"Headline for {k}"), r=dos("La Bolsa cerró casi plana tras una semana de subidas y con poco volumen por las fiestas", "Stocks closed almost flat after a week of gains, with thin holiday trading"),
-            pq=[dict(x=dos("Los bancos subieron tras el dato de inflación", "Banks rose after the inflation figure"), fu=[["Demo", "https://example.com"]]), dict(x=dos("Poco volumen por las fiestas", "Thin holiday trading"), fu=[])],
+            pq=[dict(x=dos("Tipos: suben y ayudan al margen de los bancos", "Rates: they rise and help bank margins"), fu=[["Demo", "https://example.com"]], ef=dict(banca=1, inmobiliario=-1)), dict(x=dos("Poco volumen por las fiestas", "Thin holiday trading"), fu=[])],
             vi=[dict(x=dos("Dato de inflación", "Inflation figure"), f=str((hoy + timedelta(days=2)).date())), dict(x=dos("Si aguanta el nivel de la semana pasada", "Whether last week's level holds"), f=None)]) for k in ("global", "macro", "es", "us", "uk", "de", "cripto")})
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if not DEMO:
