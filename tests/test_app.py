@@ -239,3 +239,55 @@ def test_lo_de_fuera_se_junta_sin_repetir(abre):
     n = [dict(tipo="jubilacion", nombre="Plan A", anios=17, euros=100, sitio="Banco"), dict(tipo="jubilacion", nombre="Plan B", anios=17, euros=200), dict(tipo="emergencia", nombre="", anios=None)]
     pon(n); pon(n)
     assert ver() == [["jubilacion", "Plan A", 100, 17, "Banco"], ["emergencia", "", None, None, ""], ["jubilacion", "Plan B", 200, 17, ""]]
+
+
+def test_revisar_cartera_lleva_todo_el_contexto(abre):
+    g = abre(VIEJA)
+    g.evaluate("t=>{meB=leeMeta(sacaJ(t));A.metS();S.gen={g:2345,a:321}}", json.dumps(dict(OBJ, fuera=[dict(tipo="emergencia", nombre="", anios=None, euros=7654, sitio="Banco X")])))
+    t = g.evaluate("(iaS={k:'merc',t:'',i:2},iaTxt())")
+    for x in ("MI OBJETIVO PARA ESTA CARTERA", "CÓMO VOY FRENTE AL OBJETIVO", "MIS LÍMITES", "DÓNDE TENGO EL DINERO", "Banco X", "AL MES", "Regla: ", "Santander", "MERCADOS"):
+        assert x in t, x
+    assert not re.search(r"7\.?654|2\.?345|321", t) and "undefined" not in t and "NaN" not in t
+    assert "DÓNDE TENGO EL DINERO" in g.evaluate("genIA()")
+    g.evaluate("S.idioma='en'"); assert "MY LIMITS" in g.evaluate("iaTxt()")
+
+
+def pon_objetivo(g, **k):
+    g.evaluate("t=>{meB=leeMeta(sacaJ(t));A.metS()}", json.dumps(dict(OBJ, **k)))
+
+
+def test_una_sola_base_para_los_limites(abre):
+    g = abre(VIEJA); pon_objetivo(g)
+    assert g.evaluate("Math.abs(capi()-reparto('real').tot)<.01")
+    perfil(g, "capital")
+    for k, v in (("p_pct", "2"), ("lm_v", "15"), ("lm_n", "4")):
+        g.fill("#" + k, v)
+    assert g.evaluate("[S.pct,S.meta.li.v,S.meta.co.n,!!S.meta.ed]") == [2, 15, 4, True]
+    perfil(g, "meta"); g.evaluate("document.querySelectorAll('#m details').forEach(d=>d.open=true)")
+    assert "15 %" in texto(g) and "a mano" in texto(g)
+    g.reload(); g.wait_for_selector("nav:not([hidden])")
+    assert g.evaluate("[S.pct,S.meta.li.v,S.meta.co.n,!!S.meta.ed]") == [2, 15, 4, True]
+
+
+def test_limites_imposibles_no_se_guardan(abre):
+    g = abre(VIEJA); pon_objetivo(g); perfil(g, "capital")
+    g.fill("#p_tope", "0,5")
+    assert "menor" in g.inner_text("#pe") and g.evaluate("S.tope") == 5
+    g.fill("#p_tope", "80")
+    assert "Revisa" in g.inner_text("#pe") and g.evaluate("S.tope") == 5
+
+
+def test_capital_fijo_se_respeta_y_el_de_fabrica_no(abre):
+    assert abre(dict(VIEJA, cap=3000)).evaluate("[S.capA,capi()]") == [False, 3000]
+    assert abre(dict(VIEJA, cap=10000)).evaluate("S.capA&&capi()<10000||S.capA") is True
+
+
+def test_el_objetivo_avisa_si_se_contradice(abre):
+    g = abre(VIEJA); perfil(g, "meta")
+    g.evaluate("t=>{meB=leeMeta(sacaJ(t));pinta()}", json.dumps(dict(OBJ, corto=dict(operaciones=2, perdida=50))))
+    assert "el más estricto" in texto(g)
+
+
+def test_plan_de_compra_usa_el_maximo_del_objetivo(abre):
+    g = abre(VIEJA); pon_objetivo(g, limites=dict(valor=7, sector=25, perdida_compra=1, perdida_total=5))
+    assert g.evaluate("[maxV(),sugV()]") == [7, 7]
