@@ -26,6 +26,7 @@ def web(tmp_path_factory):
         (s / f"{k}.json").write_text(json.dumps(d.pop(k)), encoding="utf-8")
     d["demo"] = False
     (s / "datos.json").write_text(json.dumps(d), encoding="utf-8")
+    vigia.sella(s)
 
     class H(http.server.SimpleHTTPRequestHandler):
         log_message = lambda *a: None
@@ -178,3 +179,39 @@ def test_precio_raro_avisa(abre):
     g = abre(VIEJA)
     g.evaluate("()=>{V.raros=['SAN.MC'];vista='ops';pinta()}")
     assert "Precio por confirmar" in texto(g)
+
+
+def pide(g, f):
+    xs = []; g.on("request", lambda r: xs.append(r.url.split("/")[-1].split("?")[0]) if r.service_worker is None else None)
+    f(); g.wait_for_selector("nav:not([hidden])"); g.wait_for_function("!arranca&&!ocupado"); return xs
+
+
+def test_no_vuelve_a_descargar_el_analisis(abre, web):
+    g = abre(VIEJA); g.wait_for_timeout(500)
+    xs = pide(g, g.reload)
+    assert "datos.json" not in xs and "precios.json" in xs
+    assert g.evaluate("[D.todas.length>100,D.filas.length<D.todas.length,D.criptos.length>0]") == [True, True, True]
+    # al cambiar el análisis, sí
+    f, v = web[1] / "datos.json", web[1] / "version.json"; a, b = f.read_text(encoding="utf-8"), v.read_text(encoding="utf-8")
+    try:
+        d = json.loads(a); d["gen"] = "2026-12-29T18:31+01:00"; f.write_text(json.dumps(d), encoding="utf-8"); vigia.sella(web[1])
+        assert "datos.json" in pide(g, g.reload) and g.evaluate("D.gen") == d["gen"]
+        g.evaluate("refresca(1)"); g.wait_for_function("!ocupado")
+        assert g.evaluate("[D.todas.length>100,D.filas.length<D.todas.length]") == [True, True]
+    finally:
+        f.write_text(a, encoding="utf-8"); v.write_text(b, encoding="utf-8")
+
+
+def test_abre_al_momento_con_la_red_lenta(abre):
+    g = abre(VIEJA); g.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g.wait_for_timeout(500)
+    g.context.route("**/*.json?*", lambda r: (__import__("time").sleep(1.5), r.continue_()))
+    g.reload(); g.wait_for_selector("nav:not([hidden])", timeout=1400)
+    assert "Actualizando" in g.inner_text("#hora")
+    g.wait_for_function("!arranca", timeout=15000)
+    assert "Actualizando" not in g.inner_text("#hora")
+    g.context.unroute_all(behavior="ignoreErrors")
+
+
+def test_datos_guardados_de_otra_version_no_se_usan(abre):
+    g = abre(VIEJA); g.evaluate("localStorage.setItem('vigia-dh',JSON.stringify({h:'x',app:'1.0'}))")
+    assert "datos.json" in pide(g, g.reload)

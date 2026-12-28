@@ -284,7 +284,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="14.0",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="14.1",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
@@ -319,7 +319,7 @@ const cuando=iso=>new Date(iso).toLocaleString(en()?"en-GB":"es-ES",{timeZone:"E
 const ultimaHora=()=>V&&V.hora>D.gen?V.hora:D.gen;
 // Edad de los datos: nunca son en directo, y hay que decirlo
 const edad=()=>(Date.now()-new Date(ultimaHora()))/6e4,haceT=m=>m<90?L(`hace ${Math.max(1,Math.round(m))} min`,`${Math.max(1,Math.round(m))} min ago`):m<1440?L(`hace ${Math.round(m/60)} h`,`${Math.round(m/60)} h ago`):L("del ","from ")+cuando(ultimaHora()),
- horaTxt=()=>frC()&&(enCri()||vista=="hot"&&hm=="cripto")?`${L("Cripto a las","Crypto at")} ${horaL(new Date(LV.t))}<span> · Kraken</span>`:`${L("Datos","Data")} ${haceT(edad())}${edad()<1440?`<span> · ${L("no en directo","not live")}</span>`:""}`,enHorario=()=>mks().some(m=>{const[tz,a,b]=HM[m],q=enTZ(new Date(),tz),t=+q.hour*60+ +q.minute;return![0,6].includes(new Date(diaTZ(new Date(),tz)+"T00:00Z").getUTCDay())&&t>=a&&t<b}),
+ horaTxt=()=>arranca?L("Actualizando precios…","Updating prices…"):frC()&&(enCri()||vista=="hot"&&hm=="cripto")?`${L("Cripto a las","Crypto at")} ${horaL(new Date(LV.t))}<span> · Kraken</span>`:`${L("Datos","Data")} ${haceT(edad())}${edad()<1440?`<span> · ${L("no en directo","not live")}</span>`:""}`,enHorario=()=>mks().some(m=>{const[tz,a,b]=HM[m],q=enTZ(new Date(),tz),t=+q.hour*60+ +q.minute;return![0,6].includes(new Date(diaTZ(new Date(),tz)+"T00:00Z").getUTCDay())&&t>=a&&t<b}),
  atrasados=()=>!D.demo&&enHorario()&&edad()>150;
 function aviso2(t){const e=$("to");([...document.querySelectorAll("dialog[open]")].at(-1)||document.body).append(e);e.textContent=t;e.hidden=false;clearTimeout(aviso2.t);aviso2.t=setTimeout(()=>e.hidden=true,3500)}
 async function miraVersion(){if(INLINE)return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(r.ok)nueva=(await r.json()).v!=HUELLA}catch(e){}}
@@ -344,15 +344,27 @@ function abreRS(k){if(!RS)return;const b=RS.b[k],i=en()?1:0,xs=["global","macro"
  <button class="iab" data-ia="mercado" data-iat=""><span aria-hidden="true">✦</span>${L("Preguntar más a la IA","Ask the AI more")}</button>
  <p class="n">${L(`Lo escribe Claude solo, dos veces al día de lunes a viernes. Este es del ${cuando(RS.gen)}, con precios de las ${RS.datos.slice(11,16)} (Madrid). Puede equivocarse: comprueba la fuente. No conoce tu cartera ni te dice qué comprar.`,`Claude writes it on its own, twice a day from Monday to Friday. This one is from ${cuando(RS.gen)}, with prices from ${RS.datos.slice(11,16)} (Madrid). It can be wrong: check the source. It doesn't know your portfolio or tell you what to buy.`)}</p>`);
  $("rsf").querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"center"})}
+// Lo último descargado se guarda en el navegador: la app abre con eso al momento y se pone al día por detrás.
+// version.json lleva la huella del análisis (g): si no ha cambiado, no se vuelve a descargar
+let DH=null,arranca=false;
+const caja=()=>"caches"in window?caches.open("vigia:"+new URL("./",location.href).pathname).catch(()=>null):null,urlD=u=>new URL(DAT+u,location.href).href.split("?")[0];
+async function deRed(u){const r=await fetch(DAT+u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw r.status;
+ if(!navigator.serviceWorker?.controller){const c=r.clone();Promise.resolve(caja()).then(q=>q?.put(urlD(u),c)).catch(()=>{})}return r.json()}
+async function deCaja(){const m=(()=>{try{return JSON.parse(localStorage.getItem(K0+"-dh"))}catch(e){return null}})();if(INLINE||m?.app!=APP)return false;const c=await caja();if(!c)return false;const f=async u=>{const r=await c.match(urlD(u));return r?r.json():null};
+ try{const[n,...x]=await Promise.all(["datos.json","precios.json","noticias.json","caidas.json"].map(f));if(!n?.filas)return false;D=n;[V,NT,CA]=x;DH=m.h;procesa(true);return true}catch(e){D=null;DH=null;return false}}
 async function carga(){
- if(INLINE){D=INLINE;V=D.precios||null;NT=D.noticias;CA=D.caidas}else{const j=async u=>{const r=await fetch(DAT+u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw r.status;return r.json()};
-  const n=await j("datos.json");if(!n.filas)throw 0;D=n;[V,NT,CA]=await Promise.all([j("precios.json").catch(()=>null),j("noticias.json").catch(()=>null),j("caidas.json").catch(()=>null)])}
+ if(INLINE){D=INLINE;V=D.precios||null;NT=D.noticias;CA=D.caidas;procesa(true)}else{
+  const ve=await deRed("version.json").catch(()=>null),igual=D&&DH&&ve?.g==DH,[n,...x]=await Promise.all([igual?null:deRed("datos.json"),...["precios.json","noticias.json","caidas.json"].map(u=>deRed(u).catch(()=>null))]);
+  if(n){if(!n.filas)throw 0;D=n;DH=ve?.g||null;try{localStorage.setItem(K0+"-dh",JSON.stringify({h:DH,app:APP}))}catch(e){}}
+  [V,NT,CA]=x.map((z,i)=>z||[V,NT,CA][i]);procesa(!!n);if(!ESPRU&&ve)nueva=ve.v!=HUELLA}
+ traeRS();if(ESPRU)await miraVersion()}
+function procesa(nuevo){
  // Titulares en el idioma de la app. Si faltan los ingleses, salen los españoles y se avisa
  if(NT&&!NT.es){NT.es=NT.n||[];Object.defineProperty(NT,"n",{get(){return en()&&NT.en?.length?NT.en:NT.es}})}
- D.prods??=[];if(!D.crE){D.crE=D.criptos||[];D.crE.forEach(x=>x.mon="€");
+ if(nuevo){D.prods??=[];if(!D.crE){D.crE=D.criptos||[];D.crE.forEach(x=>x.mon="€");
   // En dólares cambian precio, medias y regla. "eur" guarda la versión en euros: tu cartera de cripto se lleva siempre en euros
-  D.crU=D.crE.map(k=>k.usd?{...k,...k.usd,mon:"$",vt:k.ticker.replace("-EUR","-USD"),eur:k}:k);Object.defineProperty(D,"criptos",{configurable:true,get(){return S.cmon=="$"?D.crU:D.crE}})}D.todas=D.filas;D.todas.forEach(x=>x.f??=D.mer[x.mer].f);Object.defineProperties(D,{filas:{get(){return D.todas.filter(x=>x.mer==merc())}},...Object.fromEntries(["indice","ultima","mercado","global"].map(k=>[k,{get(){return D.mer[merc()][k]}}]))});
- C=D.cfg;cargado=Date.now();LAB=null;labP={};labT=0;aplicaR();ponC();traeRS();await miraVersion()}
+  D.crU=D.crE.map(k=>k.usd?{...k,...k.usd,mon:"$",vt:k.ticker.replace("-EUR","-USD"),eur:k}:k);Object.defineProperty(D,"criptos",{configurable:true,get(){return S.cmon=="$"?D.crU:D.crE}})}D.todas=D.filas;D.todas.forEach(x=>x.f??=D.mer[x.mer].f);Object.defineProperties(D,{filas:{get(){return D.todas.filter(x=>x.mer==merc())}},...Object.fromEntries(["indice","ultima","mercado","global"].map(k=>[k,{get(){return D.mer[merc()][k]}}]))})}
+ C=D.cfg;cargado=Date.now();if(nuevo){LAB=null;labP={};labT=0}aplicaR();ponC()}
 const merc=()=>D.mer[S.mer]?S.mer:"es";
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{ponTema(S.tema)});
 function pinta(){
@@ -363,7 +375,7 @@ function pinta(){
  document.querySelectorAll("nav button").forEach(b=>{b.lastChild.textContent=T[b.dataset.v];b.classList.toggle("pto",b.dataset.v=="ops"&&tocaRev());b.hidden=b.dataset.v=="hot"&&senc();b.dataset.v==vista?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
  let h=D.demo?`<div class="av"><b>DEMO:</b> ${L("todos los precios y resultados son inventados.","all prices and results are made up.")}</div>`:"";
  const ult=mks().map(k=>D.mer[k].ultima).sort().at(-1),dias=Math.floor((Date.now()-new Date(ult+"T18:00"))/864e5);
- if(!D.demo&&dias>4)h+=`<div class="av"><b>${L("Datos antiguos.","Old data.")}</b> ${L(`La última sesión es del ${fe(ult)}. No los uses para decidir.`,`The last session is ${fe(ult)}. Don't use it to decide.`)}</div>`;
+ if(arranca)h+="";else if(!D.demo&&dias>4)h+=`<div class="av"><b>${L("Datos antiguos.","Old data.")}</b> ${L(`La última sesión es del ${fe(ult)}. No los uses para decidir.`,`The last session is ${fe(ult)}. Don't use it to decide.`)}</div>`;
  else if(atrasados()&&["hoy","hot","ops"].includes(vista))h+=`<div class="av"><b>${L("Precios atrasados.","Prices are behind.")}</b> ${L(`Se recogieron ${haceT(edad()).replace("del ","el ")}. Mira el precio en tu bróker antes de decidir.`,`They were collected ${haceT(edad()).replace("from ","on ")}. Check the price at your broker before deciding.`)}</div>`;
  if(nueva)h+=`<div class="av"><b>${L("Hay una versión nueva de la app.","A new version of the app is available.")}</b> ${L("Tus operaciones no se tocan.","Your trades stay as they are.")}<br><button class="p" data-a="actualizar">${L("Actualizar la app","Update the app")}</button></div>`;
  if(!navigator.onLine&&!INLINE)h+=`<div class="av"><b>${L("Sin conexión.","Offline.")}</b> ${L(`Ves los últimos datos guardados, de ${haceT(edad()).replace("del ","el ")}. Puedes consultar y anotar; no los uses para decidir.`,`You are seeing the last saved data, ${haceT(edad())}. You can look and log; don't use it to decide.`)}</div>`;
@@ -1924,9 +1936,9 @@ $("ia").addEventListener("toggle",e=>{if(e.target.id=="iad"&&e.target.open)$("ia
 $("ia").addEventListener("input",()=>{if($("iad").open)$("iap").textContent=iaTxt()});
 let ocupado=false;
 async function refresca(manual){if(ocupado)return;ocupado=true;const b=$("rf"),antes=ultimaHora();b.setAttribute("aria-busy","true");
- try{if(LV)LV.t=0;await carga();const mc=enCri()||vista=="ops"&&abiertas().some(o=>o.cla=="cripto")||vista=="hot"&&hm=="cripto";if(manual&&mc&&!INLINE)await precC().then(ponC).catch(()=>{});if(!tapa()&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))pinta();if(manual)aviso2(nueva?L("Hay una versión nueva: pulsa «Actualizar la app»","New version available: tap “Update the app”"):vista=="ops"&&mc&&frC()?L(`Cripto, a las ${horaL(new Date(LV.t))}. El resto, ${cuando(ultimaHora())}`,`Crypto, at ${horaL(new Date(LV.t))}. The rest, ${cuando(ultimaHora())}`):enCri()&&frC()?L(`Cripto: precios de las ${horaL(new Date(LV.t))}`,`Crypto: prices from ${horaL(new Date(LV.t))}`):ultimaHora()==antes?L(`Ya tienes lo último: ${cuando(antes)}`,`You have the latest: ${cuando(antes)}`):L("Datos actualizados","Data updated"))}
+ try{if(LV)LV.t=0;await carga();arranca=false;const mc=enCri()||vista=="ops"&&abiertas().some(o=>o.cla=="cripto")||vista=="hot"&&hm=="cripto";if(manual&&mc&&!INLINE)await precC().then(ponC).catch(()=>{});if(!tapa()&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))pinta();if(manual)aviso2(nueva?L("Hay una versión nueva: pulsa «Actualizar la app»","New version available: tap “Update the app”"):vista=="ops"&&mc&&frC()?L(`Cripto, a las ${horaL(new Date(LV.t))}. El resto, ${cuando(ultimaHora())}`,`Crypto, at ${horaL(new Date(LV.t))}. The rest, ${cuando(ultimaHora())}`):enCri()&&frC()?L(`Cripto: precios de las ${horaL(new Date(LV.t))}`,`Crypto: prices from ${horaL(new Date(LV.t))}`):ultimaHora()==antes?L(`Ya tienes lo último: ${cuando(antes)}`,`You have the latest: ${cuando(antes)}`):L("Datos actualizados","Data updated"))}
  catch(e){if(manual)aviso2(L("No he podido actualizar. Comprueba la conexión.","Couldn't refresh. Check your connection."))}
- b.removeAttribute("aria-busy");ocupado=false}
+ b.removeAttribute("aria-busy");ocupado=false;if(arranca){arranca=false;$("hora").innerHTML=horaTxt();if(!tapa()&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)&&(atrasados()||!navigator.onLine))pinta()}}
 // Tirar hacia abajo desde arriba del todo actualiza, en cualquier pantalla
 {let a=null;const P0=$("ptr"),tx=P0.lastChild,ic=P0.firstChild,U=70,alto=h=>P0.style.height=h+"px";
  document.addEventListener("touchstart",e=>{const t=e.touches[0];a=e.touches.length==1&&cargado&&!ocupado&&scrollY<=0&&!document.querySelector("dialog[open]")&&!e.target.closest("input,select,textarea,nav")?{x:t.clientX,y:t.clientY,h:0,on:0}:null},{passive:true});
@@ -1936,10 +1948,10 @@ async function refresca(manual){if(ocupado)return;ocupado=true;const b=$("rf"),a
  document.addEventListener("touchend",fin);document.addEventListener("touchcancel",()=>{if(a?.on)a.h=0;fin()})}
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!cargado)return;if(Date.now()-cargado>3e5)refresca();traeC()});
 (async()=>{let g=null;try{g=localStorage.getItem(INLINE?.demo?"vigia-demo":K0);if(ESPRU&&g==null&&(g=localStorage.getItem("vigia"))!=null)localStorage.setItem(K0,g);if(JSON.parse(g)?.idioma=="en")S.idioma="en"}catch(e){}
- try{await carga()}catch(e){return $("m").innerHTML=`<h1>Vigía</h1><p>${L("No he podido cargar los datos. Comprueba la conexión y vuelve a abrir la app. Tus operaciones siguen guardadas.","The data couldn't be loaded. Check your connection and reopen the app. Your trades are still saved.")}</p><button class="p w" onclick="location.reload()">${L("Volver a intentar","Try again")}</button>`}
+ try{arranca=await deCaja();if(!arranca)await carga()}catch(e){return $("m").innerHTML=`<h1>Vigía</h1><p>${L("No he podido cargar los datos. Comprueba la conexión y vuelve a abrir la app. Tus operaciones siguen guardadas.","The data couldn't be loaded. Check your connection and reopen the app. Your trades are still saved.")}</p><button class="p w" onclick="location.reload()">${L("Volver a intentar","Try again")}</button>`}
  K=D.demo?"vigia-demo":K0;S=base();try{localStorage.getItem(K)}catch(e){aviso=sinGuardar()}
  if(g)try{S=sanear(JSON.parse(g));apartaMal();versionDia()}catch(e){try{localStorage.setItem(K+"-dañado",g)}catch(_){}aviso="No he podido leer tus operaciones guardadas. Vuelve a una versión anterior en Perfil → Copia de seguridad, o restaura tu última copia."}
- aplicaR();S.mer=S.reg;navigator.storage?.persist?.();document.querySelector("nav").hidden=$("top").hidden=false;pinta();traeC();if(g==null)bienv(0);
+ aplicaR();S.mer=S.reg;navigator.storage?.persist?.();document.querySelector("nav").hidden=$("top").hidden=false;pinta();traeC();if(g==null)bienv(0);if(arranca)refresca();
  if(!INLINE&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 // Al volver la conexión se refresca; si la app está abierta en otra pestaña, manda lo último guardado
 addEventListener("online",()=>{if(cargado)refresca()});addEventListener("offline",()=>{if(cargado&&!tapa())pinta()});

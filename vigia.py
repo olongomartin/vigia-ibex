@@ -871,6 +871,14 @@ def montar_web(origen=DIR / "web", destino=DIR / "sitio"):
     (destino / "version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
 
 
+def sella(sitio=DIR / "sitio"):
+    """Apunta en version.json la huella del análisis: si no cambia, el móvil no lo vuelve a descargar."""
+    f = sitio / "version.json"
+    v = json.loads(f.read_text(encoding="utf-8"))
+    v["g"] = hashlib.sha256((sitio / "datos.json").read_bytes()).hexdigest()[:12]
+    f.write_text(json.dumps(v), encoding="utf-8")
+
+
 def guardar_noticias(valores):
     if DEMO:
         f = datetime.now(MADRID).isoformat(timespec="minutes")
@@ -993,6 +1001,7 @@ def precios():
         (DIR / "sitio/datos.json").write_text(json.dumps(ant, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         escribe_lab()
     escribe_noticias(valores)
+    sella()
     avisa_caidas(ant)
 
 
@@ -1291,6 +1300,7 @@ def main():
             escribe_precios(valores, MONEDA, ultimos_cierres(datos))
         except Exception as e:      # el análisis se publica igual
             print(f"::warning::Precios: {type(e).__name__}")
+        sella()
         avisa_caidas(datos)
         with open(DIR / "registro.csv", "a", encoding="utf-8") as fh:
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
