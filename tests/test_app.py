@@ -291,3 +291,64 @@ def test_el_objetivo_avisa_si_se_contradice(abre):
 def test_plan_de_compra_usa_el_maximo_del_objetivo(abre):
     g = abre(VIEJA); pon_objetivo(g, limites=dict(valor=7, sector=25, perdida_compra=1, perdida_total=5))
     assert g.evaluate("[maxV(),sugV()]") == [7, 7]
+
+
+CAJONES = "['operaciones','objetivo','fuera','ajustes']"
+RICA = dict(VIEJA, fuera=[dict(id="f1", k="ahorro", n="A", s="B", e=100, a=1)], gen=dict(g=1000, a=200), vol=dict(e=5000, m=24, f="2026-12-28"))
+
+
+def carga(g):
+    g.reload(); g.wait_for_selector("nav:not([hidden])")
+
+
+def test_cajones_suman_lo_mismo(abre):
+    g = abre(RICA); pon_objetivo(g); a = g.evaluate("JSON.stringify(sanear(JSON.parse(JSON.stringify(S))))")
+    assert g.evaluate("Object.keys(base()).filter(k=>k!='v').every(k=>" + CAJONES + ".includes(cajDe(k)))")
+    carga(g); assert g.evaluate("JSON.stringify(S)") == a
+    # solo con los cajones y solo con la copia entera
+    copia = g.evaluate("localStorage.getItem('vigia')")
+    g.evaluate("localStorage.removeItem('vigia')"); carga(g); assert g.evaluate("JSON.stringify(S)") == a
+    g.evaluate("c=>{" + CAJONES + ".forEach(k=>localStorage.removeItem('vigia:'+k));localStorage.setItem('vigia',c)}", copia); carga(g); assert g.evaluate("JSON.stringify(S)") == a
+
+
+def test_cajon_dañado_se_recupera(abre):
+    g = abre(RICA)
+    g.evaluate("localStorage.setItem('vigia:operaciones','{roto')"); carga(g); assert g.evaluate("S.ops.length") == 2
+    g.evaluate("localStorage.setItem('vigia','{roto')"); carga(g); assert g.evaluate("[S.ops.length,S.fuera.length]") == [2, 1]
+
+
+def test_volver_a_una_version_antigua_y_regresar(abre):
+    """La versión anterior solo escribe la copia entera: al volver, eso es lo que vale."""
+    g = abre(RICA)
+    g.evaluate("()=>{const o=JSON.parse(localStorage.getItem('vigia'));delete o.cj;o.ops.pop();localStorage.setItem('vigia',JSON.stringify(o))}"); carga(g)
+    assert g.evaluate("S.ops.length") == 1 and len(json.loads(g.evaluate("localStorage.getItem('vigia:operaciones')"))["d"]["ops"]) == 1
+
+
+def test_sin_sitio_para_un_cajon_no_pierde_datos(abre):
+    g = abre(RICA)
+    g.evaluate("()=>{const f=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k=='vigia:operaciones')throw new Error('lleno');f.call(this,k,v)};S.ops.pop();guarda(1)}"); carga(g)
+    assert g.evaluate("S.ops.length") == 1
+
+
+def test_borrar_y_restaurar_una_parte(abre, tmp_path):
+    g = abre(RICA); pon_objetivo(g)
+    p = tmp_path / "p.json"; p.write_text(g.evaluate("JSON.stringify({vigia:'parte',v:1,parte:'operaciones',d:{...parte(S,'operaciones'),fuera:[],idioma:'en'}})"), encoding="utf-8")
+    perfil(g, "copia"); g.click("[data-a=cajV][data-k=operaciones]"); g.click("[data-a=cajB]")
+    assert g.evaluate("[S.ops.length,S.fuera.length>0,!!S.meta]") == [0, True, True]
+    g.set_input_files("#fi", str(p)); g.wait_for_function("S.ops.length==2")
+    assert g.evaluate("[S.fuera.length>0,!!S.meta,S.idioma]") == [True, True, "es"]
+
+
+def test_copiar_otra_vez_en_pruebas(abre):
+    g = abre(RICA, "pruebas/"); g.evaluate("S.ops=[];guarda(1)"); carga(g); assert g.evaluate("S.ops.length") == 0
+    g.click("[data-a=pruC]"); g.wait_for_function("typeof S!='undefined'&&S.ops?.length==2")
+    assert len(json.loads(g.evaluate("localStorage.getItem('vigia')"))["ops"]) == 2
+
+
+def test_nada_personal_sale_a_la_red(abre):
+    g = abre(RICA); pon_objetivo(g); xs = []
+    g.context.on("request", lambda r: xs.append((r.method, r.url, r.post_data or "")))
+    for v in ("hoy", "ops", "not", "perfil"):
+        g.evaluate("v=>{vista=v;pf=null;pinta()}", v)
+    g.evaluate("refresca(1)"); g.wait_for_function("!ocupado")
+    assert xs and all(m == "GET" and not b and "SAN" not in u and "BBVA" not in u for m, u, b in xs)

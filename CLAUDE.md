@@ -6,6 +6,7 @@
 - **No toques `estable` a mano** ni publiques si fallan las pruebas.
 - **Antes de subir:** `python vigia.py --demo && pytest -q tests`. Sube `APP` en `web/index.html` en cada cambio visible.
 - Puede haber otra sesión trabajando: `git pull` antes de empezar y antes de subir.
-- **Datos de las personas:** viven en su `localStorage` (`vigia`). Un campo nuevo necesita valor por defecto en `base()` y lectura tolerante en `sanear()`. Nunca renombres ni borres un campo sin leer también el antiguo. Añade a `tests/` una copia con el formato anterior.
+- **Datos de las personas:** viven en su `localStorage`, en cuatro cajones (`vigia:operaciones`, `vigia:objetivo`, `vigia:fuera`, `vigia:ajustes`) más la copia entera de siempre (`vigia`), que es el respaldo. Todo pasa por `guarda()` y `leeTodo()`: no escribas esas claves en otro sitio. Un campo que no sea un ajuste va en `CAJ`. Un campo nuevo necesita valor por defecto en `base()` y lectura tolerante en `sanear()`. Nunca renombres ni borres un campo sin leer también el antiguo. Añade a `tests/` una copia con el formato anterior.
 - Todo texto visible va en español e inglés con `L()`. Escapa con `esc()` lo que escriba la persona o devuelva una IA.
+- **Capas:** app (`web/`), mercado (`datos.json`, `datos2.json`, `precios.json`, `noticias.json`, `caidas.json`) y personas (cajones). Ningún dato personal va en archivos de mercado, en el repositorio ni en la red.
 - El repositorio es público: nada de carteras, claves ni nombres.
