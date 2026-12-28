@@ -71,6 +71,10 @@ jobs:
         run: sleep 60
       - if: steps.web.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # Lo que lee Claude para escribir los resúmenes. Si falla, la app sigue igual
+      - name: Datos para los resúmenes
+        continue-on-error: true
+        run: python resumen.py --entrada
       # El registro diario evita que GitHub pause la tarea por inactividad
       - if: env.MODO == 'todo'
         run: |

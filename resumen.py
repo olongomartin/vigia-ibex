@@ -1,0 +1,162 @@
+"""Resúmenes de mercado que escribe Claude y lee la app.
+
+  python3 resumen.py --entrada             (GitHub) junta en sitio/entrada.json lo justo para escribirlos
+  python3 resumen.py --leer                (Claude) muestra la última entrada, de la rama «datos»
+  python3 resumen.py --comprobar FICHERO   (Claude) revisa el resumen sin publicarlo
+  python3 resumen.py --publicar FICHERO    (Claude) lo revisa y lo sube a la rama «resumenes», de donde lo lee la app
+
+Es público: nunca lleva posiciones, importes ni favoritos de nadie. Formato del fichero (todo texto va en [español, inglés]):
+{"b": {"global": B, "es": B, "us": B, "uk": B, "de": B, "cripto": B}}
+B = {"t": [es, en],                          titular, hasta 80 letras
+     "r": [es, en],                          qué ha pasado, hasta 330 letras
+     "pq": [{"x": [es, en], "fu": [[medio, enlace https]]}],        por qué: de 1 a 3; sin fuente, "fu": [] y la app lo marca como interpretación
+     "vi": [{"x": [es, en], "f": "AAAA-MM-DD" o null}]}             qué vigilar: de 1 a 3
+"""
+import json, re, subprocess, sys
+from datetime import date, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+DIR, MADRID = Path(__file__).parent, ZoneInfo("Europe/Madrid")
+BLOQUES = ["global", "es", "us", "uk", "de", "cripto"]
+# La app no aconseja comprar ni vender
+CONSEJO = r"\b(?:compra|vende|compre|venda|deberías? (?:comprar|vender)|recomendamos|aconsejamos|buen momento para (?:comprar|vender|entrar)|oportunidad de compra|you should (?:buy|sell)|we recommend|good time to (?:buy|sell)|buying opportunity|(?:buy|sell) now)\b"
+
+
+def git(*a, entra=None):
+    return subprocess.run(["git", "-C", str(DIR), *a], input=entra, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def cambios(x, p):
+    """Cambio del último precio frente al cierre anterior y a otros plazos."""
+    f, c = x["f"], x["c"]
+    q, hf, hh = p or [x["cierre"], x["fecha"], None]
+    prev = [v for d, v in zip(f, c) if d < hf]
+    if not prev:
+        return {}
+    r = dict(precio=q, sesion=hf, hora_madrid=hh, dia=round((q / prev[-1] - 1) * 100, 2))
+    for k, n in (("semana", 5), ("mes", 21), ("3_meses", 63)):
+        if len(prev) >= n:
+            r[k] = round((q / prev[-n] - 1) * 100, 1)
+    a = [v for d, v in zip(f, c) if d < hf[:4]]
+    if a:
+        r["este_año"] = round((q / a[-1] - 1) * 100, 1)
+    return r
+
+
+def entrada(d, v, nt):
+    p, mer = (v or {}).get("p", {}), {}
+    for m, z in d["mer"].items():
+        ix, xs = z["indice"], []
+        fs = z.get("f") or ix["f"]
+        for x in d["filas"]:
+            if x["mer"] == m:
+                y = cambios({"f": x.get("f") or fs[-len(x["c"]):], **{k: x[k] for k in ("c", "cierre", "fecha")}}, p.get(x["ticker"]))
+                if "dia" in y:
+                    xs.append((y["dia"], x["nombre"], y["sesion"], x))
+        ses = max((x[2] for x in xs), default=None)
+        xs = sorted((x for x in xs if x[2] == ses), key=lambda x: x[0])
+        n = lambda q: [f"{x[1]} {x[0]:+.1f} %" for x in q]
+        hoy = f"{datetime.now(MADRID):%Y-%m-%d}"
+        res = [(x["fund"]["res"], x["nombre"]) for x in d["filas"] if x["mer"] == m and (x.get("fund") or {}).get("res")]
+        res = sorted((str(r[0] if isinstance(r, list) else r), q) for r, q in res)
+        mer[m] = dict(indice=ix["nombre"], **cambios(ix, p.get(ix["t"])), suben=sum(x[0] > 0 for x in xs), bajan=sum(x[0] < 0 for x in xs), sesion_valores=ses,
+                      mejores=n(xs[-4:][::-1]), peores=n(xs[:4]), sentimiento_app=z.get("sen"), macro=z.get("mac"), proximos_resultados=[r for r in res if r[0][:10] >= hoy][:8])
+    cr = [dict(nombre=k["nombre"], mon="$" if "usd" in k else "€", **cambios({"f": k["f"][-len((k.get("usd") or k)["c"]):], **{q: (k.get("usd") or k).get(q, k[q]) for q in ("c", "cierre", "fecha")}},
+               p.get(k["ticker"].replace("-EUR", "-USD") if "usd" in k else k["ticker"]))) for k in d["criptos"][:8] if (k.get("usd") or k).get("c")]
+    t = lambda xs, n: [dict(titular=x["t"], medio=x["s"], fecha=x["f"], tema=x["tema"], enlace=x["u"]) for x in (xs or [])[:n]]
+    return dict(hora=max(d["gen"], (v or {}).get("hora") or ""), mercados=mer, criptos=cr, titulares_es=t((nt or {}).get("n"), 40), titulares_en=t((nt or {}).get("en"), 40))
+
+
+def revisa(o, ent):
+    mal, ojo = [], []
+    nums = set(re.findall(r"\d+(?:[.,]\d+)?", json.dumps(ent, ensure_ascii=False).replace(",", ".")))
+    redondo = {f"{abs(float(x)):.1f}" for x in nums if len(x) < 12} | {f"{abs(float(x)):.0f}" for x in nums if len(x) < 12}
+
+    def txt(q, x, tope):
+        if not (isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) and y.strip() for y in x)):
+            return mal.append(f"{q}: hacen falta dos textos, [español, inglés]")
+        for i, y in enumerate(x):
+            if len(y) > tope:
+                mal.append(f"{q}[{i}]: {len(y)} letras, máximo {tope}")
+            if re.search(r"[<>]|https?://", y):
+                mal.append(f"{q}[{i}]: sin etiquetas ni enlaces en el texto")
+            if re.search(CONSEJO, y, re.I):
+                mal.append(f"{q}[{i}]: suena a consejo de compra o venta")
+            for n in re.findall(r"(\d+(?:[.,]\d+)?)\s*%", y):
+                if n.replace(",", ".") not in nums | redondo:
+                    ojo.append(f"{q}[{i}]: {n} % no está en la entrada; confirma que sale de la fuente citada")
+    b = o.get("b") if isinstance(o, dict) else None
+    if not isinstance(b, dict) or set(b) != set(BLOQUES):
+        return [f"«b» debe tener exactamente {BLOQUES}"], ojo
+    for k in BLOQUES:
+        z = b[k]
+        if not isinstance(z, dict) or set(z) != {"t", "r", "pq", "vi"}:
+            mal.append(f"{k}: debe tener t, r, pq y vi")
+            continue
+        txt(k + ".t", z["t"], 80)
+        txt(k + ".r", z["r"], 330)
+        for c in ("pq", "vi"):
+            if not isinstance(z[c], list) or not 1 <= len(z[c]) <= 3:
+                mal.append(f"{k}.{c}: de 1 a 3 puntos")
+                continue
+            for i, y in enumerate(z[c]):
+                q = f"{k}.{c}.{i}"
+                if not isinstance(y, dict) or set(y) != {"x", "fu" if c == "pq" else "f"}:
+                    mal.append(f"{q}: campos incorrectos")
+                    continue
+                txt(q, y["x"], 220)
+                if c == "vi" and y["f"] is not None:
+                    try:
+                        if date.fromisoformat(y["f"]) < datetime.now(MADRID).date():
+                            mal.append(f"{q}: la fecha ya ha pasado")
+                    except (ValueError, TypeError):
+                        mal.append(f"{q}: fecha AAAA-MM-DD o null")
+                if c == "pq":
+                    if not isinstance(y["fu"], list) or len(y["fu"]) > 3 or not all(isinstance(f, list) and len(f) == 2 and all(isinstance(s, str) for s in f) and 0 < len(f[0]) <= 40 and re.fullmatch(r"https://[^\s\"'<>]+", f[1]) for f in y["fu"]):
+                        mal.append(f"{q}: fuentes [[medio, https://…]], hasta 3")
+    return mal, ojo
+
+
+def leer():
+    git("fetch", "-q", "--depth=1", "origin", "+datos:refs/remotes/origin/datos")
+    return json.loads(git("show", "origin/datos:entrada.json"))
+
+
+def sube(rama, nombre, texto, mensaje, padre=None):
+    h = git("hash-object", "-w", "--stdin", entra=texto)
+    a = git("mktree", entra=f"100644 blob {h}\t{nombre}\n")
+    c = git("-c", "user.name=vigia", "-c", "user.email=actions@users.noreply.github.com", "commit-tree", a, "-m", mensaje, *(["-p", padre] if padre else []))
+    git("push", "-q", *([] if padre else ["-f"]), "origin", f"{c}:refs/heads/{rama}")
+
+
+def main():
+    a = sys.argv[1:] + [""]
+    if a[0] == "--entrada":
+        j = lambda f: json.loads((DIR / "sitio" / f).read_text(encoding="utf-8")) if (DIR / "sitio" / f).exists() else None
+        s = json.dumps(entrada(j("datos.json"), j("precios.json"), j("noticias.json")), ensure_ascii=False, indent=1)
+        sube("datos", "entrada.json", s, "Datos para los resúmenes")       # un solo commit: no engorda el repositorio
+        print("ENTRADA", len(s) // 1024, "KB")
+    elif a[0] == "--leer":
+        print(json.dumps(leer(), ensure_ascii=False, indent=1))
+    elif a[0] in ("--comprobar", "--publicar"):
+        ent, o = leer(), json.loads(Path(a[1]).read_text(encoding="utf-8"))
+        mal, ojo = revisa(o, ent)
+        print(*["OJO  " + x for x in ojo], *["MAL  " + x for x in mal], sep="\n")
+        if mal:
+            sys.exit("No se publica: corrige lo marcado con MAL")
+        if a[0] == "--publicar":
+            o = dict(v=1, gen=datetime.now(MADRID).isoformat(timespec="minutes"), datos=ent["hora"], b=o["b"])
+            hay = git("ls-remote", "origin", "refs/heads/resumenes").split()
+            if hay:
+                git("fetch", "-q", "--depth=1", "origin", "+resumenes:refs/remotes/origin/resumenes")
+            sube("resumenes", "resumenes.json", json.dumps(o, ensure_ascii=False, separators=(",", ":")), f"Resumen {o['gen']}", hay[0] if hay else None)
+            print("PUBLICADO", o["gen"], "con datos de", o["datos"])
+        else:
+            print("BIEN")
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main()
