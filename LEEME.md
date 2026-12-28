@@ -27,6 +27,8 @@ La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambi
 
 **Precios raros:** si uno cambia más de un 35 % (50 % en cripto) frente al último cierre, se publica marcado y la app avisa a quien lo tenga. Si son muchos a la vez, o falta más del 30 % de un mercado, se queda lo anterior. Si has quitado muchos valores a propósito, ejecuta una vez con `FORZAR=1`.
 
+**Segunda fuente (opcional):** con la clave de Sparcero en el secreto `SPARCERO_KEY` (Settings > Secrets and variables > Actions), `fuente2.py` confirma o corrige los precios raros y cubre los valores europeos que Yahoo no dé. Es gratis y se puede mostrar si nadie paga por los datos, con el texto «Data by Sparcero». Sin clave, todo funciona como antes. El histórico y las señales siguen saliendo solo de Yahoo.
+
 ## Cambios
 
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.

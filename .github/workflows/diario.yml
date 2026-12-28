@@ -7,7 +7,7 @@ on:
   # Un cambio en main solo llega a /pruebas/. La app de todos sale de la rama estable (publicar.yml)
   push:
     branches: [main]
-    paths: ["web/**", "vigia.py", "montar.py", ".github/workflows/diario.yml"]
+    paths: ["web/**", "vigia.py", "montar.py", "fuente2.py", ".github/workflows/diario.yml"]
   workflow_dispatch:
     inputs:
       solo_precios:
@@ -64,6 +64,7 @@ jobs:
         if: env.MODO == 'todo'
         run: python vigia.py
         env:
+          SPARCERO_KEY: ${{ secrets.SPARCERO_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           EVENTO: ${{ github.event_name }}
@@ -72,6 +73,7 @@ jobs:
         if: env.MODO == 'precios'
         run: python vigia.py --precios
         env:
+          SPARCERO_KEY: ${{ secrets.SPARCERO_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Versión de pruebas

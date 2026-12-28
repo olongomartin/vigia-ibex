@@ -9,6 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import caidas
+import fuente2
 import macro
 import montar
 import numpy as np
@@ -985,6 +986,14 @@ def cambio():
 SALTO, SALTO_CRIPTO = .35, .5
 
 
+def isines():
+    """{ticker: ISIN} de acciones y ETFs."""
+    with open(DIR / "isin.csv", encoding="utf-8", newline="") as fh:
+        r = {x["ticker"]: x["isin"] for x in csv.DictReader(fh)}
+    r.update({p["ticker"]: p["isin"] for p in lee_productos() if p["clase"] == "etf" and p["isin"]})
+    return r
+
+
 def ultimos_cierres(datos):
     """{ticker: último cierre} de acciones, ETFs y criptos del análisis publicado."""
     c = {x["ticker"]: x["cierre"] for x in datos.get("filas", []) + datos.get("criptos", []) + datos.get("prods", []) if x.get("cierre")}
@@ -1014,7 +1023,11 @@ def escribe_precios(valores, moneda, cierres=None):
     import yfinance as yf
     tks = [v["ticker"].strip() for v in valores] + [p["ticker"] for p in lee_productos() if p["clase"] == "etf"]
     tks += [en_dolares(t) for t in tks if t.endswith("-EUR")]
-    df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+    try:
+        df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+    except Exception as e:
+        print(f"::warning::Yahoo: {type(e).__name__}")
+        df = {}
     p, ses = {}, {}
     for t in tks:
         try:
@@ -1027,16 +1040,20 @@ def escribe_precios(valores, moneda, cierres=None):
         except (KeyError, IndexError):
             pass
     print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
-    if len(p) < len(tks) / 2:
+    fx = cambio()
+    p, rar, s2 = fuente2.cruza(p, cierres or {}, precios_raros(p, cierres or {}), isines(), fx.get("$"))
+    for t in s2 or []:      # la línea del día era de Yahoo: sin ella, la app dibuja la diaria
+        ses.pop(t, None)
+    # Sin Yahoo, con la segunda fuente basta para publicar los europeos: el resto sigue con su último cierre
+    if len(p) < len(tks) * (.35 if s2 else .5):
         return False
-    rar = precios_raros(p, cierres or {})
     if rar:
         print("::warning::Precios por confirmar: " + ", ".join(rar))
     if len(rar) > max(5, len(p) * .1):      # tantos a la vez no es el mercado, es la fuente
         print("::warning::Demasiados precios raros: se deja lo publicado")
         return False
     hora = datetime.now(MADRID).isoformat(timespec="minutes")
-    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=cambio(), p=p, i=ses, raros=rar), separators=(",", ":")), encoding="utf-8")
+    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=fx, p=p, i=ses, raros=rar, s2=s2), separators=(",", ":")), encoding="utf-8")
     return True
 
 

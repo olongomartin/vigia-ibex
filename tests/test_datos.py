@@ -61,3 +61,35 @@ def test_modulos_sin_nombres_repetidos():
     ns = [n for f in sorted((vigia.DIR / "web/js").glob("*.js")) for n in re.findall(r"^(?:async )?function (\w+)", f.read_text(encoding="utf-8"), re.M)]
     assert len(ns) > 100 and sorted({n for n in ns if ns.count(n) > 1}) == []
     assert "function" not in (vigia.DIR / "web/index.html").read_text(encoding="utf-8").split("<style>")[1]
+
+
+def test_segunda_fuente():
+    import fuente2
+    from datetime import datetime
+    ah = datetime(2026, 12, 28, 16, 0, tzinfo=fuente2.MADRID); h = ah.timestamp() - 1200
+    z = lambda b, m, v, t=h: {b: {m: {"p": v, "t": t}}}
+    y = lambda v: [v, "2026-12-28", "15:40"]
+    isin = {"SUBE.MC": "I1", "MAL.DE": "I2", "FALTA.L": "I3", "USA": "I4", "SOLO": "I5", "VIEJO.DE": "I6", "PENI.L": "I7"}
+    cie = {"SUBE.MC": 10, "MAL.DE": 100, "FALTA.L": 5, "USA": 100, "SOLO": 100, "VIEJO.DE": 50, "PENI.L": 5}
+    trae = lambda xs: {"I1": z("BMEX", "EUR", 15.1), "I2": z("XETR", "EUR", 101), "I3": z("XLON", "GBX", 510), "I4": z("XETR", "EUR", 120), "I6": z("XETR", "EUR", 51, h - 9 * 86400), "I7": z("XLON", "GBP", 505)}
+    p, q, s2, txt = fuente2.revisa({"SUBE.MC": y(15), "MAL.DE": y(10), "USA": y(141), "SOLO": y(300)}, cie, ["SUBE.MC", "MAL.DE", "USA", "SOLO"], isin, 1.17, trae, ah)
+    assert q == ["SOLO"]                                  # nadie lo confirma: sigue marcado
+    assert p["SUBE.MC"][0] == 15 and p["MAL.DE"] == [101, "2026-12-28", "15:40"] and p["USA"][0] == 141
+    assert p["FALTA.L"][0] == 5.1 and p["PENI.L"][0] == 5.05 and "VIEJO.DE" not in p
+    assert s2 == ["FALTA.L", "MAL.DE", "PENI.L"]
+
+
+def test_segunda_fuente_nunca_rompe(monkeypatch, capsys):
+    import fuente2
+    monkeypatch.delenv("SPARCERO_KEY", raising=False)
+    assert fuente2.cruza({"A": [1]}, {}, ["A"], {}, 1) == ({"A": [1]}, ["A"], None)
+    monkeypatch.setenv("SPARCERO_KEY", "SECRETA")
+    monkeypatch.setattr(fuente2, "pide", lambda *a: 1 / 0)
+    assert fuente2.cruza({"A": [1]}, {}, ["A"], {"A": "X"}, 1) == ({"A": [1]}, ["A"], None)
+    assert "SECRETA" not in capsys.readouterr().out
+
+
+def test_todos_los_europeos_tienen_bolsa_en_la_segunda_fuente():
+    import fuente2
+    i = vigia.isines(); eu = [t for t in i if "." in t]
+    assert len(eu) > 150 and [t for t in eu if t.rsplit(".", 1)[-1] not in fuente2.BOLSA] == []

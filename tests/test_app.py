@@ -405,3 +405,11 @@ def test_total_y_objetivo_cuentan_lo_mismo(abre):
     g.evaluate("vista='ops';pf=null;vO='pos';pinta()")
     assert "50.000" in g.inner_text(".tob button") and g.inner_text(".tob .gr").replace("\n", "") == g.evaluate("(e=>{e.innerHTML=ent2(eu(volA()));return e.textContent})(document.createElement('i'))")
     perfil(g, "meta"); assert g.evaluate("euR(volA())") in texto(g)
+
+
+def test_cita_la_segunda_fuente(abre):
+    g = abre(VIEJA)
+    perfil(g, "datos"); assert "Sparcero" not in texto(g)
+    g.evaluate("V.s2=['SAN.MC']"); perfil(g, "datos"); assert "Data by Sparcero" in texto(g)
+    g.evaluate("detalle('SAN.MC')"); assert "Data by Sparcero" in g.inner_text("#d")
+    g.evaluate("detalle('BBVA.MC')"); assert "Sparcero" not in g.inner_text("#d")
