@@ -413,3 +413,10 @@ def test_cita_la_segunda_fuente(abre):
     g.evaluate("V.s2=['SAN.MC']"); perfil(g, "datos"); assert "Data by Sparcero" in texto(g)
     g.evaluate("detalle('SAN.MC')"); assert "Data by Sparcero" in g.inner_text("#d")
     g.evaluate("detalle('BBVA.MC')"); assert "Sparcero" not in g.inner_text("#d")
+
+
+def test_cartera_primero_y_noticias_al_final(abre):
+    g = abre(VIEJA)
+    assert g.evaluate("[...document.querySelectorAll('nav button')].map(b=>b.dataset.v).join()") == "ops,hoy,hot,not"
+    assert g.evaluate("vista") == "ops"
+    assert abre(dict(VIEJA, ops=[])).evaluate("vista") == "hoy"
