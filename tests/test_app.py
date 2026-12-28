@@ -403,8 +403,8 @@ def test_total_y_objetivo_cuentan_lo_mismo(abre):
     assert g.evaluate("Math.abs(volA()-(S.ops.reduce((a,o)=>a+vale(o),0)+250))<.01")
     assert g.evaluate("volA()-reparto().tot>250&&Math.abs(volR()+vale(S.ops[1])-50000)<.01")
     g.evaluate("vista='ops';pf=null;vO='pos';pinta()")
-    assert "50.000" in g.inner_text(".tob button") and g.inner_text(".tob .gr").replace("\n", "") == g.evaluate("(e=>{e.innerHTML=ent2(eu(volA()));return e.textContent})(document.createElement('i'))")
-    perfil(g, "meta"); assert g.evaluate("euR(volA())") in texto(g)
+    assert "50.000" in g.inner_text(".tob button") and g.inner_text(".tob .gr").replace("\n", "") == g.evaluate("sinM((e=>{e.innerHTML=ent2(eu(volA()));return e.textContent})(document.createElement('i')))")
+    perfil(g, "meta"); assert g.evaluate("sinM(euR(volA()))") in texto(g)
 
 
 def test_cita_la_segunda_fuente(abre):
@@ -420,3 +420,38 @@ def test_cartera_primero_y_noticias_al_final(abre):
     assert g.evaluate("[...document.querySelectorAll('nav button')].map(b=>b.dataset.v).join()") == "ops,hoy,hot,not"
     assert g.evaluate("vista") == "ops"
     assert abre(dict(VIEJA, ops=[])).evaluate("vista") == "hoy"
+
+
+SUELTO = r"""() => { // importes en euros a la vista que no están dentro de .ocu, y marcas sin quitar
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), xs = [];
+  while (w.nextNode()) { const t = w.currentNode; if (/[\u2063\u2064]/.test(t.data) && !t.parentNode.closest('script')) xs.push('marca: ' + t.data) }
+  return xs }"""
+
+
+def test_importes_ocultos(abre):
+    g = abre(VIEJA)
+    tapado = lambda: g.evaluate("document.documentElement.hasAttribute('data-tapado')")
+    total = g.locator(".no .gr .ocu, .no .gr.ocu").first
+    borroso = lambda: total.evaluate("e=>getComputedStyle(e).filter") != "none"
+    assert tapado() and borroso() and "€" in total.text_content()
+    total.click(); assert not tapado() and not borroso()              # tocar el importe los enseña
+    g.click(".ojo"); assert tapado() and "Mostrar" in g.inner_text(".ojo")
+    g.click(".ojo"); assert not tapado()
+    g.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden")
+    assert tapado()                                                   # al salir se vuelven a tapar
+    # con importes tapados, tocar uno dentro de una fila no abre nada
+    g.evaluate("scrollTo(0,500)"); g.locator("#m button .ocu").first.click(); assert not tapado() and not g.evaluate("$('d').open")
+    # el ajuste se guarda
+    g.evaluate("vista='perfil';pf=null;pinta()"); g.click('[data-a=ocuS][data-k="0"]'); g.reload(); g.wait_for_selector("nav:not([hidden])")
+    assert not tapado() and g.evaluate("S.ocu") is False
+
+
+def test_todo_importe_propio_se_tapa(abre):
+    g = abre(dict(VIEJA, vol=dict(e=9000, m=24), cash=dict(tr=dict(e=321.5, f="2026-01-05")), gen=dict(g=1500, a=400)))
+    for v, o, pf in [("ops", o, None) for o in ("pos", "pyl", "ana", "cue")] + [("hoy", None, None), ("perfil", None, None)] + [("perfil", None, k) for k in g.evaluate("Object.keys(PF())")]:
+        g.evaluate("([v,o,p])=>{vista=v;if(o)vO=o;pf=p;pinta();document.querySelectorAll('details').forEach(d=>d.open=true)}", [v, o, pf]); g.wait_for_timeout(30)
+        assert g.evaluate(SUELTO) == [], (v, o, pf)
+        if v == "ops":
+            assert g.evaluate("(()=>{const c=$('m').cloneNode(true);c.querySelectorAll('.ocu').forEach(e=>e.remove());return[...c.textContent.matchAll(/.{30}\\d[\\d.,]*\\s?€/g)].map(z=>z[0]).filter(t=>!/Precio|Stop|Objetivo/.test(t))})()") == [], (v, o)
+    for k in ("merc", "gen"):
+        assert not g.evaluate("k=>{try{iaS={k,t:null,i:0};return /[\\u2063\\u2064]/.test(iaTxt())}catch(e){return false}}", k)

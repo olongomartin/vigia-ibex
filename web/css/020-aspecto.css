@@ -120,3 +120,7 @@ html{overscroll-behavior-y:contain}#ptr{height:0;overflow:hidden;display:flex;al
 :root[data-letra=enorme] #hora span{display:none}
 /* Total de la cartera / objetivo */
 .tob{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.tob button{min-height:44px;margin:-10px 0;padding:0 4px 0 0;border:0;background:none!important;color:inherit;opacity:.78;font-size:var(--l3);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Importes ocultos */
+.ocu{white-space:nowrap}[data-tapado] .ocu{filter:blur(.34em);cursor:pointer;user-select:none;-webkit-user-select:none}[data-tapado] .ocu .ocu{filter:none}
+[data-tapado] :is(#cap,#p_cap,#m_e,#o_imp,#o_n,#c_n,#k_e,#v_e,#u_e,#g_g,#g_a):not(:focus){filter:blur(.34em)}
+.ojf{display:flex;justify-content:space-between;align-items:center;gap:8px}.ojo{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-12px -8px -10px 0;padding:0 8px;border:0;background:none!important;color:inherit;opacity:.85;font-size:var(--l5);font-weight:500}.ojo .i{width:18px;height:18px}
