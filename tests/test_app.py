@@ -455,3 +455,19 @@ def test_todo_importe_propio_se_tapa(abre):
             assert g.evaluate("(()=>{const c=$('m').cloneNode(true);c.querySelectorAll('.ocu').forEach(e=>e.remove());return[...c.textContent.matchAll(/.{30}\\d[\\d.,]*\\s?€/g)].map(z=>z[0]).filter(t=>!/Precio|Stop|Objetivo/.test(t))})()") == [], (v, o)
     for k in ("merc", "gen"):
         assert not g.evaluate("k=>{try{iaS={k,t:null,i:0};return /[\\u2063\\u2064]/.test(iaTxt())}catch(e){return false}}", k)
+
+
+@pytest.mark.parametrize("idioma,titulo", [("es", "Cómo complementar tu cartera"), ("en", "How to round out your portfolio")])
+def test_complementar_vive_en_cartera(abre, idioma, titulo):
+    g = abre(dict(VIEJA, idioma=idioma))
+    g.evaluate("vista='ops';vO='ana';pinta()")
+    assert g.locator("#cpl").count() == 0                                  # sin reparto no hay con qué comparar
+    g.evaluate("o=>{const r=leeMeta(o);S.plan=r.plan;S.meta=r.meta;pinta()}", OBJ)
+    assert g.inner_text("#cpl") == titulo and g.locator("[data-a=metG]").count() > 0
+    perfil(g, "meta")
+    assert g.locator("#cpl, [data-a=metG]").count() == 0
+    g.locator("[data-a=irCpl]").tap()
+    assert g.evaluate("vista=='ops'&&vO=='ana'") and g.locator("#cpl").is_visible()
+    assert -5 <= g.evaluate("$('cpl').getBoundingClientRect().top") <= 700
+    g.locator("[data-a=est]").first.tap()
+    assert g.evaluate("vista=='perfil'&&pf=='meta'")
