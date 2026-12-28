@@ -189,13 +189,20 @@ def pide(g, f):
 def test_no_vuelve_a_descargar_el_analisis(abre, web):
     g = abre(VIEJA); g.wait_for_timeout(500)
     xs = pide(g, g.reload)
-    assert "datos2.json" not in xs and "datos.json" not in xs and "precios.json" in xs
+    assert not {"analisis.json", "activos.json", "datos2.json", "datos.json"} & set(xs) and "precios.json" in xs
     assert g.evaluate("[D.todas.length>100,D.filas.length<D.todas.length,D.criptos.length>0]") == [True, True, True]
     # al cambiar el análisis, sí
     f = web[1] / "datos.json"; a = f.read_text(encoding="utf-8")
     try:
         d = json.loads(a); d["gen"] = "2026-12-29T18:31+01:00"; f.write_text(json.dumps(d), encoding="utf-8"); vigia.sella(web[1])
-        assert "datos2.json" in pide(g, g.reload) and g.evaluate("D.gen") == d["gen"]
+        xs = pide(g, g.reload)
+        assert "analisis.json" in xs and "activos.json" not in xs and g.evaluate("D.gen") == d["gen"]
+        assert g.evaluate("D.todas.every(x=>x.nombre&&x.mer&&'fund'in x&&x.c)")
+        # si solo cambia la info, solo se baja la info
+        d["filas"][0]["nombre"] = "Nombre nuevo"; f.write_text(json.dumps(d), encoding="utf-8"); vigia.sella(web[1])
+        w = json.loads((web[1] / "version.json").read_text(encoding="utf-8")); w["g"] = g.evaluate("DH.g"); (web[1] / "version.json").write_text(json.dumps(w), encoding="utf-8")
+        xs = pide(g, g.reload)
+        assert "activos.json" in xs and "analisis.json" not in xs and g.evaluate("D.todas[0].nombre") == "Nombre nuevo"
         g.evaluate("refresca(1)"); g.wait_for_function("!ocupado")
         assert g.evaluate("[D.todas.length>100,D.filas.length<D.todas.length]") == [True, True]
     finally:
@@ -214,7 +221,7 @@ def test_abre_al_momento_con_la_red_lenta(abre):
 
 def test_datos_guardados_de_otra_version_no_se_usan(abre):
     g = abre(VIEJA); g.evaluate("localStorage.setItem('vigia-dh',JSON.stringify({h:'x',app:'1.0'}))")
-    assert "datos2.json" in pide(g, g.reload)
+    assert "analisis.json" in pide(g, g.reload)
 
 
 def test_analisis_comprimido_es_identico(abre, web):
@@ -223,12 +230,20 @@ def test_analisis_comprimido_es_identico(abre, web):
     assert (web[1] / "datos2.json").stat().st_size < (web[1] / "datos.json").stat().st_size * .75
 
 
-def test_sin_analisis_comprimido_usa_el_normal(abre, web):
-    f = web[1] / "datos2.json"; f.rename(f.with_suffix(".x"))
+def test_analisis_e_info_juntos_son_lo_mismo(abre):
+    g = abre(VIEJA)
+    assert g.evaluate("""async()=>{const j=u=>fetch(u).then(r=>r.json()),o=z=>Array.isArray(z)?z.map(o):z&&typeof z=='object'?Object.fromEntries(Object.keys(z).sort().map(k=>[k,o(z[k])])):z;
+        return JSON.stringify(o(une(desempaca(await j('analisis.json')),await j('activos.json'))))==JSON.stringify(o(await j('datos.json')))}""")
+    assert g.evaluate("fetch('analisis.json').then(r=>r.json()).then(a=>a.filas.some(x=>'isin'in x||'nombre'in x))") is False
+
+
+@pytest.mark.parametrize("faltan", [["activos.json"], ["analisis.json", "activos.json", "datos2.json"]])
+def test_si_faltan_archivos_usa_los_anteriores(abre, web, faltan):
+    fs = [web[1] / f for f in faltan]; [f.rename(f.with_suffix(".x")) for f in fs]
     try:
-        assert abre(VIEJA).evaluate("D.todas.length>100")
+        assert abre(VIEJA).evaluate("[D.todas.length>100,D.todas.every(x=>x.nombre)]") == [True, True]
     finally:
-        f.with_suffix(".x").rename(f)
+        [f.with_suffix(".x").rename(f) for f in fs]
 
 
 def test_lo_de_fuera_se_junta_sin_repetir(abre):

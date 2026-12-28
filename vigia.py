@@ -908,14 +908,29 @@ def empaca(d):
     return r
 
 
+# Qué es cada activo: nombre, códigos, descripción, cuentas y dividendos. Va en activos.json; lo demás (precios, medias, señales) es el análisis
+INFO = dict(filas=("nombre", "grupo", "sector", "mer", "isin", "des", "mon", "fund", "dv"),
+            prods=("nombre", "clase", "grupo", "isin", "indice", "ter", "des", "mon"), criptos=("nombre",))
+
+
+def separa(d):
+    """Divide datos.json en (análisis, info de activos). La app los junta por ticker en une()."""
+    info = {n: {x["ticker"]: {k: x[k] for k in ks if k in x} for x in d.get(n) or []} for n, ks in INFO.items()}
+    return {**d, **{n: [{k: v for k, v in x.items() if k not in ks} for x in d.get(n) or []] for n, ks in INFO.items()}}, info
+
+
 def sella(sitio=DIR / "sitio"):
-    """Deja datos2.json, el análisis comprimido que lee la app, y su huella en version.json: si no cambia, el móvil no lo vuelve a descargar.
-    datos.json sigue igual: lo leen este programa y las versiones anteriores de la app."""
+    """Deja analisis.json y activos.json, que es lo que lee la app, y sus huellas (g, i) en version.json: lo que no cambia no se vuelve a descargar.
+    datos.json lo lee este programa; datos2.json y datos.json, las versiones anteriores de la app."""
     d = json.loads((sitio / "datos.json").read_text(encoding="utf-8"))
-    (sitio / "datos2.json").write_text(json.dumps(empaca(d), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    guarda = lambda f, o: (sitio / f).write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ana, info = separa(d)
+    guarda("datos2.json", empaca(d))
+    guarda("analisis.json", empaca(ana))
+    guarda("activos.json", info)
     f = sitio / "version.json"
     v = json.loads(f.read_text(encoding="utf-8"))
-    v["g"] = hashlib.sha256((sitio / "datos.json").read_bytes()).hexdigest()[:12]
+    v.update({k: hashlib.sha256((sitio / a).read_bytes()).hexdigest()[:12] for k, a in (("g", "datos.json"), ("i", "activos.json"))})
     f.write_text(json.dumps(v), encoding="utf-8")
 
 

@@ -47,3 +47,9 @@ def test_comprimir_numeros_y_fechas():
     r = vigia.empaca({"a": [None] * 5 + [10.25, 10.3, None, 9.9] * 12, "f": f, "g": list(f), "corta": [1, 2], "txt": ["x"] * 50})
     assert r["a"]["~"][0] == 2 and r["f"] == r["g"] == {"~f": 0} and len(r["~cal"]) == 1
     assert r["corta"] == [1, 2] and r["txt"] == ["x"] * 50
+
+
+def test_separar_analisis_e_info():
+    a, i = vigia.separa({"gen": 1, "filas": [{"ticker": "A", "nombre": "Aa", "isin": None, "c": [1]}], "prods": [], "criptos": [{"ticker": "B", "nombre": "Bb", "r": 1}]})
+    assert a == {"gen": 1, "filas": [{"ticker": "A", "c": [1]}], "prods": [], "criptos": [{"ticker": "B", "r": 1}]}
+    assert i == {"filas": {"A": {"nombre": "Aa", "isin": None}}, "prods": {}, "criptos": {"B": {"nombre": "Bb"}}}

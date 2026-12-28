@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vigía">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="faro-180.png"><meta name="theme-color" content="#02050f"><title>Vigía</title><script>/* la primera vez, pide los datos sin esperar al resto de la página */(function(){try{var p=/\/pruebas\/(index\.html)?$/.test(location.pathname);if(!/^http/.test(location.protocol)||localStorage.getItem((p?"vigia-pruebas":"vigia")+"-dh"))return;window.PRE={};["version.json","datos2.json"].forEach(function(u){PRE[u]=fetch((p?"../":"")+u+"?t="+Date.now(),{cache:"no-store"});PRE[u].catch(function(){})})}catch(e){}})()</script><script>/* antes de pintar, para que no parpadee */(function(){var t="auto",F={azul:"#070f1c",negro:"#02050f",grafito:"#1b1d21",claro:"#edf1f6"};try{t=(JSON.parse(localStorage.getItem("vigia"))||{}).tema||t}catch(e){}window.ponTema=function(t){var k=F[t]?t:matchMedia("(prefers-color-scheme:dark)").matches?"azul":"claro";document.documentElement.dataset.tema=k;document.querySelector("meta[name=theme-color]").content=F[k]};ponTema(t)})();
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="faro-180.png"><meta name="theme-color" content="#02050f"><title>Vigía</title><script>/* la primera vez, pide los datos sin esperar al resto de la página */(function(){try{var p=/\/pruebas\/(index\.html)?$/.test(location.pathname);if(!/^http/.test(location.protocol)||localStorage.getItem((p?"vigia-pruebas":"vigia")+"-dh"))return;window.PRE={};["version.json","analisis.json","activos.json"].forEach(function(u){PRE[u]=fetch((p?"../":"")+u+"?t="+Date.now(),{cache:"no-store"});PRE[u].catch(function(){})})}catch(e){}})()</script><script>/* antes de pintar, para que no parpadee */(function(){var t="auto",F={azul:"#070f1c",negro:"#02050f",grafito:"#1b1d21",claro:"#edf1f6"};try{t=(JSON.parse(localStorage.getItem("vigia"))||{}).tema||t}catch(e){}window.ponTema=function(t){var k=F[t]?t:matchMedia("(prefers-color-scheme:dark)").matches?"azul":"claro";document.documentElement.dataset.tema=k;document.querySelector("meta[name=theme-color]").content=F[k]};ponTema(t)})();
 /* Vista de ordenador o de móvil según el sistema. Un iPad dice ser un Mac, pero tiene pantalla táctil */
 (function(){var h=document.documentElement,n=navigator,u=n.userAgent,q=n.userAgentData,p=(q&&q.platform||n.platform||"")+" "+u,
 tac=q&&q.mobile||/Android|iPhone|iPad|iPod|Mobile/i.test(u)||/Mac/.test(p)&&n.maxTouchPoints>1;
@@ -302,7 +302,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="15.1",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="15.2",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
@@ -372,14 +372,18 @@ async function deRed(u){const ya=window.PRE?.[u];if(ya)delete PRE[u];const r=awa
 function desempaca(d){const cal=(d["~cal"]||[]).map(f=>{let t=Date.parse(f[0]+"T00:00Z");return[f[0],...f.slice(1).map(n=>new Date(t+=n*864e5).toISOString().slice(0,10))]});delete d["~cal"];
  const num=([dec,or,...r])=>{const k=10**dec;let a=0,b=0;return r.map(x=>{if(x==null)return null;const n=x+a+(or==2?b:0);b=n-a;a=n;return n/k})};
  const ve=o=>{if(Array.isArray(o)){for(let i=0;i<o.length;i++)if(o[i]&&typeof o[i]=="object")o[i]=ve(o[i]);return o}if("~"in o)return num(o["~"]);if("~f"in o)return cal[o["~f"]].slice();for(const k in o)if(o[k]&&typeof o[k]=="object")o[k]=ve(o[k]);return o};return ve(d)}
-// datos2.json es el análisis comprimido. Si no está, vale el de siempre
-const deRedD=()=>deRed("datos2.json").then(desempaca).catch(()=>deRed("datos.json"));
+// El análisis (precios, medias, señales) y la info de cada activo (nombre, ISIN, cuentas, dividendos) llegan por separado y se juntan por ticker
+function une(an,ac){for(const n in ac){const t=an[n]?.length||0;an[n]=(an[n]||[]).filter(x=>ac[n][x.ticker]).map(x=>Object.assign(x,ac[n][x.ticker]));if(an[n].length<t*.9)throw"info incompleta"}return an}
+// Baja solo lo que ha cambiado; lo otro sale de lo guardado. Si falta algo, valen los archivos de las versiones anteriores
+let junto=false;
+async function deRedD(ve){const f=async(u,igual)=>{if(igual){const r=await(await caja())?.match(urlD(u));if(r)return r.json()}return deRed(u)};
+ try{const[a,b]=await Promise.all([f("analisis.json",ve?.g&&ve.g==DH?.g),f("activos.json",ve?.i&&ve.i==DH?.i)]);const d=une(desempaca(a),b);junto=true;return d}catch(e){junto=false;return deRed("datos2.json").then(desempaca).catch(()=>deRed("datos.json"))}}
 async function deCaja(){const m=(()=>{try{return JSON.parse(localStorage.getItem(K0+"-dh"))}catch(e){return null}})();if(INLINE||m?.app!=APP)return false;const c=await caja();if(!c)return false;const f=async u=>{const r=await c.match(urlD(u));return r?r.json():null};
- try{const[n,...x]=await Promise.all([f("datos2.json").then(d=>d?desempaca(d):f("datos.json")),...["precios.json","noticias.json","caidas.json"].map(f)]);if(!n?.filas)return false;D=n;[V,NT,CA]=x;DH=m.h;procesa(true);return true}catch(e){D=null;DH=null;return false}}
+ try{const[n,...x]=await Promise.all([Promise.all([f("analisis.json"),f("activos.json")]).then(([a,b])=>a&&b&&m.h?une(desempaca(a),b):f("datos2.json").then(d=>d?desempaca(d):f("datos.json"))),...["precios.json","noticias.json","caidas.json"].map(f)]);if(!n?.filas)return false;D=n;[V,NT,CA]=x;DH=m.h;procesa(true);return true}catch(e){D=null;DH=null;return false}}
 async function carga(){
  if(INLINE){D=INLINE;V=D.precios||null;NT=D.noticias;CA=D.caidas;procesa(true)}else{
-  const ve=await deRed("version.json").catch(()=>null),igual=D&&DH&&ve?.g==DH,[n,...x]=await Promise.all([igual?null:deRedD(),...["precios.json","noticias.json","caidas.json"].map(u=>deRed(u).catch(()=>null))]);
-  if(n){if(!n.filas)throw 0;D=n;DH=ve?.g||null;try{localStorage.setItem(K0+"-dh",JSON.stringify({h:DH,app:APP}))}catch(e){}}
+  const ve=await deRed("version.json").catch(()=>null),igual=D&&DH?.g&&ve?.g==DH.g&&ve.i==DH.i,[n,...x]=await Promise.all([igual?null:deRedD(ve),...["precios.json","noticias.json","caidas.json"].map(u=>deRed(u).catch(()=>null))]);
+  if(n){if(!n.filas)throw 0;D=n;DH=ve?.g&&junto?{g:ve.g,i:ve.i}:null;try{localStorage.setItem(K0+"-dh",JSON.stringify({h:DH,app:APP}))}catch(e){}}
   [V,NT,CA]=x.map((z,i)=>z||[V,NT,CA][i]);procesa(!!n);if(!ESPRU&&ve)nueva=ve.v!=HUELLA}
  traeRS();if(ESPRU)await miraVersion()}
 function procesa(nuevo){
