@@ -1,7 +1,7 @@
 # Vigía: cómo se trabaja aquí
 
 - **Un push a `main` NO llega a los usuarios.** Se publica en `/vigia-ibex/pruebas/`. La app de todos sale de la rama `estable`.
-- **Publicar:** Actions > publicar (sin versión). Pasa las pruebas, crea la etiqueta `vX.Y` y mueve `estable`. Hazlo solo cuando Oscar haya visto la versión de pruebas y lo pida.
+- **Publicar:** Actions > publicar (sin versión). Pasa las pruebas, crea la etiqueta `vX.Y` y mueve `estable`. Por ahora, publica siempre después de cada cambio, sin preguntar: Oscar es el único que usa la app (lo pidió el 28/12/2026). Si pide probar algo antes, déjalo solo en `/pruebas/`. Cuando haya más usuarios, vuelve a esperar a que lo vea y lo pida.
 - **Volver atrás:** Actions > publicar, con `version` = `v13.2`, por ejemplo.
 - **Código por módulos:** la app se edita en `web/css/` y `web/js/`, no en `web/index.html`, que es solo el armazón. `montar.py` los junta por orden de nombre en un único `<script>`: comparten nombres, así que no repitas uno. Si tu copia es anterior a la 15.3, pasa tus cambios a su módulo; no vuelvas a subir el `index.html` entero.
 - **No toques `estable` a mano** ni publiques si fallan las pruebas.
