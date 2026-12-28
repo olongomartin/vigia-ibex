@@ -42,12 +42,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      # Todo el código sale de la rama estable. De main quedan los registros diarios y la app nueva, para /pruebas/
+      # Todo el código sale de la rama estable. De main quedan los registros diarios, el catálogo de fondos y la app nueva, para /pruebas/
       - name: Código publicado
         run: |
           cp -r web /tmp/nueva && cp montar.py /tmp/montar.py
           git fetch --depth 1 origin estable
-          git restore --source=FETCH_HEAD --worktree -- . ':!registro.csv' ':!fundamentales.json' ':!semaforo.csv'
+          git restore --source=FETCH_HEAD --worktree -- . ':!registro.csv' ':!fundamentales.json' ':!semaforo.csv' ':!productos.csv'
       # GitHub no garantiza los horarios: cada intento mira lo último publicado y hace lo que falte
       - name: Qué toca
         run: |

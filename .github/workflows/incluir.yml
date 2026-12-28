@@ -1,0 +1,69 @@
+# Peticiones de la app: Buscar > Pedir que lo incluyan. Abre una petición en GitHub con el ISIN y la categoría.
+# Solo cuentan las del dueño del repositorio. Si la abre otra persona, el dueño la aprueba poniéndole la etiqueta «incluir».
+name: incluir
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      isin: { description: ISIN, required: true }
+      grupo: { description: "Categoría: mundo, bonos, sectores…", required: true }
+      mirar: { description: Solo mirar, type: boolean, default: false }
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: incluir
+jobs:
+  incluir:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.actor == github.repository_owner && startsWith(github.event.issue.title, 'Incluir ') &&
+       (github.event.action == 'opened' || github.event.label.name == 'incluir'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt pytest
+      # El texto de la petición es de fuera: entra por variables y solo se usa lo que encaja
+      - name: Buscar y añadir
+        id: inc
+        env:
+          TITULO: ${{ github.event.issue.title }}
+          CUERPO: ${{ github.event.issue.body }}
+          ISIN: ${{ inputs.isin }}
+          GRUPO: ${{ inputs.grupo }}
+          MIRAR: ${{ inputs.mirar && '--mirar' || '' }}
+        run: |
+          I=$(printf '%s' "${ISIN:-$TITULO}" | grep -oE '[A-Z]{2}[A-Z0-9]{9}[0-9]' | head -1 || true)
+          G=$(printf '%s' "${GRUPO:-$CUERPO}" | grep -oE '\b(mundo|emergentes|eeuu|europa|asia|sectores|estilos|inmobiliario|pequenas|bonos|monetario|metales|materias)\b' | head -1 || true)
+          set +e
+          python incluir.py "${I:-X}" "${G:-X}" $MIRAR
+          R=$?
+          [ $R -eq 0 ] || [ $R -eq 3 ] || exit $R
+          [ $R -eq 0 ] && [ -z "$MIRAR" ] && echo "ok=1" >> "$GITHUB_OUTPUT" || true
+      - name: Guardar y publicar
+        if: steps.inc.outputs.ok
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pytest -q tests/test_datos.py
+          git config user.name "vigia"
+          git config user.email "actions@users.noreply.github.com"
+          git add productos.csv
+          git commit -m "Catálogo: $(tail -1 productos.csv | cut -d'|' -f2)"
+          git pull --rebase && git push
+          gh workflow run diario.yml --ref main
+      - name: Responder
+        if: always() && github.event.issue.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          FIN: ${{ job.status }}
+        run: |
+          [ "$FIN" = success ] && [ -f RESPUESTA.md ] || echo "Algo ha fallado al buscarlo. Prueba más tarde o pídeselo a Claude." > RESPUESTA.md
+          gh issue close "$N" -R "$GITHUB_REPOSITORY" -c "$(cat RESPUESTA.md)"
