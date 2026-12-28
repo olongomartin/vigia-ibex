@@ -35,7 +35,7 @@ jobs:
             C=$GITHUB_SHA
             # Etiqueta la que sale y la que entra: así siempre se puede volver
             for c in origin/estable "$C"; do
-              T=v$(git show "$c:web/index.html" | grep -oP 'const APP="\K[^"]+')
+              T=v$(git grep -hoP 'const APP="\K[^"]+' "$c" -- web)
               git rev-parse -q --verify "refs/tags/$T" || { git tag "$T" "$c" && git push origin "refs/tags/$T"; }
             done
           fi

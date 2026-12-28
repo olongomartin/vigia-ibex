@@ -374,3 +374,34 @@ def test_la_letra_sigue_la_jerarquia(abre):
     px = lambda q: g.evaluate("q=>parseFloat(getComputedStyle(document.querySelector(q)).fontSize)", q)
     cartera, titulo, total, grupo, nombre, detalle = map(px, (".gr", "#top h1", ".gt1 b", ".gt1 .tn", ".gp .ph b", ".gp .ph .n"))
     assert cartera > titulo > total > grupo > nombre > detalle >= 12
+
+
+@pytest.mark.parametrize("ancho", [360, 390])
+@pytest.mark.parametrize("letra", ["grande", "enorme"])
+def test_letra_grande_cabe_en_todas_las_pantallas(abre, letra, ancho):
+    g = abre(dict(VIEJA, let=letra)); g.set_viewport_size(dict(width=ancho, height=844)); g.wait_for_function("w=>innerWidth==w", arg=ancho); g.wait_for_timeout(300); pon_objetivo(g)
+    assert g.evaluate("parseFloat(getComputedStyle(document.body).fontSize)") > 17.9
+    mal = []
+    for v, pf in [(v, None) for v in ("hoy", "hot", "not", "ops", "perfil", "guia")] + [("perfil", k) for k in g.evaluate("Object.keys(PF())")]:
+        g.evaluate("([v,q])=>{vista=v;pf=q;pinta()}", [v, pf])
+        # nada se sale por la derecha, salvo lo que se desliza a propósito
+        x = g.evaluate("""()=>[...document.querySelectorAll('#m b,#m p,#m span,#m button,#m td')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width||r.right<=innerWidth+1)return false;
+            for(let p=e;p&&p.id!='m';p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowX))return false}return true}).slice(0,2).map(e=>e.className+'|'+e.textContent.slice(0,40))""")
+        if x or g.evaluate("document.documentElement.scrollWidth") > ancho: mal.append((v, pf, x))
+    assert not mal, str(mal)[:600]
+
+
+def test_el_tamaño_de_letra_se_guarda(abre):
+    g = abre(VIEJA); g.evaluate("vista='perfil';pf=null;pinta()"); g.click("[data-a=letra][data-k=enorme]"); carga(g)
+    assert g.evaluate("[S.let,document.documentElement.dataset.letra]") == ["enorme", "enorme"]
+
+
+def test_total_y_objetivo_cuentan_lo_mismo(abre):
+    """El total de Cartera, el avance de Tu objetivo y lo que falta salen de la misma cifra: todo, con efectivo y ahorro aparte."""
+    fondo = dict(OP, id="m1", cla="fondo", t="0P00000F24.F", nombre="Monetario", n=1, ent=100, stop=None, hor="largo")
+    g = abre(dict(VIEJA, ops=[OP, fondo], cash=dict(tr=dict(e=250, f="2026-12-28")), vol=dict(e=50000, m=24, f="2026-12-28"))); pon_objetivo(g, tamano=dict(euros=50000, meses=24))
+    assert g.evaluate("Math.abs(volA()-(S.ops.reduce((a,o)=>a+vale(o),0)+250))<.01")
+    assert g.evaluate("volA()-reparto().tot>250&&Math.abs(volR()+vale(S.ops[1])-50000)<.01")
+    g.evaluate("vista='ops';pf=null;vO='pos';pinta()")
+    assert "50.000" in g.inner_text(".tob button") and g.inner_text(".tob .gr").replace("\n", "") == g.evaluate("(e=>{e.innerHTML=ent2(eu(volA()));return e.textContent})(document.createElement('i'))")
+    perfil(g, "meta"); assert g.evaluate("euR(volA())") in texto(g)

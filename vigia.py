@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 import caidas
 import macro
+import montar
 import numpy as np
 import pandas as pd
 
@@ -862,13 +863,7 @@ def resumen_indice(df, nombre, ticker):
 
 
 def montar_web(origen=DIR / "web", destino=DIR / "sitio"):
-    """Copia la app a sitio/ con su versión: la huella del código, para que el móvil sepa si está anticuado."""
-    shutil.copytree(origen, destino, dirs_exist_ok=True)
-    html = (origen / "index.html").read_text(encoding="utf-8")
-    v = hashlib.sha256(html.encode()).hexdigest()[:7]
-    assert html.count("__HUELLA__") == 1
-    (destino / "index.html").write_text(html.replace("__HUELLA__", v), encoding="utf-8")
-    (destino / "version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
+    montar.monta(origen, destino)
 
 
 def comprime(o, cal):
@@ -1140,7 +1135,7 @@ MERCADOS = {"es": "España", "us": "EE. UU.", "de": "Alemania", "uk": "Reino Uni
 
 
 def es_ruptura(x):
-    """Ruptura clara: supera su máximo anual tras 25 sesiones o más de pausa, hace poco y sin alejarse más de un 5 %. Igual que esRup() en web/index.html."""
+    """Ruptura clara: supera su máximo anual tras 25 sesiones o más de pausa, hace poco y sin alejarse más de un 5 %. Igual que esRup() en web/js."""
     r = x["rup"]
     return bool(r) and r["hace"] <= 5 and r["pausa"] >= 25 and 0 < r["lejos"] <= 5 and x["dist"] >= 0
 
@@ -1164,7 +1159,7 @@ VERSION_LUZ = 1        # súbela si cambian las condiciones: cada versión se mi
 
 
 def semaforo(fm, sen, hoy):
-    """0 sin avisos, 1 revisa, 2 no encaja. Debe coincidir con juicio() de web/index.html."""
+    """0 sin avisos, 1 revisa, 2 no encaja. Debe coincidir con juicio() de web/js."""
     osc = sorted(fm, key=lambda x: float(np.std(pd.Series(x["c"][-121:]).pct_change().dropna())))
     nerviosas = {x["ticker"] for i, x in enumerate(osc) if i >= len(osc) * .8}
     res = {}
@@ -1345,7 +1340,7 @@ def main():
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Histórico largo: {type(e).__name__} {e}")
     if DEMO:
-        html = (DIR / "web/index.html").read_text(encoding="utf-8").replace("/*DATOS*/null", js)
+        html = montar.junta(DIR / "web").replace("/*DATOS*/null", js)
         (DIR / "demo.html").write_text(html.replace("url(letra/", "url(web/letra/"), encoding="utf-8")
     else:
         montar_web()

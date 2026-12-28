@@ -30,11 +30,11 @@ La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambi
 ## Cambios
 
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.
-- **Regla y costes del backtest:** `config.json`. Las comisiones de cada plataforma están en `web/index.html`.
+- **Regla y costes del backtest:** `config.json`. Las comisiones de cada plataforma están en `web/js/`.
 - **Fondos y ETFs:** `productos.csv` (separado por `|`), con ISIN, comisión e índice. Las comisiones se ponen a mano: revísalas de vez en cuando.
 - **Histórico alternativo:** si Yahoo trae mal el histórico de un producto, pon en `historico` (última columna de `productos.csv`) otras cotizaciones suyas, separadas por espacios. El precio actual sigue siendo el del ticker.
 - **Riesgo:** 1R es lo que arriesgabas al comprar y se guarda en la operación. El tope de cartera (6 % por defecto) se cambia en Perfil.
-- **Mercado principal:** se elige en Perfil. Las horas de las señales (`senalD` en `web/index.html`) deben coincidir con los `cron` de `diario.yml`.
+- **Mercado principal:** se elige en Perfil. Las horas de las señales (`senalD` en `web/js/`) deben coincidir con los `cron` de `diario.yml`.
 - **Previsiones macro:** `macro.json`, a mano y con sus fuentes. El tipo oficial y la inflación se leen solos (`macro.py`); si el tipo cambia, la app avisa de que las previsiones pueden estar anticuadas.
 - **Probar en el ordenador:** `pip install -r requirements.txt` y `python vigia.py --demo` crea `demo.html` con precios inventados.
 
@@ -45,8 +45,8 @@ La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambi
 - El histórico usa la lista actual de valores, así que sale mejor de lo que habría sido.
 - En Reino Unido la regla falló en las pruebas (+2,5 % al año frente a +8,4 % de mantener): se muestra sin avisos (`sin_regla` en `config.json`).
 - La regla se eligió entre 62 combinaciones (`investigar.py`, rama `investigacion`). Si la cambias, actualiza también `en_vivo` en `config.json`: es la única prueba limpia.
-- **Semáforo y probabilidades (6.0):** los umbrales están en `juicio` y las tablas `TG` y `vEspera` de `web/index.html`. Salen de `entradas.py` y `entradas2.py`, en la rama `investigacion`. Si cambias el stop o la lista de valores, repítelas.
-- **Prueba en vivo:** `semaforo.csv` guarda el color de cada valor en cada sesión y no se corrige después. `semaforo()` en `vigia.py` y `juicio()` en `web/index.html` tienen que dar lo mismo. Si cambias las condiciones, sube `VERSION_LUZ`.
+- **Semáforo y probabilidades (6.0):** los umbrales están en `juicio` y las tablas `TG` y `vEspera` de `web/js/`. Salen de `entradas.py` y `entradas2.py`, en la rama `investigacion`. Si cambias el stop o la lista de valores, repítelas.
+- **Prueba en vivo:** `semaforo.csv` guarda el color de cada valor en cada sesión y no se corrige después. `semaforo()` en `vigia.py` y `juicio()` en `web/js/` tienen que dar lo mismo. Si cambias las condiciones, sube `VERSION_LUZ`.
 - **Plan y revisión:** se guardan solo en el móvil, dentro de la copia de seguridad.
-- **Aspecto:** los colores están al principio de `web/index.html`. `.no` es el panel azul noche y cambia los colores de lo que lleva dentro: úsalo una vez por pantalla. La letra es Barlow (licencia OFL), en `web/letra`.
+- **Aspecto:** los colores están al principio de `web/css/010-base.css`. `.no` es el panel azul noche y cambia los colores de lo que lleva dentro: úsalo una vez por pantalla. La letra es Barlow (licencia OFL), en `web/letra`.
 - **Horarios:** GitHub se salta intentos programados. Hay uno cada hora y dos tras los cierres. Todos llaman a `vigia.py --toca`, que mira lo último publicado y hace el análisis si falta, o solo precios y noticias. Los avisos de Telegram se apuntan en `avisos`, dentro de `datos.json`, para no repetirlos.

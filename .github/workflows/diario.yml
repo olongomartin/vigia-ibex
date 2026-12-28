@@ -7,7 +7,7 @@ on:
   # Un cambio en main solo llega a /pruebas/. La app de todos sale de la rama estable (publicar.yml)
   push:
     branches: [main]
-    paths: ["web/**", "vigia.py", ".github/workflows/diario.yml"]
+    paths: ["web/**", "vigia.py", "montar.py", ".github/workflows/diario.yml"]
   workflow_dispatch:
     inputs:
       solo_precios:
@@ -45,7 +45,7 @@ jobs:
       # Todo el código sale de la rama estable. De main quedan los registros diarios y la app nueva, para /pruebas/
       - name: Código publicado
         run: |
-          cp -r web /tmp/nueva
+          cp -r web /tmp/nueva && cp montar.py /tmp/montar.py
           git fetch --depth 1 origin estable
           git restore --source=FETCH_HEAD --worktree -- . ':!registro.csv' ':!fundamentales.json' ':!semaforo.csv'
       # GitHub no garantiza los horarios: cada intento mira lo último publicado y hace lo que falte
@@ -77,12 +77,7 @@ jobs:
       - name: Versión de pruebas
         continue-on-error: true
         run: |
-          if grep -q -- --pruebas vigia.py; then python vigia.py --pruebas /tmp/nueva
-          else git show HEAD:vigia.py > /tmp/monta.py && mkdir -p sitio/pruebas && cp -r /tmp/nueva/. sitio/pruebas/ && python -c "
-          import hashlib, json, pathlib
-          d = pathlib.Path('sitio/pruebas'); h = (d / 'index.html').read_text(encoding='utf-8'); v = hashlib.sha256(h.encode()).hexdigest()[:7]
-          (d / 'index.html').write_text(h.replace('__HUELLA__', v), encoding='utf-8'); (d / 'version.json').write_text(json.dumps({'v': v}))"
-          fi
+          python /tmp/montar.py /tmp/nueva sitio/pruebas
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sitio

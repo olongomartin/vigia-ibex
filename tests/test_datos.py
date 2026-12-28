@@ -53,3 +53,11 @@ def test_separar_analisis_e_info():
     a, i = vigia.separa({"gen": 1, "filas": [{"ticker": "A", "nombre": "Aa", "isin": None, "c": [1]}], "prods": [], "criptos": [{"ticker": "B", "nombre": "Bb", "r": 1}]})
     assert a == {"gen": 1, "filas": [{"ticker": "A", "c": [1]}], "prods": [], "criptos": [{"ticker": "B", "r": 1}]}
     assert i == {"filas": {"A": {"nombre": "Aa", "isin": None}}, "prods": {}, "criptos": {"B": {"nombre": "Bb"}}}
+
+
+def test_modulos_sin_nombres_repetidos():
+    """Todos los módulos comparten ámbito: una función repetida pisa a la otra sin avisar."""
+    import re
+    ns = [n for f in sorted((vigia.DIR / "web/js").glob("*.js")) for n in re.findall(r"^(?:async )?function (\w+)", f.read_text(encoding="utf-8"), re.M)]
+    assert len(ns) > 100 and sorted({n for n in ns if ns.count(n) > 1}) == []
+    assert "function" not in (vigia.DIR / "web/index.html").read_text(encoding="utf-8").split("<style>")[1]
