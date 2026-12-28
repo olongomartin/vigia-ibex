@@ -76,6 +76,52 @@ def ultimo_cierre(df, tk, mercado, moneda=None, ahora=None):
 
 
 COMPLETADAS = []
+DIVID = {}
+
+
+def apunta_div(ticker, df, k=1):
+    """Dividendos brutos por acción, ya corregidos por splits. k=100 en Londres, que los da en peniques."""
+    if "Dividends" not in df:
+        return
+    s = df["Dividends"].dropna()
+    s = s[s > 0] / k
+    s.index = pd.DatetimeIndex(s.index).tz_localize(None).normalize()
+    if k == 100 and len(s) > 3:     # a veces Yahoo mezcla un pago en libras entre los que van en peniques
+        s = s.where(s > s.median() / 50, s * 100)
+    DIVID[ticker] = (s, pd.Timestamp(df.index[0]).tz_localize(None))
+
+
+def dividendos(ticker, precio, hoy):
+    """r: % de lo pagado en 12 meses sobre el precio; t: ese importe; u: últimos pagos; a: suma por año. None = sin dato."""
+    if ticker not in DIVID or not precio:
+        return None
+    s, desde = DIVID[ticker]
+    s = s[s.index <= hoy]
+    v = s[s.index > hoy - pd.DateOffset(years=1)]
+    # El mismo pago anual adelantado unos días no cuenta dos veces
+    v = v[[not ((v.index - i).days >= 350).any() for i in v.index]] if len(v) else v
+    n = lambda x: float(f"{x:.4g}")
+    if len(v) and v.sum() > precio * .4:
+        return None
+    anios = [y for y in range(hoy.year - 5, hoy.year + 1) if y > desde.year]
+    return dict(r=round(float(v.sum()) / precio * 100, 2), t=n(v.sum()), u=[[str(i.date()), n(x)] for i, x in s.iloc[::-1].iloc[:6].items()],
+                a=[[y, n(s[s.index.year == y].sum())] for y in anios] if len(s) and s.index[-1].year >= hoy.year - 5 else [])
+
+
+def proximo_div(q, hoy):
+    """Dividendo anunciado: [fecha desde la que ya no se cobra, importe o None, fecha de pago o None], y parte del beneficio que reparte."""
+    n = lambda k: q.get(k) if isinstance(q.get(k), (int, float)) and np.isfinite(q.get(k)) and q.get(k) > 0 else None
+    ex, imp, pag, pay = n("exDividendDate"), n("lastDividendValue"), n("dividendDate"), n("payoutRatio")
+    dia = lambda x: str(pd.Timestamp(x, unit="s").date())
+    sig = None
+    if ex and dia(ex) > str(hoy.date()):
+        if imp and q.get("lastDividendDate") != ex:
+            imp = None
+        p = (n("currentPrice") or 0) / (100 if q.get("currency") == "GBp" else 1)
+        if imp and (not p or imp > p * .3):
+            imp = None
+        sig = [dia(ex), imp and round(imp, 4), dia(pag) if pag and pag >= ex else None]
+    return dict(pdi=sig, pay=round(pay * 100) if pay else None)
 
 
 def descargar(ticker, cripto=False, mercado="es"):
@@ -91,6 +137,7 @@ def descargar(ticker, cripto=False, mercado="es"):
                 if mon == "GBp":        # Londres cotiza en peniques
                     df[["Open", "High", "Low", "Close"]] /= 100
                 MONEDA[ticker] = SIMBOLO[mon]
+                apunta_div(ticker, df, 100 if mon == "GBp" else 1)
             if indice:              # Yahoo no siempre da volumen de los índices
                 df["Volume"] = 1
             if len(df):
@@ -112,6 +159,12 @@ def inventar(i):
     h = np.maximum(o, c) * (1 + abs(r.normal(0, vol / 2, len(idx))))
     l = np.minimum(o, c) * (1 - abs(r.normal(0, vol / 2, len(idx))))
     return pd.DataFrame(dict(Open=o, High=h, Low=l, Close=c, Volume=r.lognormal(14, .4, len(idx))), index=idx)
+
+
+def inventa_div(t, precio, veces):
+    h = pd.Timestamp(datetime.now(MADRID).date())
+    f = [h - pd.Timedelta(days=20 + round(k * 365 / veces)) for k in range(6 * veces)][::-1]
+    DIVID[t] = (pd.Series([precio * .03 / veces * (1 + k / 40) for k in range(len(f))], index=pd.DatetimeIndex(f), dtype=float), h - pd.Timedelta(days=4000))
 
 
 # ---------- indicadores y reglas ----------
@@ -410,12 +463,12 @@ def fundamentales(tickers):
     guardado = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     hoy = pd.Timestamp(datetime.now(MADRID).date())
     for t in tickers:
-        if t in guardado and "res" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
+        if t in guardado and "pdi" in guardado[t] and (hoy - pd.Timestamp(guardado[t]["dia"])).days < 3 or time.time() - t0 > 400:
             continue
         try:
             q = yf.Ticker(t).info
             if q.get("marketCap"):
-                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "obj": objetivo(q), "res": resultados(q), "dia": str(hoy.date())}
+                guardado[t] = {**{k: x for k, x in guardado.get(t, {}).items() if k in ("fs", "dfs")}, **evaluar(q), "obj": objetivo(q), "res": resultados(q), **proximo_div(q, hoy), "dia": str(hoy.date())}
         except Exception as e:
             print(f"fundamentales {t}: {type(e).__name__}")
     for t in guardado:          # las cuentas anuales cambian poco: se miran cada 20 días
@@ -705,7 +758,13 @@ def productos(fallos):
             propio = None
             if p.get("historico") and not DEMO:
                 c, propio = empalma(c, [yf_historico(t).Close for t in p["historico"].split()])
-            res.append(dict(producto(p, c), **({"propio": propio} if propio else {})))
+            x = producto(p, c)
+            if DEMO and p["clase"] == "etf" and i % 4 == 0:
+                inventa_div(p["ticker"], x["cierre"], 4)
+            dv = dividendos(p["ticker"], x["cierre"], pd.Timestamp(datetime.now(MADRID).date()))
+            if dv:
+                x["dv"] = dv
+            res.append(dict(x, **({"propio": propio} if propio else {})))
         except Exception as e:
             fallos.append(f"{p['nombre']}: {e}")
     return res
@@ -716,6 +775,7 @@ def yf_historico(t):
     for k in range(3):
         try:
             df = yf.Ticker(t).history(period="max", auto_adjust=True)
+            apunta_div(t, df)
             df = df[df.Close > 0].dropna(subset=["Close"])
             df.index = pd.DatetimeIndex(df.index).tz_localize(None).normalize()
             df = df[~df.index.duplicated(keep="last")]
@@ -1035,6 +1095,15 @@ def main():
             al_dia = x["fecha"] == ultima
             x["baja"] = baja.get(x["ticker"]) if al_dia else None
             x["fund"] = fund.get(x["ticker"])
+            if DEMO:
+                k = filas.index(x)
+                inventa_div(x["ticker"], x["cierre"], (1, 2, 4)[k % 3])
+                if k % 5 == 4:
+                    DIVID[x["ticker"]] = (DIVID[x["ticker"]][0].iloc[:0], DIVID[x["ticker"]][1])
+                x["fund"].update(pdi=[str((hoy + timedelta(days=9 + k)).date()), None if k % 4 == 3 else round(x["cierre"] * .015, 3), None] if k % 2 == 0 and k % 5 != 4 else None, pay=30 + 13 * (k % 12))
+            x["dv"] = dividendos(x["ticker"], x["cierre"], pd.Timestamp(hoy.date()))
+            if x["fund"] and x["dv"]:       # el % de Yahoo no siempre cuadra con lo que se ha pagado
+                x["fund"]["div"] = x["dv"]["r"]
             x["opo"] = opo.get(x["ticker"])
             x["hot"] = [k for k, p in puntos.items() if al_dia and p.at[pd.Timestamp(ultima), x["ticker"]]]
             if x["estado"] == "señal" and not al_dia:   # sin cotizar no puede dar señal con datos viejos
