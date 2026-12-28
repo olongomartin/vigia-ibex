@@ -13,5 +13,12 @@
   "sin_regla": ["uk"],
   "revision": "2027-06-24",
   "nivel_giro": 10,
-  "nivel_margen_pct": 2
+  "nivel_margen_pct": 2,
+  "caidas": {
+    "es": {"dia": 3, "max": 7},
+    "us": {"dia": 3, "max": 5},
+    "de": {"dia": 3, "max": 5},
+    "uk": {"dia": 2.5, "max": 5},
+    "cripto": {"dia": 10, "max": 15}
+  }
 }

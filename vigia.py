@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import caidas
 import macro
 import numpy as np
 import pandas as pd
@@ -958,6 +959,7 @@ def precios():
         (DIR / "sitio/datos.json").write_text(json.dumps(ant, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         escribe_lab()
     escribe_noticias(valores)
+    avisa_caidas(ant)
 
 
 # ---------- qué toca en cada intento ----------
@@ -1001,13 +1003,39 @@ def toca():
 def telegram(texto):
     tok, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if DEMO or not (tok and chat):
-        return
+        return False
     texto = texto[:3900] + "\n\n" + os.getenv("APP_URL", "")
     cuerpo = urllib.parse.urlencode({"chat_id": chat, "text": texto}).encode()
     try:
         urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", cuerpo, timeout=30).read()
+        print("Telegram: mensaje enviado")
+        return True
     except Exception as e:      # sin mostrar la URL: contiene el token
         print(f"::warning::Telegram ha fallado ({type(e).__name__} {getattr(e, 'code', '')})")
+        return False
+
+
+SECTOR = {"banca": "banca y seguros", "energia": "energía", "construccion": "construcción", "tecnologia": "tecnología y telecos", "consumo": "consumo",
+          "industria": "industria y materiales", "salud": "salud", "turismo": "turismo y transporte", "inmobiliario": "inmobiliario"}
+
+
+def avisa_caidas(datos):
+    """Se mira en cada intento, con los precios recién bajados. sitio/caidas.json recuerda lo avisado y lo lee la portada. Si falla, todo lo demás sigue igual."""
+    f, hoy = DIR / "sitio/caidas.json", datetime.now(MADRID).date()
+    try:
+        antes = json.loads(f.read_text(encoding="utf-8"))["av"] if f.exists() else []
+        lee = lambda n: json.loads((DIR / "sitio" / n).read_text(encoding="utf-8"))
+        nuevas = caidas.busca(datos, lee("precios.json"), lee("noticias.json"), CFG["caidas"], hoy, antes)
+        # Si Telegram falla no se da por avisada: se reintenta en la próxima hora, mientras siga siendo reciente
+        av = nuevas + antes
+        pend = [a for a in av if not a.get("tg") and a["ses"] >= str(hoy - timedelta(days=1))]
+        if pend and telegram("\n\n".join(caidas.texto(a, hoy, SECTOR) for a in pend)[:3400] + "\n\n" + caidas.PIE):
+            for a in pend:
+                a["tg"] = True
+        f.write_text(json.dumps(dict(av=av[:20]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("CAIDAS nuevas", [(a["m"], a["ses"], a["dia"], a["dd"]) for a in nuevas], "recordadas", len(av))
+    except Exception as e:
+        print(f"::warning::Avisos de caídas: {type(e).__name__} {e}")
 
 
 MERCADOS = {"es": "España", "us": "EE. UU.", "de": "Alemania", "uk": "Reino Unido"}
@@ -1190,6 +1218,8 @@ def main():
             z["c"] = [float(f"{y * x['cierre'] / z['c'][-1]:.4g}") for y in z["c"]]
         datos["precios"] = dict(hora=hoy.isoformat(timespec="minutes"), fx=cambio(), p=P, i=ses)
         dos = lambda a, b: [a + " (inventado)", b + " (made up)"]
+        datos["caidas"] = dict(av=[dict(m=m, n=n, ses=str(hoy.date()), hora="12:15", precio=q, dia=d, peor=d - .5, dd=-8.2, por="dia", alza=z, es=[], en=[], tg=True, **({} if m == "cripto" else {"al": dict(bajan=40, n=47, sec=["banca", -4.6])}))
+                                   for m, n, q, d, z in (("es", "IBEX 35", 9000, -3.4, True), ("cripto", "Bitcoin", 90000, -11.2, False))])
         datos["resumenes"] = dict(v=1, gen=hoy.isoformat(timespec="minutes"), datos=hoy.isoformat(timespec="minutes"), b={k: dict(
             t=dos(f"Titular de {k}", f"Headline for {k}"), r=dos("La Bolsa cerró casi plana tras una semana de subidas y con poco volumen por las fiestas", "Stocks closed almost flat after a week of gains, with thin holiday trading"),
             pq=[dict(x=dos("Los bancos subieron tras el dato de inflación", "Banks rose after the inflation figure"), fu=[["Demo", "https://example.com"]]), dict(x=dos("Poco volumen por las fiestas", "Thin holiday trading"), fu=[])],
@@ -1217,6 +1247,7 @@ def main():
             escribe_precios(valores, MONEDA)
         except Exception as e:      # el análisis se publica igual
             print(f"::warning::Precios: {type(e).__name__}")
+        avisa_caidas(datos)
         with open(DIR / "registro.csv", "a", encoding="utf-8") as fh:
             fh.write(f"{hoy:%Y-%m-%d %H:%M},{ultima},{len(filas)},{len(fallos)},"
                      f"{' '.join(x['ticker'] for x in filas if x['estado'] == 'señal')}\n")

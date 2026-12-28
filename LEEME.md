@@ -13,6 +13,8 @@ App de móvil que cada día laborable, tras el cierre, muestra qué valores de E
 
 Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` en Settings > Secrets and variables > Actions. Nunca los pongas en un archivo. Avisa de máximos nuevos y de valores que cierran bajo su media: un mensaje para España y Alemania y otro, de noche, para EE. UU.
 
+**Caídas fuertes:** `caidas.py` avisa por Telegram y en la portada cuando un índice o Bitcoin supera los umbrales de `caidas` en `config.json`. Se eligieron con `alertas_caida.py` (rama `investigacion`) para que salten unas 12 veces al año o menos por mercado. `sitio/caidas.json` recuerda lo avisado. Los favoritos solo se miran en el móvil. Para probar Telegram: Actions > vigia > Run workflow > «Enviar un mensaje de prueba».
+
 ## Cambios
 
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.
