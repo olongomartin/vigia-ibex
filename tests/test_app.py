@@ -512,3 +512,17 @@ def test_radiografia(abre):
     g.evaluate("S.ops=[];pinta()"); assert g.locator(".rads").count() == 0
     g.evaluate(VARIADA); g.evaluate("D.prods=D.prods.filter(x=>x.indice!='MSCI World');pinta();vO='ana';pinta()")
     assert g.locator(".rads").count() == 1
+
+
+def test_pedir_que_se_incluya(abre):
+    g = abre(VIEJA)
+    g.evaluate("abreB()")
+    g.fill("#bq", "IE00B4L5Y98X".replace("X", "4")); assert "no es un ISIN válido" in g.inner_text("#bsl")
+    g.fill("#bq", "IE00B3RBWM25"); assert "no está en Vigía" in g.inner_text("#bsl") and g.locator("#pia").count() == 0
+    g.select_option("#pig", "accion"); assert "Claude" in g.inner_text("#pir") and g.locator("#pia").count() == 0
+    g.select_option("#pig", "mundo")
+    u = g.get_attribute("#pia", "href")
+    assert u == "https://github.com/olongomartin/vigia-ibex/issues/new?title=Incluir%20IE00B3RBWM25&body=Categor%C3%ADa%3A%20mundo%0AISIN%3A%20IE00B3RBWM25%0A%0APetici%C3%B3n%20enviada%20desde%20Vig%C3%ADa."
+    g.fill("#bq", "LU2037748774"); assert g.evaluate("[...document.querySelectorAll('#bsl .bsr')].map(b=>b.dataset.k)") == ["ECR3.DE"]
+    import incluir
+    assert set(incluir.GRUPOS) == set(g.evaluate("Object.keys(GR())"))      # la app y el proceso ofrecen lo mismo

@@ -93,3 +93,21 @@ def test_todos_los_europeos_tienen_bolsa_en_la_segunda_fuente():
     import fuente2
     i = vigia.isines(); eu = [t for t in i if "." in t]
     assert len(eu) > 150 and [t for t in eu if t.rsplit(".", 1)[-1] not in fuente2.BOLSA] == []
+
+
+def test_incluir_por_isin():
+    import incluir, pytest
+    pd = vigia.pd; hoy = pd.Timestamp.now().normalize()
+    def serie(n=900, hasta=hoy, salto=False):
+        c = pd.Series([100 + i * .01 for i in range(n)], index=pd.bdate_range(end=hasta, periods=n))
+        if salto: c.iloc[-100:] *= 2
+        return pd.DataFrame({"Close": c})
+    q = [dict(symbol="AAA.DE", quoteType="ETF"), dict(symbol="BBB.PA", quoteType="ETF")]
+    inf = lambda t: dict(currency="USD" if t == "AAA.DE" else "EUR", longName="Amundi | Prueba UCITS ETF DR (C)", netExpenseRatio=.12)
+    f = lambda isin="IE00B3RBWM25", g="mundo", hay=(), cot=q, h=lambda t: serie(), i=inf: incluir.incluye(isin, g, list(hay), lambda _: cot, h, i)[0]
+    p = f(); assert (p["ticker"], p["nombre"], p["ter"], p["clase"]) == ("BBB.PA", "Amundi Prueba", "0.12", "etf")      # la primera no está en euros
+    assert not any("|" in v for v in p.values())
+    for k in (dict(isin="IE00B3RBWM26"), dict(g="X"), dict(cot=[]), dict(cot=[dict(symbol="X.DE", quoteType="EQUITY")]), dict(hay=[dict(isin="IE00B3RBWM25", nombre="Ya", ticker="Z")]),
+              dict(h=lambda t: serie(hasta=hoy - pd.Timedelta(days=40))), dict(h=lambda t: serie(salto=True)), dict(cot=[dict(symbol="A|B.DE", quoteType="ETF")])):
+        with pytest.raises(incluir.No):
+            f(**k)
