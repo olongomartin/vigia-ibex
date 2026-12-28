@@ -546,3 +546,25 @@ def test_no_propone_bonos(abre):
     # Si el monetario cuenta en el reparto, se ofrece monetario, no bonos
     g.evaluate("o=>{const r=leeMeta({...o,ahorro_dentro:true});S.plan=r.plan;S.meta=r.meta;S.plan.m={nuc:40,seg:20,acc:20,otr:20};S.vol=null;vista='ops';vO='ana';pinta()}", o)
     assert g.locator("[data-a=metG][data-k=monetario]").count() == 1 and g.locator("[data-a=metG][data-k=bonos]").count() == 0
+
+
+def test_formato_de_los_numeros(abre):
+    g = abre(dict(VIEJA, ops=[dict(OP, n=1000, ent=8)]))
+    e = g.evaluate
+    muestra = "[nf(7431,0),nf(1234567.891,2),nf(-1234.5,1,1),nf(999,0),uds({cla:'accion'},1234.5).replace(/[^0-9.,]/g,'')]"
+    assert e(muestra) == ["7.431", "1.234.567,89", "-1.234,5", "999", "1.234,5"]
+    # Lo escrito se lee igual que se enseña, en los dos formatos
+    ida = "[1234.5,5000,0.25,12345678.9].every(v=>[0,1].every(()=>num(nf(v,2),1)===v)&&num(inp(v))===v)"
+    assert e(ida) and e("[num('1.250,50',1),num('5.000',1),num('3.748'),num('12,5')]") == [1250.5, 5000, 3.748, 12.5]
+    perfil(g, None); g.locator("[data-a=numF][data-k=us]").tap()
+    assert e(muestra) == ["7,431", "1,234,567.89", "-1,234.5", "999", "1,234.5"]
+    assert e(ida) and e("[num('1,250.50',1),num('5,000',1),num('12,5')]") == [1250.5, 5000, 12.5]
+    assert e("csv([[1234.5,'a,b']]).slice(1)") == '1234.5,"a,b"' and "Formato de los números" in texto(g)      # sigue en español
+    g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("S.num") == "us"
+    # Los miles destacan sobre las tres últimas cifras, y siguen tapándose enteros
+    for k in ("eu", "us"):
+        e("k=>{S.num=k;vista='ops';pf=null;vO='pos';ponOcu(true);pinta()}", k)
+        assert e("parseFloat(getComputedStyle(document.querySelector('.gr .mi')).fontSize)<parseFloat(getComputedStyle(document.querySelector('.gr')).fontSize)")
+        assert e("document.querySelector('.gr .mi').closest('.ocu')!==null&&document.querySelector('.gr .ocu').textContent.replace(/[^0-9]/g,'').length>=6")
+    # El inglés sin elegir formato es americano; una copia antigua no lo trae
+    assert e("(()=>{S=sanear({v:1,ops:[],idioma:'en'});return[S.num,nf(1234.5,1)]})()") == ["auto", "1,234.5"]

@@ -115,7 +115,7 @@ function sectores(mk=merc()){return Object.keys(SEC()).map(k=>{const xs=D.todas.
 const estado=z=>{const r=z.s/z.xs.length;return r>=.6&&z.m3>0?L("Fuerte","Strong"):r<=.4&&z.m3<0?L("Débil","Weak"):L("Mixto","Mixed")};
 let mvista="bolsa";
 // Precio grande: la parte entera destaca; los decimales y la moneda van más pequeños
-const ent2=t=>{const i=t.indexOf(en()?".":","),j=i<0?t.search(/\s/):i;return j<0?t:`${t.slice(0,j)}<small>${t.slice(j)}</small>`};
+const ent2=t=>{const i=t.indexOf(us()?".":","),j=i<0?t.search(/\s/):i;return j<0?cenT(t):`${cenT(t.slice(0,j))}<small>${t.slice(j)}</small>`};
 let csel=null;const coin=()=>D.criptos.find(k=>k.ticker==csel)||D.criptos[0],prc=(x,m="€")=>x>1000?nf(x,0)+"\u00a0"+m:pr(x,m),sim=k=>k.split("-")[0];
 const vc=k=>{const z=vivo(cl(k),k.fecha),p=z?z[0]:k.cierre;return{z,p,gap:z&&z[3]==null&&(Date.parse(z[1])-Date.parse(k.fecha))/864e5>1.5,d:z?(p/(z[3]??k.cierre)-1)*100:k.dia}};
 const pieCripto=()=>{graf($("g1"),coin());tope();traeC()};
