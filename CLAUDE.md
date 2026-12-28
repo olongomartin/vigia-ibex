@@ -2,7 +2,7 @@
 
 - **Un push a `main` NO llega a los usuarios.** Se publica en `/vigia-ibex/pruebas/`. La app de todos sale de la rama `estable`.
 - **Publicar:** Actions > publicar (sin versión). Pasa las pruebas, crea la etiqueta `vX.Y` y mueve `estable`. Hazlo solo cuando Oscar haya visto la versión de pruebas y lo pida.
-- **Volver atrás:** Actions > publicar, con `version` = `v13.1`, por ejemplo.
+- **Volver atrás:** Actions > publicar, con `version` = `v13.2`, por ejemplo.
 - **No toques `estable` a mano** ni publiques si fallan las pruebas.
 - **Antes de subir:** `python vigia.py --demo && pytest -q tests`. Sube `APP` en `web/index.html` en cada cambio visible.
 - Puede haber otra sesión trabajando: `git pull` antes de empezar y antes de subir.

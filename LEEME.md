@@ -21,7 +21,7 @@ Crea un bot con @BotFather, escríbele un mensaje y guarda `TELEGRAM_TOKEN` y `T
 
 1. Todo lo que se sube a `main` aparece solo en `/vigia-ibex/pruebas/`, con una copia aparte de tu cartera.
 2. Para que llegue a todos: Actions > **publicar** > Run workflow, con la versión vacía. Antes pasa las pruebas de `tests/`; si fallan, no se publica.
-3. Para volver atrás: lo mismo, escribiendo la versión, por ejemplo `v13.1`.
+3. Para volver atrás: lo mismo, escribiendo la versión, por ejemplo `v13.2`.
 
 La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambio en `valores.csv` o `productos.csv` también necesita publicarse.
 

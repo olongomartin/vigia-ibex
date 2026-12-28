@@ -32,8 +32,12 @@ jobs:
             git rev-parse -q --verify "refs/tags/$VERSION^{commit}" || { echo "::error::No existe la versión $VERSION"; git tag; exit 1; }
             C=$(git rev-parse "refs/tags/$VERSION^{commit}")
           else
-            C=$GITHUB_SHA; T=v$(grep -oP 'const APP="\K[^"]+' web/index.html)
-            git rev-parse -q --verify "refs/tags/$T" || { git tag "$T" "$C" && git push origin "$T"; }
+            C=$GITHUB_SHA
+            # Etiqueta la que sale y la que entra: así siempre se puede volver
+            for c in origin/estable "$C"; do
+              T=v$(git show "$c:web/index.html" | grep -oP 'const APP="\K[^"]+')
+              git rev-parse -q --verify "refs/tags/$T" || { git tag "$T" "$c" && git push origin "refs/tags/$T"; }
+            done
           fi
           git push --force origin "$C:refs/heads/estable"
           gh workflow run diario.yml -f solo_precios=true
