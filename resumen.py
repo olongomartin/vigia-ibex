@@ -30,7 +30,8 @@ def git(*a, entra=None):
 def cambios(x, p):
     """Cambio del último precio frente al cierre anterior y a otros plazos."""
     f, c = x["f"], x["c"]
-    q, hf, hh = p or [x["cierre"], x["fecha"], None]
+    # Con la sesión cerrada manda el cierre oficial, como en la app
+    q, hf, hh = p[:3] if p and p[1] > x["fecha"] else [x["cierre"], x["fecha"], "cierre"]
     prev = [v for d, v in zip(f, c) if d < hf]
     if not prev:
         return {}
