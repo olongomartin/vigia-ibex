@@ -352,3 +352,10 @@ def test_nada_personal_sale_a_la_red(abre):
         g.evaluate("v=>{vista=v;pf=null;pinta()}", v)
     g.evaluate("refresca(1)"); g.wait_for_function("!ocupado")
     assert xs and all(m == "GET" and not b and "SAN" not in u and "BBVA" not in u for m, u, b in xs)
+
+
+def test_la_letra_sigue_la_jerarquia(abre):
+    g = abre(VIEJA); g.evaluate("vista='ops';pf=null;vO='pos';pinta()")
+    px = lambda q: g.evaluate("q=>parseFloat(getComputedStyle(document.querySelector(q)).fontSize)", q)
+    cartera, titulo, total, grupo, nombre, detalle = map(px, (".gr", "#top h1", ".gt1 b", ".gt1 .tn", ".gp .ph b", ".gp .ph .n"))
+    assert cartera > titulo > total > grupo > nombre > detalle >= 12
