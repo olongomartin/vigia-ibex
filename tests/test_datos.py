@@ -40,3 +40,10 @@ def test_analisis_incompleto_no_sustituye():
     assert vigia.completo([{"mer": "es"}] * 9 + [{"mer": "us"}] * 10, ant) == []
     assert vigia.completo([{"mer": "es"}] * 10 + [{"mer": "us"}] * 3, ant) == ["us"]
     assert vigia.completo([{"mer": "es"}], {}) == []
+
+
+def test_comprimir_numeros_y_fechas():
+    f = [f"2026-{m:02}-{d:02}" for m in (1, 2, 3) for d in range(1, 21)]
+    r = vigia.empaca({"a": [None] * 5 + [10.25, 10.3, None, 9.9] * 12, "f": f, "g": list(f), "corta": [1, 2], "txt": ["x"] * 50})
+    assert r["a"]["~"][0] == 2 and r["f"] == r["g"] == {"~f": 0} and len(r["~cal"]) == 1
+    assert r["corta"] == [1, 2] and r["txt"] == ["x"] * 50

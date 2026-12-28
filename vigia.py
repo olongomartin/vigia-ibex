@@ -871,8 +871,48 @@ def montar_web(origen=DIR / "web", destino=DIR / "sitio"):
     (destino / "version.json").write_text(json.dumps(dict(v=v)), encoding="utf-8")
 
 
+def comprime(o, cal):
+    """Series largas en diferencias, que pesan mucho menos ya comprimidas. La app las deshace en desempaca() sin perder ni un decimal.
+    {"~": [decimales, orden, n0, n1...]} son números; {"~f": k} es el calendario k de la tabla."""
+    if isinstance(o, dict):
+        return {k: comprime(v, cal) for k, v in o.items()}
+    if not isinstance(o, list):
+        return o
+    if len(o) >= 40:
+        if all(isinstance(x, str) and len(x) == 10 and x[4] == x[7] == "-" for x in o):
+            t = tuple(o)
+            return {"~f": cal.setdefault(t, len(cal))}
+        if all(x is None or type(x) in (int, float) for x in o):
+            dec = max((len(t.split(".")[1]) if "." in (t := repr(x)) and not t.endswith(".0") else 0 if "e" not in t else 99 for x in o if x is not None), default=0)
+            if dec <= 8:
+                op = []
+                for orden in (1, 2):
+                    a = b = 0
+                    r = []
+                    for x in o:
+                        if x is None:
+                            r.append(None)
+                            continue
+                        n = round(x * 10 ** dec)
+                        r.append(n - a - (b if orden == 2 else 0))
+                        a, b = n, n - a
+                    op.append([dec, orden, *r])
+                return {"~": min(op, key=lambda z: len(json.dumps(z, separators=(",", ":"))))}
+    return [comprime(x, cal) for x in o]
+
+
+def empaca(d):
+    cal = {}
+    r = comprime(d, cal)
+    r["~cal"] = [[f[0]] + [(datetime.fromisoformat(b) - datetime.fromisoformat(a)).days for a, b in zip(f, f[1:])] for f in cal]
+    return r
+
+
 def sella(sitio=DIR / "sitio"):
-    """Apunta en version.json la huella del análisis: si no cambia, el móvil no lo vuelve a descargar."""
+    """Deja datos2.json, el análisis comprimido que lee la app, y su huella en version.json: si no cambia, el móvil no lo vuelve a descargar.
+    datos.json sigue igual: lo leen este programa y las versiones anteriores de la app."""
+    d = json.loads((sitio / "datos.json").read_text(encoding="utf-8"))
+    (sitio / "datos2.json").write_text(json.dumps(empaca(d), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     f = sitio / "version.json"
     v = json.loads(f.read_text(encoding="utf-8"))
     v["g"] = hashlib.sha256((sitio / "datos.json").read_bytes()).hexdigest()[:12]

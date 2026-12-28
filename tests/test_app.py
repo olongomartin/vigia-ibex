@@ -189,17 +189,17 @@ def pide(g, f):
 def test_no_vuelve_a_descargar_el_analisis(abre, web):
     g = abre(VIEJA); g.wait_for_timeout(500)
     xs = pide(g, g.reload)
-    assert "datos.json" not in xs and "precios.json" in xs
+    assert "datos2.json" not in xs and "datos.json" not in xs and "precios.json" in xs
     assert g.evaluate("[D.todas.length>100,D.filas.length<D.todas.length,D.criptos.length>0]") == [True, True, True]
     # al cambiar el análisis, sí
-    f, v = web[1] / "datos.json", web[1] / "version.json"; a, b = f.read_text(encoding="utf-8"), v.read_text(encoding="utf-8")
+    f = web[1] / "datos.json"; a = f.read_text(encoding="utf-8")
     try:
         d = json.loads(a); d["gen"] = "2026-12-29T18:31+01:00"; f.write_text(json.dumps(d), encoding="utf-8"); vigia.sella(web[1])
-        assert "datos.json" in pide(g, g.reload) and g.evaluate("D.gen") == d["gen"]
+        assert "datos2.json" in pide(g, g.reload) and g.evaluate("D.gen") == d["gen"]
         g.evaluate("refresca(1)"); g.wait_for_function("!ocupado")
         assert g.evaluate("[D.todas.length>100,D.filas.length<D.todas.length]") == [True, True]
     finally:
-        f.write_text(a, encoding="utf-8"); v.write_text(b, encoding="utf-8")
+        f.write_text(a, encoding="utf-8"); vigia.sella(web[1])
 
 
 def test_abre_al_momento_con_la_red_lenta(abre):
@@ -214,4 +214,18 @@ def test_abre_al_momento_con_la_red_lenta(abre):
 
 def test_datos_guardados_de_otra_version_no_se_usan(abre):
     g = abre(VIEJA); g.evaluate("localStorage.setItem('vigia-dh',JSON.stringify({h:'x',app:'1.0'}))")
-    assert "datos.json" in pide(g, g.reload)
+    assert "datos2.json" in pide(g, g.reload)
+
+
+def test_analisis_comprimido_es_identico(abre, web):
+    g = abre(VIEJA)
+    assert g.evaluate("async()=>{const j=u=>fetch(u).then(r=>r.json());return JSON.stringify(desempaca(await j('datos2.json')))==JSON.stringify(await j('datos.json'))}")
+    assert (web[1] / "datos2.json").stat().st_size < (web[1] / "datos.json").stat().st_size * .75
+
+
+def test_sin_analisis_comprimido_usa_el_normal(abre, web):
+    f = web[1] / "datos2.json"; f.rename(f.with_suffix(".x"))
+    try:
+        assert abre(VIEJA).evaluate("D.todas.length>100")
+    finally:
+        f.with_suffix(".x").rename(f)
