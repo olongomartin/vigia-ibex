@@ -54,3 +54,9 @@ def test_horario():
     d = lambda *x: datetime(2026, 12, *x, tzinfo=F.MADRID)
     assert F.abierta(d(29, 9, 0)) and F.abierta(d(29, 22, 0)) and not F.abierta(d(29, 23, 0)) and not F.abierta(d(27, 12, 0))
     assert F.edad({"hora": "2026-12-29T12:50+01:00"}, AH) == 10 and F.edad(None) > 1e8
+
+
+def test_londres_en_peniques_o_no():
+    p, s = {"A.L": [1.3, "d", "h"], "B.L": [12.0, "d", "h"], "C.MC": [1.0, "d", "h"]}, {"A.L": ["09:00", [1.29, 1.3]]}
+    F.peniques(p, s, {"A.L": 128.0, "B.L": 11.9, "C.MC": 100.0})
+    assert p["A.L"][0] == 130.0 and s["A.L"][1] == [129.0, 130.0] and p["B.L"][0] == 12.0 and p["C.MC"][0] == 1.0

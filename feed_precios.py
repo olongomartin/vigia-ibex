@@ -18,6 +18,7 @@ DIR = Path(__file__).parent
 MADRID = ZoneInfo("Europe/Madrid")
 RAMA, FICHERO = "precios", "precios.json"
 SALTO, SALTO_CRIPTO, SALTO_FONDO = .35, .5, .15     # más que esto en un paso es un fallo de la fuente hasta que se confirme
+SIN_PENIQUES = {"CPG.L", "IHG.L"}                    # Londres cotiza en peniques, salvo estos, que van en dólares
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
 CADUCA = 15                                         # días que se conserva el precio de un valor que ya no llega
 
@@ -58,7 +59,7 @@ def trae_bolsa(tks):
     for t in tks:
         try:
             c = df[t]["Close"].dropna()
-            c = c / 100 if t.endswith(".L") else c           # Londres cotiza en peniques
+            c = c / 100 if t.endswith(".L") and t not in SIN_PENIQUES else c
             q = c.tz_convert(MADRID).resample("15min").last().ffill()
             h, v = c.index[-1].tz_convert(MADRID), float(c.iloc[-1])
             p[t] = [round(v, 5 if v < 10 else 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
@@ -118,6 +119,16 @@ def cambio():
 
 
 # ---------- juntar y comprobar ----------
+def peniques(p, ses, cierres):
+    """Si un valor de Londres cambia de peniques a otra moneda (o al revés), se nota en que sale cien veces mayor o menor que su cierre."""
+    for t in [t for t in p if t.endswith(".L") and cierres.get(t)]:
+        k = next((k for k in (100, .01) if abs(p[t][0] * k / cierres[t] - 1) <= .2), None)
+        if k:
+            p[t] = [round(p[t][0] * k, 5), *p[t][1:]]
+            if t in ses:
+                ses[t] = [ses[t][0], [float(f"{x * k:.5g}") for x in ses[t][1]]]
+
+
 def precios_raros(p, cierres):
     """Tickers con un salto enorme frente al último cierre: error de la fuente o división de acciones. Se publican marcados."""
     r = []
@@ -151,6 +162,7 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
     cierres = cierres or {t: z[0] for t, z in ((antes or {}).get("p") or {}).items()}
     p, ses = bolsa(tks)
     n = len(p)
+    peniques(p, ses, cierres)
     try:
         fx = fx()
     except Exception as e:
