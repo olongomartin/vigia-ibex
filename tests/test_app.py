@@ -588,3 +588,31 @@ def test_actualizar_el_perfil_pegando_otro(abre):
     # Un texto que no vale lo dice ahí mismo y no toca nada
     g.locator("#mer>summary").tap(); g.fill("#met", "hola"); g.locator("[data-a=metV]").tap()
     assert g.locator("#mer .e").is_visible() and e("S.plan.m.seg") == 5
+
+
+def test_recordatorio_por_el_trabajo(abre):
+    g = abre(VIEJA); e = g.evaluate                       # copia antigua: apagado y sin rastro
+    assert e("S.rvt") == dict(on=False, q=["accion", "etf", "fondo", "cripto"], t="")
+    e("vista='ops';pf=null;vO='pos';pinta()"); assert not g.locator("#rvp").count()
+    e("detalle('SAN.MC')"); assert not g.locator("[data-rvt]").count(); e("$('d').close()")
+    perfil(g, "rvt"); g.locator("[data-a=rvtS][data-k='1']").tap(); g.fill("#rv_t", "Dar de alta <img src=x onerror=window.MALO=1>")
+    g.locator("[data-a=rvtQ][data-k=cripto]").tap()
+    assert e("S.rvt.q") == ["accion", "etf", "fondo"] and e("abiertas().filter(rvtF).length") == 2
+    g.reload(); g.wait_for_selector("nav:not([hidden])")
+    # Antes de comprar, en la ficha; en cripto no, porque se ha quitado
+    e("detalle('SAN.MC');verTab('com')"); assert "Dar de alta" in g.locator("#d [data-rvt]").inner_text(); e("$('d').close()")
+    assert e("vRvt('fondo')") and not e("vRvt('cripto')") and not e("window.MALO")
+    # Lo comprado avisa hasta marcarlo
+    e("vista='ops';pf=null;vO='pos';pinta()"); assert "2 posiciones sin revisar" in g.locator("#rvp").inner_text()
+    g.locator("#rvp summary").tap(); g.locator("[data-a=rvtOk]").first.tap()
+    assert "1 posición sin revisar" in g.locator("#rvp").inner_text() and g.locator("[data-a=rvtOk]").first.is_visible()
+    g.locator("[data-a=rvtOk]").first.tap(); assert not g.locator("#rvp").count() and e("S.ops.every(o=>o.rvt==hoyISO())")
+    # Una compra nueva vuelve a pedirlo: en simulada no sale la casilla
+    e("formOp({cla:'accion',t:'SAN.MC',nombre:'Santander',mer:'es',mon:'€',fx:1,ent:5,n:3,stop:4.5,obj:null,tipo:'simulada',plat:'tr',hor:'medio'})")
+    assert not g.locator("#o_rvt").is_visible(); g.select_option("#o_tipo", "real"); assert g.locator("#o_rvt").is_visible()
+    g.locator("[data-a=guardaOp]").tap(); assert "1 posición sin revisar" in g.locator("#rvp").inner_text()
+    e("formOp(S.ops.at(-1))"); g.locator("#o_rvt").check(); g.locator("[data-a=guardaOp]").tap(); assert e("S.ops.at(-1).rvt==hoyISO()")
+    g.wait_for_selector("#rvp", state="detached")
+    # Se conserva al recargar y al vender una parte
+    g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("S.ops.every(o=>o.rvt)&&!abiertas().some(rvtF)")
+    e("sacaL(S.ops,[S.ops[0]],4,{fecha:hoyISO(),precio:6,fx:1})"); assert e("S.ops.every(o=>o.rvt)")
