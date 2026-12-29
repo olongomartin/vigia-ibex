@@ -671,3 +671,15 @@ def test_dos_bloques_frenos(abre):
     e("S.ops.forEach(o=>o.blq='inv')"); assert "Racha" not in " ".join(e("frenos('real')"))
     # Pasa de 2 a 4 operaciones tras cerrar 20
     e("()=>{const b=S.ops[0];S.ops=Array.from({length:20},(_,i)=>({...b,id:'q'+i,blq:'tr',fecha:`2026-0${1+i%9}-${10+i}`}))}"); assert e("trMx('real')") == 4
+
+
+def test_nota_opcional(abre):
+    g = abre(VIEJA); e = g.evaluate
+    form = "formOp({cla:'accion',t:'SAN.MC',nombre:'Santander',mer:'es',mon:'€',fx:1,ent:5,n:3,stop:4.5,obj:null,tipo:'real',plat:'tr',hor:'medio'})"
+    e(form); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open"); assert e("S.ops.length") == 3      # vacía no molesta
+    e("formOp(S.ops[1])"); g.fill("#o_nota", "Resultados <img src=x onerror=window.MALO=1>\nSalgo si baja el margen"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_timeout(300)
+    g.reload(); g.wait_for_selector("nav:not([hidden])"); assert "margen" in e("S.ops[1].nota") and not e("'nota' in S.ops[0]")
+    e("abreOps(clP(S.ops[1]))"); assert "Salgo si baja" in g.locator("#d").inner_text(); e("$('d').close()")
+    e("vista='ops';pf=null;vO='pos';abP.add(clP(S.ops[1]));pinta()"); assert g.locator("#m .nt1").count() == 1 and not e("window.MALO")
+    assert "margen" not in e("iaCar().xs.join()")
+    e("sacaL(S.ops,[S.ops[1]],4,{fecha:hoyISO(),precio:6,fx:1})"); assert e("S.ops.filter(o=>o.nota).length") == 2
