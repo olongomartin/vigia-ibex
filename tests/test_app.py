@@ -568,3 +568,23 @@ def test_formato_de_los_numeros(abre):
         assert e("document.querySelector('.gr .mi').closest('.ocu')!==null&&document.querySelector('.gr .ocu').textContent.replace(/[^0-9]/g,'').length>=6")
     # El inglés sin elegir formato es americano; una copia antigua no lo trae
     assert e("(()=>{S=sanear({v:1,ops:[],idioma:'en'});return[S.num,nf(1234.5,1)]})()") == ["auto", "1,234.5"]
+
+
+def test_actualizar_el_perfil_pegando_otro(abre):
+    g = abre(dict(VIEJA, ops=[dict(OP, n=100, ent=8)])); pon_objetivo(g); e = g.evaluate
+    antes = e("JSON.stringify([S.ops,S.fuera,S.vol])")
+    perfil(g, "meta"); g.locator("#mer>summary").tap()
+    assert g.locator("#met").count() == 1 and g.locator("#met").is_visible() and not g.locator("#mego").is_visible()
+    nuevo = {k: v for k, v in OBJ.items() if k not in ("fuera", "tamano")}
+    nuevo.update(reparto=dict(nuc=60, seg=0, acc=20, otr=20), reglas=["Otra regla", "Y otra"])
+    g.fill("#met", "Aquí tienes:\n```json\n" + json.dumps(nuevo, ensure_ascii=False, indent=1) + "\n```"); g.locator("[data-a=metV]").tap()
+    t = " ".join(g.locator("#cbm").inner_text().split())
+    assert re.search(r"Fondos y ETFs de bolsa 55\s%\s→ 60\s%", t) and re.search(r"Bonos 5\s%\s→ 0\s%", t) and "1 fuera → 2 nuevas" in t and "Acciones" not in t
+    assert e("S.plan.m.seg") == 5                    # nada cambia hasta guardar
+    g.locator("[data-a=metS]").tap()
+    assert e("[S.plan.m.seg,S.plan.m.nuc,S.meta.re.length]") == [0, 60, 2] and e("JSON.stringify([S.ops,S.fuera,S.vol])") == antes
+    assert not g.locator("[data-a=sinB]").count()
+    g.locator("[data-a=metU]").tap(); assert e("S.plan.m.seg") == 5
+    # Un texto que no vale lo dice ahí mismo y no toca nada
+    g.locator("#mer>summary").tap(); g.fill("#met", "hola"); g.locator("[data-a=metV]").tap()
+    assert g.locator("#mer .e").is_visible() and e("S.plan.m.seg") == 5
