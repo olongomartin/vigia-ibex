@@ -616,3 +616,58 @@ def test_recordatorio_por_el_trabajo(abre):
     # Se conserva al recargar y al vender una parte
     g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("S.ops.every(o=>o.rvt)&&!abiertas().some(rvtF)")
     e("sacaL(S.ops,[S.ops[0]],4,{fecha:hoyISO(),precio:6,fx:1})"); assert e("S.ops.every(o=>o.rvt)")
+
+
+def test_dos_bloques(abre):
+    ops = [dict(OP, n=100, ent=8, stop=None), dict(OP, id="b1", cla="fondo", t="0P00015OFP.F", nombre="Fidelity Tech", n=20, ent=50, stop=None, hor="largo"),
+           dict(OP, id="b2", cla="cripto", t="BTC-EUR", nombre="Bitcoin", n=.01, ent=90000, stop=None, hor="largo"), dict(OP, id="b3", cla="fondo", t="0P0000A6ZK.F", nombre="x", n=1, ent=1, stop=None)]
+    g = abre(dict(VIEJA, ops=ops)); e = g.evaluate; pon_objetivo(g)
+    antes = e("JSON.stringify([S.plan,S.meta,S.pct,S.tope,S.fr,S.capA])"); hist = e("JSON.stringify(S.ops)")
+    assert e("S.man") is None and e("encaja(D.filas[0])")
+    perfil(g, "meta"); g.locator("[data-a=manOn]").tap()
+    t = texto(g); assert "Tus dos bloques" in t and "Inversión activa" in t and "Trading" in t and "Repetir" not in t and "Actualizar mi perfil" not in t
+    assert e("[S.plan,S.meta,S.pct,S.tope,S.fr.p]") == [None, None, 1, 4, 4] and e("JSON.stringify(S.ops)") == hist      # el histórico no se toca
+    g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("S.man&&S.man.prev.plan&&S.man.li.c[0]") == 10
+    # Los pesos salen de lo que hay hoy, y un fondo del sector cuenta con las acciones de ese sector
+    x = e("(()=>{const m={};expM('real').forEach(z=>m[z.k]=[z.v,z.s]);return[m,capi(),reparto('real').tot]})()")
+    assert x[1] == x[2] and "s:tecnologia" in x[0] and "c" in x[0] and "e:SAN.MC" in x[0]
+    assert e("[...document.querySelectorAll('.pi')].length>=0") and e("manCom(fila('BTC-EUR')||D.criptos[0],'cripto',0,'inv').length") == (1 if x[0]["c"][0] > 10 else 0)
+    # Sin avisos contradictorios: una inversión sin stop no pide stop, y no queda nada del reparto antiguo
+    assert not e("abiertas().flatMap(avisosDe).some(z=>/stop/.test(z[1]))") and e("[desvio(),encaja(D.filas[0]),meAcc(),vCpl()]") == [None, None, "", ""]
+    # Cartera se filtra por bloque
+    form = "formOp({cla:'accion',t:'BBVA.MC',nombre:'BBVA',mer:'es',mon:'€',fx:1,ent:px(fila('BBVA.MC')),n:3,stop:%s,obj:null,tipo:'real',plat:'tr',hor:'medio'})"
+    e(form % "px(fila('BBVA.MC'))*.9"); assert e("$('o_blq').value") == "tr" and g.locator("#o_lim").is_visible() and not g.locator("#o_hor").is_visible()
+    e("$('o_lim').value='2030-01-01'"); g.locator("[data-a=guardaOp]").tap(); assert "6 meses" in g.locator("#er").inner_text()
+    e("$('o_lim').value=masD(hoyISO(),60)"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open")
+    assert e("(o=>[o.blq,o.lim==masD(hoyISO(),60)])(S.ops.at(-1))") == ["tr", True]
+    e("vista='ops';pf=null;pinta()"); assert e("[...document.querySelectorAll('[data-a=chf]')].map(b=>b.textContent)") == ["Toda la cartera", "Inversión activa", "Trading"]
+    g.locator("[data-a=chf][data-hk=tr]").tap(); assert "BBVA" in texto(g) and "Santander" not in texto(g); e("ch='todo'")
+    e(form % "null"); g.select_option("#o_blq", "tr"); g.locator("[data-a=guardaOp]").tap(); assert "stop" in g.locator("#er").inner_text(); e("$('d').close()")
+    # Trading en pérdidas no pasa a inversión; vencido, toca actuar
+    e("S.ops.at(-1).ent*=1.05;S.ops.at(-1).stop*=.9;pinta()"); n = e("S.ops.at(-1).id")
+    e("id=>A.blq({dataset:{ids:id,k:'inv'}})", n); assert e("S.ops.at(-1).blq") == "tr"
+    e("S.ops.at(-1).lim=S.ops.at(-1).fecha='2026-06-01'"); assert e("avisosDe(S.ops.at(-1)).some(z=>z[0]==2&&/fecha límite/.test(z[1]))")
+    # A −20 % se revisa la tesis, y se calla al marcarla
+    e("S.ops[0].ent=px(fila('SAN.MC'))*2"); assert e("teFa(S.ops[0])"); e("A.trvOk({dataset:{ids:S.ops[0].id}})"); assert not e("teFa(S.ops[0])")
+    # El efectivo reservado cuenta en el capital y en su bloque; para la IA, ni un euro
+    c = e("capi()"); e("S.man.ef=500"); assert abs(e("capi()") - c - 500) < .01 and abs(e("manD('real').vt-suM(manD('real').tr,vale)") - 500) < .01
+    assert "€" not in e("objTxt()") and "MANDATO" in e("objTxt()") and "undefined" not in e("objTxt()") and "NaN" not in e("objTxt()")
+    for ing in ("es", "en"):
+        for v in ("meta", "capital", "gen", None): e("([l,v])=>{S.idioma=l;vista='perfil';pf=v;pinta()}", [ing, v]); assert not re.search("undefined|NaN|null", texto(g)), (ing, v)
+        e("abreRev()"); assert not re.search("undefined|NaN|null", g.locator("#d").inner_text()); e("$('d').close()")
+    e("S.idioma='es'"); g.wait_for_timeout(300)      # el cierre de la ventana repinta un instante después
+    # Límites: se editan y se comprueban
+    perfil(g, "capital"); g.fill("#mn_c0", "30"); assert g.locator("#mne").inner_text() and e("S.man.li.c[0]") == 10
+    g.fill("#mn_c1", "40"); assert e("S.man.li.c") == [30, 40]
+    # Y se puede volver a lo de antes
+    g.on("dialog", lambda d: d.accept()); perfil(g, "meta"); g.locator("[data-a=manOff]").tap()
+    assert e("S.man") is None and e("JSON.stringify([S.plan,S.meta,S.pct,S.tope,S.fr,S.capA])") == antes
+
+
+def test_dos_bloques_frenos(abre):
+    g = abre(VIEJA); e = g.evaluate; e("A.manOn()")
+    e("""()=>{const h=hoyISO(),o=(i,p)=>({cla:'accion',mer:'es',mon:'€',fx:1,id:'z'+i,t:'SAN.MC',nombre:'S',tipo:'real',plat:'tr',fecha:h,n:10,ent:10,stop:9,obj:null,co:0,blq:'tr',cierre:{fecha:h,precio:p,fx:1,co:0}});S.ops=[o(1,9),o(2,9),o(3,9)]}""")
+    f = " ".join(e("frenos('real')")); assert "Racha de stops" in f and "0,5" in f and "Trading en pausa" in f
+    e("S.ops.forEach(o=>o.blq='inv')"); assert "Racha" not in " ".join(e("frenos('real')"))
+    # Pasa de 2 a 4 operaciones tras cerrar 20
+    e("()=>{const b=S.ops[0];S.ops=Array.from({length:20},(_,i)=>({...b,id:'q'+i,blq:'tr',fecha:`2026-0${1+i%9}-${10+i}`}))}"); assert e("trMx('real')") == 4
