@@ -1,0 +1,56 @@
+"""El feed de precios, sin red."""
+import json, sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import feed_precios as F
+
+AH = datetime(2026, 12, 29, 13, 0, tzinfo=F.MADRID)
+FX = lambda: {"€": 1, "$": 1.17, "£": .85}
+meta = lambda d, v: dict(regularMarketTime=datetime(2026, 12, d, 22, 0, tzinfo=F.MADRID), regularMarketPrice=v)
+
+
+def bolsa(px=10.0, dia="2026-12-29", hora="12:45", solo=None):
+    return lambda tks: ({t: [px, dia, hora] for t in tks[:solo]}, {t: ["09:00", [px]] for t in tks[:solo]})
+
+
+def test_fondo_coge_lo_mas_nuevo_de_los_dos_sitios():
+    c = [("2026-12-22", 14.5568), ("2026-12-23", 14.7068)]
+    assert F.valor_fondo(c, meta(24, 14.7613), "2026-12-29") == [14.7613, "2026-12-24", "", 14.7068]       # la ficha va por delante
+    assert F.valor_fondo(c, meta(22, 14.5568), "2026-12-29") == [14.7068, "2026-12-23", "", 14.5568]       # o por detrás
+    assert F.valor_fondo(c, meta(23, 14.71), "2026-12-29")[0] == 14.7068                                    # el mismo día, el histórico
+    assert F.valor_fondo(c, meta(24, 1476.1), "2026-12-29")[1] == "2026-12-23"                              # un salto imposible no entra
+    assert F.valor_fondo(c, meta(30, 14.8), "2026-12-29")[1] == "2026-12-23"                                # ni una fecha futura
+    assert F.valor_fondo([], meta(24, 5.0), "2026-12-29") == [5.0, "2026-12-24", "", None]
+    assert F.valor_fondo([], {}, "2026-12-29") is None
+    assert F.punto(dict(regularMarketTime=1798146000, regularMarketPrice=2)) == ("2026-12-24", 2.0)
+
+
+def test_una_pasada_lleva_fondos_y_conserva_lo_que_falta(monkeypatch):
+    monkeypatch.delenv("SPARCERO_KEY", raising=False)
+    tks, fs = F.catalogo(); assert len(fs) >= 25 and "0P0001CLDK.F" in fs and "BTC-USD" in tks
+    a = F.pasada(None, None, AH, bolsa(), lambda x: {t: [5.0, "2026-12-24", "", 4.9] for t in x}, FX)
+    assert set(a["p"]) == set(tks) | set(fs) and a["p"][fs[0]][3] == 4.9 and json.loads(json.dumps(a)) == a
+    # Falta la mitad menos uno y todos los fondos: conservan precio, día y línea de antes, sin pasar por nuevos
+    n = len(tks) // 2 + 1
+    b = F.pasada(a, None, AH.replace(hour=14), bolsa(10.5, hora="13:45", solo=n), lambda x: {}, FX)
+    assert b["p"][tks[0]] == [10.5, "2026-12-29", "13:45"] and b["p"][tks[-1]] == [10.0, "2026-12-29", "12:45"] and b["i"][tks[-1]] == ["09:00", [10.0]]
+    assert b["p"][fs[0]] == [5.0, "2026-12-24", "", 4.9] and b["hora"] > a["hora"]
+    # Un dato más viejo no pisa al nuevo, y lo que lleva semanas sin llegar desaparece
+    assert F.junta(a, {tks[0]: [9.0, "2026-12-28", "17:30"]}, {}, "2026-12-29")[0][tks[0]][0] == 10.0
+    assert F.junta({"p": {"X": [1, "2026-12-01", "17:30"]}}, {}, {}, "2026-12-29")[0] == {}
+
+
+def test_si_llega_poco_no_se_publica(monkeypatch):
+    monkeypatch.delenv("SPARCERO_KEY", raising=False)
+    a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX)
+    assert F.pasada(a, None, AH, bolsa(solo=20), lambda x: {}, FX) is None                                  # Yahoo caído
+    assert F.pasada(a, None, AH, bolsa(100.0), lambda x: {}, FX) is None                                    # todo multiplicado por diez
+    assert F.pasada(a, None, AH, bolsa(), lambda x: {}, lambda: 1 / 0)["fx"] == a["fx"]                     # sin divisas, valen las de antes
+
+
+def test_horario():
+    d = lambda *x: datetime(2026, 12, *x, tzinfo=F.MADRID)
+    assert F.abierta(d(29, 9, 0)) and F.abierta(d(29, 22, 0)) and not F.abierta(d(29, 23, 0)) and not F.abierta(d(27, 12, 0))
+    assert F.edad({"hora": "2026-12-29T12:50+01:00"}, AH) == 10 and F.edad(None) > 1e8

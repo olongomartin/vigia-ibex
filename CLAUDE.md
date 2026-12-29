@@ -13,5 +13,6 @@
 - **Letra:** usa la escala `--l0` a `--l7` de `web/css/010-base.css`. Nunca un tamaño en px suelto por debajo de 24, y nada puede ser más grande que el nivel del que depende.
 - Todo texto visible va en español e inglés con `L()`. Escapa con `esc()` lo que escriba la persona o devuelva una IA.
 - **Capas:** app (`web/`), mercado (`analisis.json`: series y señales; `activos.json`: qué es cada activo, sus cuentas y dividendos; `precios.json`; `noticias.json`; `caidas.json`; `datos.json` y `datos2.json` son lo mismo junto, para `vigia.py` y las versiones antiguas) y personas (cajones). Ningún dato personal va en archivos de mercado, en el repositorio ni en la red.
+- **Feed de precios, pieza aparte:** `feed_precios.py` + `.github/workflows/precios.yml` publican `precios.json` en la rama `precios` (un solo commit) y la app lo lee con `web/js/035-feed-precios.js`. No depende del análisis ni de la web. `vigia.py` solo guarda una copia de respaldo. Los fondos van aquí también: se toma lo más nuevo entre el histórico y la ficha de Yahoo.
 - **Precios:** Yahoo manda; `fuente2.py` (Sparcero) confirma, corrige o rellena. Donde salga un precio suyo tiene que leerse «Data by Sparcero».
 - El repositorio es público: nada de carteras, claves ni nombres.

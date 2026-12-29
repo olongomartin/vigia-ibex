@@ -9,7 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import caidas
-import fuente2
+import feed_precios
 import macro
 import montar
 import numpy as np
@@ -748,9 +748,7 @@ def escribe_max(tickers):
     print("MAX", len(m), "fallos", fallos, "segundos", round(time.time() - t0), f.stat().st_size // 1024, "KB")
 
 
-def lee_productos():
-    with open(DIR / "productos.csv", encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh, delimiter="|", quoting=csv.QUOTE_NONE))
+lee_productos = feed_precios.lee_productos
 
 
 def sin_picos(c):
@@ -834,7 +832,8 @@ def yf_historico(t):
     import yfinance as yf
     for k in range(3):
         try:
-            df = yf.Ticker(t).history(period="max", auto_adjust=True)
+            tk = yf.Ticker(t)
+            df = tk.history(period="max", auto_adjust=True)
             apunta_div(t, df)
             df = df[df.Close > 0].dropna(subset=["Close"])
             df.index = pd.DatetimeIndex(df.index).tz_localize(None).normalize()
@@ -842,6 +841,10 @@ def yf_historico(t):
             ahora = datetime.now(MADRID)
             if ahora.hour < 18:
                 df = df[df.index < pd.Timestamp(ahora.date())]
+            # La ficha de un fondo suele traer un valor más nuevo que su histórico
+            x = feed_precios.punto(tk.history_metadata or {}) if t.endswith(".F") and len(df) else None
+            if x and str(df.index[-1].date()) < x[0] <= str(ahora.date()) and abs(x[1] / df.Close.iloc[-1] - 1) <= feed_precios.SALTO_FONDO:
+                df.loc[pd.Timestamp(x[0]), "Close"] = x[1]
             if len(df) > 260:
                 return df
         except Exception as e:
@@ -977,21 +980,10 @@ def cambio_hist():
 
 def cambio():
     """Unidades de cada moneda por euro."""
-    if DEMO:
-        return {"€": 1, "$": 1.07, "£": .84}
-    import yfinance as yf
-    return {"€": 1, **{k: round(float(yf.Ticker(t).history(period="5d").Close.dropna().iloc[-1]), 5) for k, t in (("$", "EURUSD=X"), ("£", "EURGBP=X"))}}
+    return {"€": 1, "$": 1.07, "£": .84} if DEMO else feed_precios.cambio()
 
 
-SALTO, SALTO_CRIPTO = .35, .5
-
-
-def isines():
-    """{ticker: ISIN} de acciones y ETFs."""
-    with open(DIR / "isin.csv", encoding="utf-8", newline="") as fh:
-        r = {x["ticker"]: x["isin"] for x in csv.DictReader(fh)}
-    r.update({p["ticker"]: p["isin"] for p in lee_productos() if p["clase"] == "etf" and p["isin"]})
-    return r
+isines, precios_raros = feed_precios.isines, feed_precios.precios_raros
 
 
 def ultimos_cierres(datos):
@@ -1001,16 +993,6 @@ def ultimos_cierres(datos):
     return c
 
 
-def precios_raros(p, cierres):
-    """Tickers con un salto enorme frente al último cierre: error de la fuente o división de acciones. Se publican marcados."""
-    r = []
-    for t, (v, *_) in p.items():
-        c = cierres.get(t)
-        if not v > 0 or c and abs(v / c - 1) > (SALTO_CRIPTO if "-" in t and t.endswith(("-EUR", "-USD")) else SALTO):
-            r.append(t)
-    return r
-
-
 def completo(filas, previo, minimo=.7):
     """¿Hay bastantes valores para sustituir el análisis publicado? Con menos del 70 % por mercado se deja el anterior."""
     n = lambda xs, m: sum(x.get("mer") == m for x in xs)
@@ -1018,43 +1000,13 @@ def completo(filas, previo, minimo=.7):
     return [m for m in {x.get("mer") for x in ant} if n(filas, m) < minimo * n(ant, m)]
 
 
-def escribe_precios(valores, moneda, cierres=None):
-    """Últimos precios de la sesión, con retraso. No recalcula señales: esas usan cierres."""
-    import yfinance as yf
-    tks = [v["ticker"].strip() for v in valores] + [p["ticker"] for p in lee_productos() if p["clase"] == "etf"]
-    tks += [en_dolares(t) for t in tks if t.endswith("-EUR")]
-    try:
-        df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
-    except Exception as e:
-        print(f"::warning::Yahoo: {type(e).__name__}")
-        df = {}
-    p, ses = {}, {}
-    for t in tks:
-        try:
-            c = df[t]["Close"].dropna()
-            k = 100 if moneda.get(t) == "£" else 1
-            q = c.tz_convert(MADRID).resample("15min").last().ffill() / k
-            ses[t] = [f"{q.index[0]:%H:%M}", [float(f"{x:.5g}") if x < 1000 else round(float(x), 1) for x in q]]
-            h = c.index[-1].tz_convert(MADRID)
-            p[t] = [round(float(c.iloc[-1]) / (100 if moneda.get(t) == "£" else 1), 5 if c.iloc[-1] < 10 else 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
-        except (KeyError, IndexError):
-            pass
-    print(f"{len(p)} de {len(tks)} precios", list(p.items())[:3])
-    fx = cambio()
-    p, rar, s2 = fuente2.cruza(p, cierres or {}, precios_raros(p, cierres or {}), isines(), fx.get("$"))
-    for t in s2 or []:      # la línea del día era de Yahoo: sin ella, la app dibuja la diaria
-        ses.pop(t, None)
-    # Sin Yahoo, con la segunda fuente basta para publicar los europeos: el resto sigue con su último cierre
-    if len(p) < len(tks) * (.35 if s2 else .5):
-        return False
-    if rar:
-        print("::warning::Precios por confirmar: " + ", ".join(rar))
-    if len(rar) > max(5, len(p) * .1):      # tantos a la vez no es el mercado, es la fuente
-        print("::warning::Demasiados precios raros: se deja lo publicado")
-        return False
-    hora = datetime.now(MADRID).isoformat(timespec="minutes")
-    (DIR / "sitio/precios.json").write_text(json.dumps(dict(hora=hora, fx=fx, p=p, i=ses, raros=rar, s2=s2), separators=(",", ":")), encoding="utf-8")
-    return True
+def escribe_precios(cierres=None):
+    """Copia del feed en la web, por si su canal falla, y para los avisos de caídas. Si el feed va al día, se usa tal cual."""
+    antes = feed_precios.publicado()
+    o = antes if feed_precios.edad(antes) < 15 else feed_precios.pasada(antes, cierres)
+    if o:
+        (DIR / "sitio/precios.json").write_text(json.dumps(o, separators=(",", ":")), encoding="utf-8")
+    return bool(o)
 
 
 def precios():
@@ -1062,7 +1014,7 @@ def precios():
         valores = list(csv.DictReader(fh))
     montar_web()
     ant = json.loads((DIR / "sitio/datos.json").read_text(encoding="utf-8"))
-    if not escribe_precios(valores, {x["ticker"]: x.get("mon", "€") for x in ant["filas"]}, ultimos_cierres(ant)):
+    if not escribe_precios(ultimos_cierres(ant)):
         sys.exit("Faltan demasiados precios: no se publica nada")
     if renueva_criptos(ant, valores):
         (DIR / "sitio/datos.json").write_text(json.dumps(ant, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1364,7 +1316,7 @@ def main():
         (DIR / "sitio/datos.json").write_text(js, encoding="utf-8")
         escribe_noticias(valores)
         try:
-            escribe_precios(valores, MONEDA, ultimos_cierres(datos))
+            escribe_precios(ultimos_cierres(datos))
         except Exception as e:      # el análisis se publica igual
             print(f"::warning::Precios: {type(e).__name__}")
         sella()

@@ -683,3 +683,15 @@ def test_nota_opcional(abre):
     e("vista='ops';pf=null;vO='pos';abP.add(clP(S.ops[1]));pinta()"); assert g.locator("#m .nt1").count() == 1 and not e("window.MALO")
     assert "margen" not in e("iaCar().xs.join()")
     e("sacaL(S.ops,[S.ops[1]],4,{fecha:hoyISO(),precio:6,fx:1})"); assert e("S.ops.filter(o=>o.nota).length") == 2
+
+
+def test_feed_de_precios_aparte(abre):
+    g = abre(dict(VIEJA, ops=[dict(OP, cla="fondo", t="0P0001CLDK.F", nombre="MSCI World", n=10, ent=14, stop=None)])); e = g.evaluate
+    # Gana la pasada más nueva; una vieja o rota no pisa nada
+    assert e("masNuevo({hora:'2026-12-29T12:00+01:00',a:1},null,{hora:'2026-12-29T11:30+00:00',a:2}).a") == 2 and e("masNuevo(null,null)") is None
+    n = "V=masNuevo(V,{hora:'2099-01-01T10:00+01:00',fx:V.fx,p:{...V.p,'0P0001CLDK.F':[%s,'%s','',%s]},i:V.i,raros:[],s2:null})"
+    c = e("fila('0P0001CLDK.F').cierre"); f = e("masD(fila('0P0001CLDK.F').fecha,1)")
+    e(n % (c * 1.02, f, c * 1.01)); e("vista='ops';pf=null;vO='pos';abP.add(clP(S.ops[0]));pinta()")
+    assert abs(e("px(fila('0P0001CLDK.F'))") - c * 1.02) < 1e-6 and abs(e("dia(fila('0P0001CLDK.F'))") - 100 * (1.02 / 1.01 - 1)) < 1e-6      # el día se mide con su valor anterior
+    e("detalle('0P0001CLDK.F')"); t = g.locator("#d").inner_text(); assert ", \n" not in t and "undefined" not in t; e("$('d').close()")
+    perfil(g, "datos"); assert "Último valor de los fondos" in texto(g) and "un solo valor por día hábil" in texto(g)

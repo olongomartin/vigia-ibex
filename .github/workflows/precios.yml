@@ -1,0 +1,34 @@
+name: precios
+# Feed de precios, aparte del análisis. GitHub se salta muchas citas: se piden de sobra y cada tanda da varias pasadas
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 7-20 * * 1-5"     # Con bolsa abierta
+    - cron: "9,39 21-23 * * *"                  # Por la noche se publican los valores de los fondos
+    - cron: "19 0-6 * * *"
+    - cron: "49 8,11,14,17 * * 0,6"
+  push:
+    branches: [main]
+    paths: ["feed_precios.py", ".github/workflows/precios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: precios
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    continue-on-error: ${{ github.event_name == 'schedule' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      # El programa sale de la rama estable; el catálogo de fondos, de main, como en el análisis
+      - run: |
+          git fetch --depth 1 origin estable
+          git cat-file -e FETCH_HEAD:feed_precios.py 2>/dev/null && git restore --source=FETCH_HEAD --worktree -- . ':!productos.csv' || true
+      - run: python feed_precios.py ${{ github.event_name == 'schedule' && '--bucle' || '' }}
+        env:
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name || 'vigia-ibex' }}/
+          SPARCERO_KEY: ${{ secrets.SPARCERO_KEY }}

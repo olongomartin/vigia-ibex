@@ -65,9 +65,9 @@ async function deCaja(){const m=(()=>{try{return JSON.parse(localStorage.getItem
  try{const[n,...x]=await Promise.all([Promise.all([f("analisis.json"),f("activos.json")]).then(([a,b])=>a&&b&&m.h?une(desempaca(a),b):f("datos2.json").then(d=>d?desempaca(d):f("datos.json"))),...["precios.json","noticias.json","caidas.json"].map(f)]);if(!n?.filas)return false;D=n;[V,NT,CA]=x;DH=m.h;procesa(true);return true}catch(e){D=null;DH=null;return false}}
 async function carga(){
  if(INLINE){D=INLINE;V=D.precios||null;NT=D.noticias;CA=D.caidas;procesa(true)}else{
-  const ve=await deRed("version.json").catch(()=>null),igual=D&&DH?.g&&ve?.g==DH.g&&ve.i==DH.i,[n,...x]=await Promise.all([igual?null:deRedD(ve),...["precios.json","noticias.json","caidas.json"].map(u=>deRed(u).catch(()=>null))]);
+  const ve=await deRed("version.json").catch(()=>null),igual=D&&DH?.g&&ve?.g==DH.g&&ve.i==DH.i,[n,...x]=await Promise.all([igual?null:deRedD(ve),precRed(),...["noticias.json","caidas.json"].map(u=>deRed(u).catch(()=>null))]);
   if(n){if(!n.filas)throw 0;D=n;DH=ve?.g&&junto?{g:ve.g,i:ve.i}:null;try{localStorage.setItem(K0+"-dh",JSON.stringify({h:DH,app:APP}))}catch(e){}}
-  [V,NT,CA]=x.map((z,i)=>z||[V,NT,CA][i]);procesa(!!n);if(!ESPRU&&ve)nueva=ve.v!=HUELLA}
+  x[0]=masNuevo(V,x[0]);[V,NT,CA]=x.map((z,i)=>z||[V,NT,CA][i]);procesa(!!n);if(!ESPRU&&ve)nueva=ve.v!=HUELLA}
  traeRS();if(ESPRU)await miraVersion()}
 function procesa(nuevo){
  // Titulares en el idioma de la app. Si faltan los ingleses, salen los españoles y se avisa
@@ -169,6 +169,6 @@ function tarjetaM(m){const ix=D.mer[m].indice,xs=D.todas.filter(x=>x.mer==m),su=
 const COMI="2026-12-25";    // última revisión a mano de comisiones de fondos y ETFs
 const haceD=d=>{const n=Math.round((Date.parse(hoyISO())-Date.parse(d))/864e5);return n<=0?L("hoy","today"):n==1?L("ayer","yesterday"):L(`hace ${n} días`,`${n} days ago`)};
 function pieFechas(fs){return`<section class="pf"><h3>${L("De cuándo son los datos","How recent the data is")}</h3><table>${fs.filter(z=>z&&z[1]).map(([n,d,t,max,sub])=>{const v=(Date.parse(hoyISO())-Date.parse(d))/864e5>max;return`<tr><td>${n}</td><td><b${v?' class="lz1"':""}>${t||fe(d)}</b><span>${sub?sub+"<br>":""}${v?"▲ ":""}${haceD(d)}</span></td></tr>`}).join("")}</table><p class="n">${enCri()&&frC()?L("Horas de Madrid. El precio se renueva solo; las medias y la regla usan el último cierre.","Madrid times. The price refreshes by itself; averages and the rule use the last close."):L("Horas de Madrid. Nada es en directo.","Madrid times. Nothing is live.")}</p></section>`}
-const fPrecio=(t,f,n)=>{const z=vivo(t,f);return[n||L("Últimos precios","Latest prices"),z?z[1]:f,z?`${fe(z[1])}, ${z[2]}`:L(`Cierre del ${fe(f)}`,`Close of ${fe(f)}`),5]},
+const fPrecio=(t,f,n)=>{const z=vivo(t,f);return[n||L("Últimos precios","Latest prices"),z?z[1]:f,z?fe(z[1])+(z[2]?`, ${z[2]}`:""):L(`Cierre del ${fe(f)}`,`Close of ${fe(f)}`),5]},
  fResumen=(f,n,g)=>[n||L("Último resumen","Latest summary"),(g>D.gen?g:D.gen).slice(0,10),cuando(g>D.gen?g:D.gen),4,`${L("con el cierre del","using the close of")} ${fe(f)}`],
  fNoticias=()=>NT?.hora&&[L("Últimas noticias","Latest news"),NT.hora.slice(0,10),cuando(NT.hora),4];
