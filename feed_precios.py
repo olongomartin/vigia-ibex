@@ -5,6 +5,8 @@ Uso: python feed_precios.py             una pasada, y se publica en la rama «pr
 
 Qué publica (precios.json): hora de la pasada, cambio de divisas, y por cada valor [precio, día, hora].
 Los fondos no tienen hora y llevan dos datos más, el valor anterior y su día, para saber cuánto variaron ese día.
+«a» lleva, de lo que cotiza, el cierre de la sesión anterior y su día: con él se calcula la variación del día.
+Aparte, historico/<ticker>.json guarda dos años de cierres diarios {"t", "d": [días], "c": [cierres]}. Se renueva cada seis horas.
 Cada valor conserva su último precio bueno con su fecha: si la fuente falla en uno, no se pierde ni se disfraza de nuevo."""
 import csv, json, os, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -16,11 +18,12 @@ import fuente2
 
 DIR = Path(__file__).parent
 MADRID = ZoneInfo("Europe/Madrid")
-RAMA, FICHERO, CATALOGO = "precios", "precios.json", "catalogo.json"
+RAMA, FICHERO, CATALOGO, HIST = "precios", "precios.json", "catalogo.json", "historico"
 SALTO, SALTO_CRIPTO, SALTO_FONDO = .35, .5, .15     # más que esto en un paso es un fallo de la fuente hasta que se confirme
 SIN_PENIQUES = {"CPG.L", "IHG.L"}                    # Londres cotiza en peniques, salvo estos, que van en dólares
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
 AVISA = 180                                         # minutos sin una pasada buena para darlo por avería
+RENUEVA, GUARDA = 360, 731                          # minutos entre renovaciones del histórico y días que se guardan
 CADUCA = 15                                         # días que se conserva el precio de un valor que ya no llega
 
 
@@ -140,6 +143,23 @@ def trae_fondos(tks):
         return {t: z for t, z in ex.map(uno, tks) if z}
 
 
+def trae_historia(tks):
+    """{ticker: {día: cierre}} de los dos últimos años, como los da la fuente: con las divisiones de acciones descontadas y sin los dividendos."""
+    import yfinance as yf
+    try:
+        df = yf.download(tks, period="2y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+    except Exception as e:
+        print(f"::warning::Histórico: {type(e).__name__}")
+        return {}
+    r = {}
+    for t in tks:
+        try:
+            r[t] = {str(i.date()): float(v) / (100 if t.endswith(".L") and t not in SIN_PENIQUES else 1) for i, v in df[t]["Close"].dropna().items() if v > 0}
+        except KeyError:
+            pass
+    return {t: h for t, h in r.items() if h}
+
+
 def cambio():
     """Unidades de cada moneda por euro."""
     import yfinance as yf
@@ -220,6 +240,59 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
     return dict(v=1, hora=ahora.isoformat(timespec="minutes"), fx=fx, p=P, i=S, raros=rar, s2=s2)
 
 
+# ---------- histórico y variación del día ----------
+def une(nuevo, viejo, px, hoy):
+    """Cierres hasta ayer. Manda lo recién traído; lo guardado rellena los días que la fuente se salta, si sigue en la misma escala."""
+    d = {f: v for f, v in nuevo.items() if f < hoy}
+    if px and d:                                             # peniques o libras: el precio de ahora dice en qué viene
+        k = next((k for k in (100, .01) if abs(d[max(d)] * k / px - 1) <= .2), 1)
+        d = {f: v * k for f, v in d.items()}
+    com = sorted(abs(viejo[f] / d[f] - 1) for f in d if f in viejo)
+    if not d or com and com[len(com) // 2] <= .02:           # si no cuadran es que hubo una división de acciones: lo viejo no vale
+        d = {**viejo, **d}
+    fs = sorted(d)
+    for a, f, b in zip(fs, fs[1:], fs[2:]):                  # un pico de un solo día, tres veces mayor o menor que sus vecinos, es un error
+        if min(d[f] / d[a], d[f] / d[b]) > 3 or max(d[f] / d[a], d[f] / d[b]) < 1 / 3:
+            d.pop(f)
+    lim = f"{datetime.fromisoformat(hoy) - timedelta(days=GUARDA):%Y-%m-%d}"
+    return {f: round(d[f], 5 if d[f] < 10 else 3) for f in fs if f in d and f >= lim}
+
+
+def anteriores(o, antes, historia, nuevo):
+    """{ticker: [cierre anterior, su día]}: el último cierre de antes del día del precio. historia(t) da {día: cierre}."""
+    P, A, r = (antes or {}).get("p") or {}, (antes or {}).get("a") or {}, {}
+    for t, z in o["p"].items():
+        if not z[2]:                                         # los fondos ya llevan el suyo
+            continue
+        v = P.get(t)
+        if not nuevo and v and v[1] == z[1] and t in A:
+            r[t] = A[t]
+            continue
+        c = [(f, 1, x) for f, x in historia(t).items() if f < z[1]] + ([(v[1], 0, v[0])] if v and v[1] < z[1] else [])
+        if v and v[1] == z[1] and t in A:
+            c.append((A[t][1], 0, A[t][0]))
+        if c:
+            f, _, x = max(c)                                 # el mismo día, el cierre oficial manda sobre la última pasada
+            r[t] = [x, f]
+    return r
+
+
+def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
+    """Añade a la pasada la variación del día y, si toca, devuelve el histórico renovado: {ticker: {día: cierre}}; si no, None."""
+    ahora, lee = ahora or datetime.now(MADRID), lee or lee_hist
+    h, hist = None, (antes or {}).get("hist")
+    if edad({"hora": hist}, ahora) >= RENUEVA:
+        n = trae(list(o["p"]))
+        if len(n) >= len(o["p"]) * .7:
+            h = {t: une(n.get(t) or {}, lee(t), z[0], f"{ahora:%Y-%m-%d}") for t, z in o["p"].items()}
+            hist = ahora.isoformat(timespec="minutes")
+            print(f"Histórico: {len(n)}/{len(h)} activos, {sum(map(len, h.values()))} cierres")
+        else:
+            print(f"::warning::Histórico: solo {len(n)} de {len(o['p'])}, sigue el que había")
+    o["a"], o["hist"] = anteriores(o, antes, h.get if h else lee, bool(h)), hist
+    return h
+
+
 # ---------- publicar ----------
 def git(*a, entra=None):
     return subprocess.run(["git", *a], input=entra, capture_output=True, text=True, check=True, cwd=DIR).stdout.strip()
@@ -234,12 +307,26 @@ def publicado():
         return None
 
 
-def publica(o):
-    """La rama tiene siempre un solo commit: es un canal, no un historial."""
-    fs = {CATALOGO: fichas(), FICHERO: o}
-    a = git("mktree", entra="".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=json.dumps(x, ensure_ascii=False, separators=(',', ':')))}\t{n}\n" for n, x in fs.items()))
+def lee_hist(t):
+    """{día: cierre} de lo ya publicado."""
+    try:
+        x = json.loads(git("show", f"origin/{RAMA}:{HIST}/{t}.json"))
+        return dict(zip(x["d"], x["c"]))
+    except (subprocess.CalledProcessError, ValueError, KeyError):
+        return {}
+
+
+def publica(o, h=None):
+    """La rama tiene siempre un solo commit: es un canal, no un historial de versiones. Sin histórico nuevo (h), se lleva tal cual el que había."""
+    arbol = lambda fs: "".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=json.dumps(x, ensure_ascii=False, separators=(',', ':')))}\t{n}\n" for n, x in fs.items())
+    try:
+        sub = git("mktree", entra=arbol({f"{t}.json": dict(t=t, d=list(x), c=list(x.values())) for t, x in h.items() if x})) if h else git("rev-parse", "--verify", "-q", f"origin/{RAMA}:{HIST}")
+    except subprocess.CalledProcessError:
+        sub = ""
+    a = git("mktree", entra=arbol({CATALOGO: fichas(), FICHERO: o}) + (f"040000 tree {sub}\t{HIST}\n" if sub else ""))
     c = git("-c", "user.name=vigia", "-c", "user.email=actions@users.noreply.github.com", "commit-tree", a, "-m", f"Precios {o['hora']}")
     git("push", "-q", "-f", "origin", f"{c}:refs/heads/{RAMA}")
+    git("update-ref", f"refs/remotes/origin/{RAMA}", c)     # la siguiente vuelta de la tanda parte de aquí
 
 
 def cierres_web():
@@ -276,8 +363,9 @@ def main():
     while True:
         if edad(antes) >= 5 or ver:
             o = pasada(antes, cie)
+            h = con_historia(o, antes) if o else None
             if o and not ver:
-                publica(o)
+                publica(o, h)
             bien, antes = bien or bool(o), o or antes
         else:
             bien = True

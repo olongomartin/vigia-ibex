@@ -700,28 +700,40 @@ def test_feed_de_precios_aparte(abre):
 def test_pagina_de_precios(nav, web):
     import feed_precios as F
     o = dict(hora="2026-12-29T12:00+01:00", fx={"€": 1}, raros=["HSBA.L"], s2=["BARC.L"], i={}, p={"0P0001CLDK.F": [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"], "0P0001AINF.F": [9.5, "2026-12-23", ""], "0P00015OFP.F": [70.39, "2026-12-28", ""],
-             "HSBA.L": [12.251, "2026-12-29", "11:45"], "BARC.L": [4.1, "2026-12-29", "11:45"], "BTC-EUR": [74321.5, "2026-12-29", "11:55"], "<b>x</b>": [1, "2026-12-29", "10:00"]})
+             "HSBA.L": [12.251, "2026-12-29", "11:45"], "BARC.L": [4.1, "2026-12-29", "11:45"], "ITX.MC": [59.94, "2026-12-29", "11:45"], "BTC-EUR": [74321.5, "2026-12-29", "11:55"], "<b>x</b>": [1, "2026-12-29", "10:00"]})
+    o.update(a={"BTC-EUR": [73585.64, "2026-12-28"], "ITX.MC": [60.54, "2026-12-28"], "HSBA.L": [6.0, "2026-12-28"]}, i={"ITX.MC": ["09:00", [60.0, 60.2, 59.94]]})
+    hi = {"d": ["2025-12-29", "2026-11-30", "2026-12-28"], "c": [40.0, 50.0, 60.54]}
     for w in (320, 1200):
         c = nav.new_context(viewport=dict(width=w, height=800)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
-        g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
+        g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else hi if "historico/ITX.MC.json" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
         g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = g.inner_text("main")
         for x in ("29/12/2026, 12:00", "14,7786", "74.321,5", "IE00BYX5NX33", "1 por confirmar", "<b>x</b>", "Yahoo Finance", "Kraken", "Catálogo de Vigía"): assert x in t, x
         assert g.locator("tbody i").all_inner_texts() == ["23/12", "Por confirmar"] and g.evaluate("document.documentElement.scrollWidth") <= w and not mal
-        assert g.locator("tbody tr", has_text="BARC.L").inner_text().count("Data by Sparcero") == 1 and g.locator("tbody a", has_text="Yahoo").count() == 6
-        assert g.locator("tbody tr", has_text="Fidelity MSCI World").locator("a").get_attribute("href") == "https://finance.yahoo.com/quote/0P0001CLDK.F"
+        assert g.locator("tbody tr", has_text="BARC.L").inner_text().count("Data by Sparcero") == 1
+        # Variación: contra el cierre anterior, y ninguna si el precio está por confirmar
+        fila = lambda x: g.locator(f"tr[data-t='{x}']").last.inner_text()
+        assert "+1,00 %" in fila("BTC-EUR") and "−0,99 %" in fila("ITX.MC") and "+0,12 %" in fila("0P0001CLDK.F") and "%" not in fila("HSBA.L")
+        # Ficha: enlace propio, gráfico del día y del histórico, favorito y vuelta atrás
+        g.click("tr[data-t='ITX.MC']"); g.wait_for_selector("#hc"); f = g.locator("#d")
+        assert g.url.endswith("#ITX.MC") and f.locator("a").get_attribute("href") == "https://finance.yahoo.com/quote/ITX.MC" and "cierre anterior 60,54" in f.inner_text()
+        g.click("[data-p='12']"); assert "Desde el 29/12/2025: +49,85 %" in g.inner_text("#gl") and g.evaluate("document.documentElement.scrollWidth") <= w
+        g.click("#fv"); g.go_back(); g.wait_for_function("!document.querySelector('#d').open"); assert g.locator("section").first.inner_text().startswith("Favoritos") and "ITX.MC" in g.locator("section").first.inner_text()
+        g.goto(web[0] + "precios.html?x=1#0P0001CLDK.F"); g.wait_for_selector("#d[open]"); assert "Día" not in f.inner_text() and "valor del 28/12/2026" in f.inner_text(); g.click("#ce"); g.wait_for_function("!document.querySelector('#d').open")
+        assert g.locator("section").first.inner_text().startswith("Favoritos"); g.click("section:first-child tbody tr"); g.click("#fv"); g.click("#ce"); g.wait_for_function("!document.querySelector('#d').open"); assert "Favoritos" not in g.inner_text("#l")
         g.fill("#q", "ie00byx5"); assert g.locator("tbody tr").count() == 1
         # Contraer deja solo los títulos; buscar enseña lo contraído
         g.fill("#q", ""); g.click("#x"); assert g.locator("tbody").count() == 0 and g.inner_text("#x") == "Abrir todo"
         g.fill("#q", "hsbc"); assert g.locator("tbody tr").count() == 1
         g.fill("#q", ""); g.click(".k >> text=Fondos"); assert g.locator("tbody tr").count() == 3
         with g.expect_download() as d: g.click("#v")
-        assert "0P0001CLDK.F;Fidelity MSCI World;fondo;mundo;IE00BYX5NX33;14,7786;EUR;2026-12-28;;;2026-12-29T12:00+01:00;Yahoo Finance" in Path(d.value.path()).read_text(encoding="utf-8-sig")
+        assert "0P0001CLDK.F;Fidelity MSCI World;fondo;mundo;IE00BYX5NX33;14,7786;EUR;2026-12-28;;0,12;14,7613;2026-12-24;;2026-12-29T12:00+01:00;Yahoo Finance" in Path(d.value.path()).read_text(encoding="utf-8-sig")
         # Sin el canal propio, enseña la copia de la web y lo dice
         g.unroute("https://raw.githubusercontent.com/**"); g.route("https://raw.githubusercontent.com/**", lambda r: r.abort()); g.reload(); g.wait_for_selector("tbody"); assert "copia de respaldo" in g.inner_text("main"); c.close()
     # Con el catálogo entero: cinco por grupo, los principales primero, y el resto al desplegar
-    g = nav.new_page(viewport=dict(width=390, height=800)); fi = F.fichas(); o["p"] = {t: [1.5, "2026-12-29", "11:00"] for t in sorted(fi)}
+    g = nav.new_page(viewport=dict(width=390, height=800)); fi = F.fichas(); o["p"] = {t: [1.5, "2026-12-29", "11:00"] for t in sorted(fi)}; o["a"] = {"BTC-EUR": [1.4, "2026-12-28"], "ETH-EUR": [1.45, "2026-12-28"]}
     g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=fi if "catalogo" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
     g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); fo = g.locator("section", has_text="Fondos")
-    assert max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5 and fo.locator("tbody tr b").first.inner_text() == "Fidelity MSCI World"
+    assert max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5 and fo.locator("tbody tr .a").first.inner_text() == "Fidelity MSCI World"
     assert g.evaluate("TOP.filter(t => !C[t])") == []
-    fo.locator(".m").click(); assert fo.locator("tbody tr").count() == sum(v[1] == "fondo" for v in fi.values()); fo.locator(".m").click(); assert fo.locator("tbody tr").count() == 5; g.close()
+    fo.locator(".m").click(); assert fo.locator("tbody tr").count() == sum(v[1] == "fondo" for v in fi.values()); fo.locator(".m").click(); assert fo.locator("tbody tr").count() == 5
+    g.select_option("#o", "s"); assert "BTC-EUR" in g.locator("section", has_text="Criptomonedas").locator("tbody tr").first.inner_text(); g.close()

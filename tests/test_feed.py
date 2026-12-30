@@ -105,3 +105,40 @@ def test_un_precio_conservado_guarda_su_fuente(monkeypatch):
     a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX); assert a["s2"] is None
     t = F.catalogo()[0]; a["s2"] = [t[0], t[-1]]
     assert F.pasada(a, None, AH.replace(hour=14), bolsa(10.5, hora="13:45", solo=len(t) - 5), lambda x: {}, FX)["s2"] == [t[-1]]
+
+
+def test_historico_se_une_sin_mezclar_escalas():
+    n = {"2026-12-24": 10.0, "2026-12-29": 11.0, "2026-12-30": 11.5}
+    assert F.une(n, {"2026-12-24": 10.0, "2026-12-28": 10.8}, 11.4, "2026-12-30") == {"2026-12-24": 10.0, "2026-12-28": 10.8, "2026-12-29": 11.0}   # rellena el hueco y no guarda el día en curso
+    assert F.une(n, {"2026-12-24": 100.0, "2026-12-28": 108.0}, 11.4, "2026-12-30") == {"2026-12-24": 10.0, "2026-12-29": 11.0}                  # división de acciones
+    assert F.une({"2026-12-29": 1100.0}, {}, 11.4, "2026-12-30") == {"2026-12-29": 11.0}                                                        # venía en peniques
+    assert F.une({}, {"2024-01-02": 5.0, "2026-12-28": 10.8}, 11.0, "2026-12-30") == {"2026-12-28": 10.8}
+    assert F.une({"2026-12-22": 10.0, "2026-12-23": 1000.0, "2026-12-24": 10.1}, {}, 10.2, "2026-12-30") == {"2026-12-22": 10.0, "2026-12-24": 10.1}
+
+
+def test_variacion_del_dia_contra_el_cierre_anterior():
+    z = lambda v, d: {"p": {"A": [v, d, "10:00"], "F": [5.0, d, "", 4.9, "x"]}}
+    H = {"2026-12-28": 9.0, "2026-12-29": 10.0}
+    assert F.anteriores(z(11.0, "2026-12-30"), None, lambda t: H, False) == {"A": [10.0, "2026-12-29"]}
+    # Cambia el día: el cierre oficial manda sobre la última pasada, y si aún no ha llegado vale esta
+    assert F.anteriores(z(11.0, "2026-12-30"), {**z(9.9, "2026-12-29"), "a": {"A": [9.0, "2026-12-28"]}}, lambda t: H, False)["A"] == [10.0, "2026-12-29"]
+    m = F.anteriores(z(11.0, "2026-12-30"), z(9.9, "2026-12-29"), lambda t: {"2026-12-28": 9.0}, False); assert m["A"] == [9.9, "2026-12-29"]
+    # El mismo día se conserva, y no la pisa un histórico más atrasado
+    assert F.anteriores(z(11.2, "2026-12-30"), {**z(11.0, "2026-12-30"), "a": m}, lambda t: 1 / 0, False) == m
+    assert F.anteriores(z(11.2, "2026-12-30"), {**z(11.0, "2026-12-30"), "a": m}, lambda t: {"2026-12-28": 9.0}, True) == m
+
+
+def test_el_historico_viaja_de_una_pasada_a_otra(tmp_path, monkeypatch):
+    import subprocess
+    g = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True, text=True, cwd=tmp_path).stdout
+    g("init", "-q", "--bare", "r.git"); g("init", "-q", "w"); monkeypatch.setattr(F, "fichas", lambda: {}); monkeypatch.setattr(F, "DIR", tmp_path / "w")
+    F.git("remote", "add", "origin", str(tmp_path / "r.git"))
+    o = lambda h, d="2026-12-30": dict(hora=f"{d}T{h}+01:00", p={"^A": [11.0, d, h]})
+    a = o("10:00"); h = F.con_historia(a, None, datetime(2026, 12, 30, 10, tzinfo=F.MADRID), lambda t: {"^A": {"2026-12-29": 10.0}}, lambda t: {}); F.publica(a, h)
+    assert F.publicado() == a and a["a"] == {"^A": [10.0, "2026-12-29"]} and F.lee_hist("^A") == {"2026-12-29": 10.0}
+    # Sin renovar: el árbol del histórico sigue; y si la fuente falla al renovar, también
+    b = o("10:15"); assert F.con_historia(b, a, datetime(2026, 12, 30, 10, 15, tzinfo=F.MADRID), lambda t: 1 / 0) is None; F.publica(b)
+    assert F.publicado()["a"] == a["a"] and F.lee_hist("^A") == {"2026-12-29": 10.0}
+    c = o("18:00"); assert F.con_historia(c, b, datetime(2026, 12, 30, 18, tzinfo=F.MADRID), lambda t: {}) is None and c["hist"] == a["hist"]
+    d = o("09:15", "2026-12-31"); h = F.con_historia(d, c, datetime(2026, 12, 31, 9, 15, tzinfo=F.MADRID), lambda t: {"^A": {"2026-12-29": 10.0, "2026-12-30": 11.1}}); F.publica(d, h)
+    assert F.publicado()["a"] == {"^A": [11.1, "2026-12-30"]} and len(F.lee_hist("^A")) == 2 and g("-C", "r.git", "rev-list", "--count", "precios").strip() == "1"
