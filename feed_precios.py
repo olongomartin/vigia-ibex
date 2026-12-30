@@ -21,6 +21,7 @@ MADRID = ZoneInfo("Europe/Madrid")
 RAMA, FICHERO, CATALOGO, HIST = "precios", "precios.json", "catalogo.json", "historico"
 SALTO, SALTO_CRIPTO, SALTO_FONDO = .35, .5, .15     # más que esto en un paso es un fallo de la fuente hasta que se confirme
 SIN_PENIQUES = {"CPG.L", "IHG.L"}                    # Londres cotiza en peniques, salvo estos, que van en dólares
+DESDE = {"CPG.L": "2026-01-02"}                      # pasó de libras a dólares: antes de ese día, la fuente da los cierres en la moneda vieja
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
 AVISA = 180                                         # minutos sin una pasada buena para darlo por avería
 RENUEVA, GUARDA = 360, 731                          # minutos entre renovaciones del histórico y días que se guardan
@@ -284,7 +285,7 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
     if edad({"hora": hist}, ahora) >= RENUEVA:
         n = trae(list(o["p"]))
         if len(n) >= len(o["p"]) * .7:
-            h = {t: une(n.get(t) or {}, lee(t), z[0], f"{ahora:%Y-%m-%d}") for t, z in o["p"].items()}
+            h = {t: {f: v for f, v in une(n.get(t) or {}, lee(t), z[0], f"{ahora:%Y-%m-%d}").items() if f >= DESDE.get(t, "")} for t, z in o["p"].items()}
             hist = ahora.isoformat(timespec="minutes")
             print(f"Histórico: {len(n)}/{len(h)} activos, {sum(map(len, h.values()))} cierres")
         else:

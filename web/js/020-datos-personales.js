@@ -45,7 +45,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="16.4",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="16.4.1",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año

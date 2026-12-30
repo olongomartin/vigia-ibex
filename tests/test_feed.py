@@ -142,3 +142,9 @@ def test_el_historico_viaja_de_una_pasada_a_otra(tmp_path, monkeypatch):
     c = o("18:00"); assert F.con_historia(c, b, datetime(2026, 12, 30, 18, tzinfo=F.MADRID), lambda t: {}) is None and c["hist"] == a["hist"]
     d = o("09:15", "2026-12-31"); h = F.con_historia(d, c, datetime(2026, 12, 31, 9, 15, tzinfo=F.MADRID), lambda t: {"^A": {"2026-12-29": 10.0, "2026-12-30": 11.1}}); F.publica(d, h)
     assert F.publicado()["a"] == {"^A": [11.1, "2026-12-30"]} and len(F.lee_hist("^A")) == 2 and g("-C", "r.git", "rev-list", "--count", "precios").strip() == "1"
+
+
+def test_compass_no_mezcla_libras_y_dolares():
+    o = dict(p={"CPG.L": [31.0, "2026-12-30", "10:00"]})
+    h = F.con_historia(o, None, AH.replace(day=30), lambda t: {"CPG.L": {"2025-12-31": 23.64, "2026-01-02": 31.444}}, lambda t: {"2025-12-30": 23.7})
+    assert h == {"CPG.L": {"2026-01-02": 31.444}}
