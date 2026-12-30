@@ -110,7 +110,10 @@ def test_la_copia_se_recuerda_con_un_icono(abre):
     g.evaluate("S.copia=Date.now();S.cambios=9;vista='hoy';pinta()"); assert g.locator("#cop").is_hidden()
     g.evaluate("S.cambios=10;pinta()"); assert g.locator("#cop").is_visible()
     # En Mercado, un icono lleva a los datos; en el resto no está
-    g.evaluate("vista='ops';pinta()"); assert g.locator("#dat").is_hidden(); g.evaluate("vista='hoy';pinta()"); g.click("#dat"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a").count() == 2
+    g.evaluate("vista='hoy';pinta()"); g.click("[data-a=irDat]"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a").count() == 2
+    # Al volver: sin animación y en Mercado; al abrirla otra vez, como siempre
+    g.click(".pes a:last-child"); g.wait_for_url("**/instrumentos.html"); g.click("main > a"); g.wait_for_selector("nav:not([hidden])"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["hoy", False]
+    g.reload(); g.wait_for_selector("nav:not([hidden])", state="attached"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["ops", True]
 
 
 def test_volver_a_una_version(abre):
@@ -781,5 +784,9 @@ def test_pagina_de_instrumentos(nav, web):
         assert ancho() and f.locator("a", has_text="Ver precio").get_attribute("href") == "precios.html#ITX.MC"; g.go_back(); g.wait_for_function("!document.querySelector('#d').open")
         g.goto(web[0] + "instrumentos.html?1#0P0001CLDK.F"); g.wait_for_selector("#d[open]"); t = f.inner_text(); assert "0,12 %" in t and "<b>G</b>" in t and "Apple" in t and "Tecnología" in t and "PER" not in t and ancho()
         g.goto(web[0] + "instrumentos.html?2#AAPL"); g.wait_for_selector("#d[open]"); assert f.locator("a").count() == 0 and "PER" not in f.inner_text(); g.click("#ce")
+        # Con la ficha abierta, lo de detrás no se mueve; al cerrar, sigue donde estaba
+        g.goto(web[0] + "instrumentos.html?3"); g.wait_for_selector("tbody"); g.evaluate("scrollTo(0,600)"); g.locator("section").nth(3).locator("tbody tr").nth(1).click(); g.wait_for_selector("#d[open]"); y = g.evaluate("-parseFloat(document.body.style.top)")
+        assert y > 0 and g.evaluate("getComputedStyle(document.body).position") == "fixed" and g.evaluate("document.activeElement.id") == "dn"
+        g.mouse.move(5, 5); g.mouse.wheel(0, 500); g.wait_for_timeout(150); assert g.evaluate("scrollY") == 0; g.click("#ce"); g.wait_for_function("!document.querySelector('#d').open && !document.body.style.position"); g.wait_for_timeout(100); assert abs(g.evaluate("scrollY") - y) < 2
         g.fill("#q", ""); g.select_option("#fs", "salud"); n = g.locator("tbody tr").count(); assert n == sum(m["sector"] == "salud" for m in ms)
         g.select_option("#fs", ""); g.select_option("#fr", "1"); assert g.locator("tbody tr").count() == sum("av" in x for x in o["i"].values()) and "Revisar" in g.inner_text("#l"); assert mal == []; g.close()

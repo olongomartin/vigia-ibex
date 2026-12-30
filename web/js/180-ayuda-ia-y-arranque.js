@@ -149,9 +149,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden||!cargado)r
  try{arranca=await deCaja();if(!arranca)await carga()}catch(e){return $("m").innerHTML=`<h1>Vigía</h1><p>${L("No he podido cargar los datos. Comprueba la conexión y vuelve a abrir la app. Tus operaciones siguen guardadas.","The data couldn't be loaded. Check your connection and reopen the app. Your trades are still saved.")}</p><button class="p w" onclick="location.reload()">${L("Volver a intentar","Try again")}</button>`}
  K=D.demo?"vigia-demo":K0;S=base();try{localStorage.getItem(K)}catch(e){aviso=sinGuardar()}
  let hayD=g!=null;try{const t=leeTodo(g);hayD=!!t;if(t){S=sanear(t);apartaMal();versionDia();guarda()}}catch(e){try{localStorage.setItem(K+"-dañado",g)}catch(_){}aviso="No he podido leer tus operaciones guardadas. Vuelve a una versión anterior en Perfil → Copia de seguridad, o restaura tu última copia."}
- aplicaR();S.mer=S.reg;ponOcu(S.ocu);if(S.ops.length)vista="ops"; // con algo anotado se abre en Cartera; si no, en Mercado
+ aplicaR();S.mer=S.reg;ponOcu(S.ocu);if(S.ops.length&&window.VUELVE!="mercado")vista="ops"; // con algo anotado se abre en Cartera; si no, en Mercado
  navigator.storage?.persist?.();document.querySelector("nav").hidden=$("top").hidden=false;pinta();traeC();if(!hayD)bienv(0);if(arranca)refresca();
  if(!INLINE&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 // Al volver la conexión se refresca; si la app está abierta en otra pestaña, manda lo último guardado
+addEventListener("pageshow",e=>{if(e.persisted)try{sessionStorage.removeItem("vigia:vuelta")}catch(x){}});
 addEventListener("online",()=>{if(cargado)refresca()});addEventListener("offline",()=>{if(cargado&&!tapa())pinta()});
 addEventListener("storage",e=>{if(e.key!=K||!e.newValue||!cargado)return;try{S=sanear(leeTodo(e.newValue));MAL=[];if(!tapa()&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))pinta()}catch(x){}});

@@ -1,10 +1,10 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Instrument Data</title><link rel="icon" href="faro-180.png"><link rel="apple-touch-icon" href="faro-180.png">
-<link rel="stylesheet" href="feeds.css?v=1"><style>
+<link rel="stylesheet" href="feeds.css?v=2"><style>
 dl{display:grid;grid-template-columns:auto 1fr;margin:0}dd{padding-left:14px!important}dt,dd{padding:6px 0;border-top:1px solid var(--l);margin:0}dt{color:var(--t2);font-size:13px}dd{text-align:right;overflow-wrap:anywhere;min-width:0;font-variant-numeric:tabular-nums}dl dt:first-of-type,dl dd:first-of-type{border-top:0}
 dialog h3{font-size:15px;margin:18px 0 2px}.av{background:var(--av);color:var(--avt);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
 .ba2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;margin-top:6px}.ba2 span:nth-child(3n+2){text-align:right;font-variant-numeric:tabular-nums}.ba2 span:nth-child(3n+1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ba2 div{grid-column:1/-1;height:4px;border-radius:4px;background:var(--l);margin-bottom:5px}.ba2 div i{display:block;height:4px;padding:0;border-radius:4px;background:var(--a)}
 td+td{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
-</style></head><body><main>
+</style><script>/* la app no repite la animación al volver */try{sessionStorage.getItem("vigia:vuelta")||sessionStorage.setItem("vigia:vuelta","1")}catch(e){}</script></head><body><main>
 <a href="./">‹ Vigía</a><h1>Instrument Data</h1>
 <nav class="pes" aria-label="Datos"><a href="precios.html">Precios</a><a href="instrumentos.html" aria-current="page">Instrumentos</a></nav>
 <details class="c" id="e"><summary role="status" id="es">Cargando…</summary><div id="ed"></div></details>
@@ -47,7 +47,7 @@ const dl=xs=>{const r=xs.filter(x=>x[1]!=null&&x[1]!=="");return r.length?`<dl>$
  barras=(xs,m)=>`<div class="ba2">${xs.map(([n,p])=>`<span>${esc(n)}</span><span>${p.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})} %</span><div><i style="width:${Math.min(100,Math.max(0,p)/m*100)}%"></i></div>`).join("")}</div>`;
 function ficha(t){const x=xs.find(z=>z.t==t);if(!x)return;const y=x.y,z=P?.p?.[t],raro=(P?.raros||[]).includes(t),p=z&&!raro?z[0]:null,m=x.moneda||"",e=v=>esc(v??""),pc=v=>v==null?null:nf(v,1)+" %",dv=y.dv,anual=(dv?.a||[]).filter(a=>a[1]>0).slice(-5).reverse(),foco=document.activeElement?.id;
  const esF=["fondo","etf"].includes(x.tipo);
- $("d").innerHTML=`<div class="t"><div><h2 id="dn">${e(x.nombre)}</h2><span class="n">${e(t)}${x.isin?" · "+e(x.isin):""}</span></div><button id="ce" aria-label="Cerrar">✕</button></div>
+ $("d").innerHTML=`<div class="t"><div><h2 id="dn" tabindex="-1" autofocus>${e(x.nombre)}</h2><span class="n">${e(t)}${x.isin?" · "+e(x.isin):""}</span></div><button id="ce" aria-label="Cerrar">✕</button></div>
  ${x.av.length?`<p class="av">${x.av.map(e).join("<br>")}</p>`:""}${x.es?`<p>${e(x.es)}</p>`:""}
  ${sec("Identificación",dl([["Identificador",e(x.id)],["Nombre completo",e(y.largo)],["Tipo",TIPO[x.tipo]||e(x.tipo)],["Mercado",MER[x.mercado]],["Bolsa",e(y.bolsa)],["Moneda",e(m)],["Sector",e(SEC[x.sector]||x.sector)],[esF?"Categoría":"Índice",x.tipo=="accion"||esF?e(GRU[x.grupo]||x.grupo):""]]))}
  ${esF?sec("Fondo",dl([["Sigue a",e(x.indice)],["Comisión anual",x.ter?x.ter.replace(".",",")+" %":null],["Gestora",e(y.gestora)],["Desde",y.inicio?dia(y.inicio):null]])):""}
@@ -62,4 +62,4 @@ function ficha(t){const x=xs.find(z=>z.t==t);if(!x)return;const y=x.y,z=P?.p?.[t
 $("d").addEventListener("cancel",e=>{e.preventDefault();cierra()});$("d").onclick=e=>{if(e.target==$("d"))cierra()};addEventListener("hashchange",ruta);
 $("q").oninput=$("fs").onchange=$("fr").onchange=()=>O&&lista();$("r").onclick=carga;$("j").href=RAMA+"instrumentos/instrumentos.json";$("v").href=RAMA+"instrumentos/instrumentos.csv";
 carga();
-</script></body></html>
+</script><script src="feeds.js?v=1"></script></body></html>
