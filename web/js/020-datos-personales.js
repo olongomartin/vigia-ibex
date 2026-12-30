@@ -34,7 +34,8 @@ const CHE='<svg class="che" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9
 const IC={ver:'<path d="M3 17l5-6 4 3 8-9M15 5h5v5"/>',ed:'<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 013 3L8 19z"/>',ve:'<path d="M9 4H5v16h4M13 8l4 4-4 4M17 12H9"/>',li:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',bo:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'},ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 Object.assign(IC,{tx:'<path d="M7 20V5M3.500 8.500L7 5l3.500 3.500M17 4v15M13.500 15.500L17 19l3.500-3.500"/>',corto:'<path d="M13 3L5 13.500h6L10 21l9-11h-6z"/>',medio:'<rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/>',largo:'<path d="M3 19.500L9.500 7l4 7 2.500-4 5 9.500z"/>',jub:'<path d="M12 3v2M12 12v6.500a2.300 2.300 0 01-4.600 0M3 13a9 8 0 0118 0c-1.500-1.500-4.500-1.500-6 0-1.500-1.500-4.500-1.500-6 0-1.500-1.500-4.500-1.500-6 0z"/>'});
 const abiertas=()=>S.ops.filter(o=>!o.cierre);
-const tocaCopia=()=>S.cambios>0&&(!S.copia||S.cambios>=5||Date.now()-S.copia>7*864e5);
+// Se recuerda con un icono en la cabecera y dentro del Perfil, sin avisos en el resto de pantallas
+const tocaCopia=()=>S.cambios>0&&(!S.copia||S.cambios>=10||Date.now()-S.copia>14*864e5);
 const sinCopiar=()=>S.cambios==1?L("Hay 1 cambio sin copiar.","1 change not backed up."):L(`Hay ${S.cambios} cambios sin copiar.`,`${S.cambios} changes not backed up.`);
 const mios=()=>Object.keys(P).filter(k=>S.brk.includes(k)&&!P[k].solo);
 // Brókeres que valen para una operación: primero los suyos. En acciones, solo los que la cotizan en la misma moneda

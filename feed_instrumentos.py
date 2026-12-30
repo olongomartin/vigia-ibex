@@ -136,7 +136,7 @@ def trae(m, hoy):
     y = yf.Ticker(m["ticker"])
     q = y.info or {}
     if m["tipo"] == "accion":
-        return de_empresa(q, hoy) if q.get("marketCap") else None
+        return de_empresa(q, hoy) if q.get("marketCap") or q.get("country") and q.get("longName") else None
     if not q.get("longName"):
         return None
     top = sec = None

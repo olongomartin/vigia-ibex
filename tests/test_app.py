@@ -102,6 +102,17 @@ def test_todo_ilegible_conserva_el_original(abre):
     assert g.evaluate("localStorage.getItem('vigia-dañado')") == '{"v":1,"ops":['
 
 
+def test_la_copia_se_recuerda_con_un_icono(abre):
+    g = abre(VIEJA)
+    assert "Toca guardar" not in g.inner_text("#m") and g.locator("#cop").is_visible()
+    g.click("#cop"); assert "Copia de seguridad" in g.inner_text("#m") or "copia" in g.inner_text("#m"); assert g.locator("#cop").is_hidden()
+    g.evaluate("pf=null;pinta()"); assert "Toca guardar una copia" in g.inner_text("#m")
+    g.evaluate("S.copia=Date.now();S.cambios=9;vista='hoy';pinta()"); assert g.locator("#cop").is_hidden()
+    g.evaluate("S.cambios=10;pinta()"); assert g.locator("#cop").is_visible()
+    # En Mercado, un icono lleva a los datos; en el resto no está
+    g.evaluate("vista='ops';pinta()"); assert g.locator("#dat").is_hidden(); g.evaluate("vista='hoy';pinta()"); g.click("#dat"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a").count() == 2
+
+
 def test_volver_a_una_version(abre):
     g = abre(VIEJA)
     g.evaluate("S.ops.pop();guarda(1)"); perfil(g, "copia")
@@ -724,7 +735,7 @@ def test_pagina_de_precios(nav, web):
         assert "Lo que más se mueve hoy" in g.inner_text(".mvs"); g.select_option("#pv", "3"); assert "+49,85 %" in fila("ITX.MC") and "%" not in fila("BTC-EUR") and "en el año" in g.inner_text(".mvs") and "Inditex" in g.inner_text(".mvs"); g.select_option("#pv", "0")
         # Ficha: enlace propio, gráfico del día y del histórico, favorito y vuelta atrás
         g.click("tr[data-t='ITX.MC']"); g.wait_for_selector("#hc"); f = g.locator("#d")
-        assert g.url.endswith("#ITX.MC") and f.locator("a").get_attribute("href") == "https://finance.yahoo.com/quote/ITX.MC" and "cierre anterior 60,54" in f.inner_text()
+        assert g.url.endswith("#ITX.MC") and f.locator("a", has_text="Yahoo").get_attribute("href") == "https://finance.yahoo.com/quote/ITX.MC" and f.locator("a", has_text="Ver ficha").get_attribute("href") == "instrumentos.html#ITX.MC" and "cierre anterior 60,54" in f.inner_text()
         assert "+49,85 %" in f.locator(".re").inner_text() and "EUR ·" not in f.locator(".px").inner_text()
         # Comparar: dos líneas desde el mismo día, y quitarlo vuelve a una
         g.select_option("#cm", "BTC-EUR"); g.wait_for_function("document.querySelector('#gr').textContent.includes('No hay histórico')"); g.select_option("#cm", "BARC.L"); g.wait_for_function("document.querySelectorAll('#gr polyline').length == 2")
@@ -751,3 +762,24 @@ def test_pagina_de_precios(nav, web):
     assert g.evaluate("TOP.filter(t => !C[t])") == []
     fo.locator(".m").click(); assert fo.locator("tbody tr").count() == sum(v[1] == "fondo" for v in fi.values()); fo.locator(".m").click(); assert fo.locator("tbody tr").count() == 5
     g.select_option("#o", "s"); assert "BTC-EUR" in g.locator("section", has_text="Criptomonedas").locator("tbody tr").first.inner_text(); g.close()
+
+
+def test_pagina_de_instrumentos(nav, web):
+    import feed_instrumentos as I
+    ms = I.lee_maestro(); ya = I.datetime(2026, 12, 30, 6, tzinfo=I.MADRID)
+    emp = dict(largo="Industria", pais="Spain", ciudad="Corunna", web="https://www.inditex.com", empleados=66440, mon="EUR", acciones=3115009235, bpa=2.4, roe=34.0, margen=15.6, crece=9.7, deuda=31, obj=[63.6, 41.5, 70.0, 24], res=["2027-03-10", False], pay=57)
+    o, _, _ = I.pasada(ms, None, ya, lambda m, h: (dict(emp, web="javascript:alert(1)") if m["ticker"] == "AAPL" else emp) if m["tipo"] == "accion" else dict(mon="EUR", terf=.12, gestora="<b>G</b>", top=[["AAPL", "Apple", 5.8], ["X", "Otra", 2.9]], pesos=dict(technology=28.6)),
+                       lambda m: dict(p=8, n=9), lambda e, h: {"ITX.MC": dict(t=1.8, u=[], a=[[2025, 1.68], [2026, 1.75]])})
+    o["hora"] = I.datetime.now(I.MADRID).isoformat(); pr = dict(p={"ITX.MC": [60.0, "2026-12-30", "10:00"], "0P0001CLDK.F": [14.7, "2026-12-28", ""]}, raros=[])
+    for w in (320, 1200):
+        g = nav.new_page(viewport=dict(width=w, height=800)); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
+        g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=o if "instrumentos.json" in r.request.url else pr, headers={"Access-Control-Allow-Origin": "*"}))
+        g.goto(web[0] + "instrumentos.html"); g.wait_for_selector("tbody"); ancho = lambda: g.evaluate("document.documentElement.scrollWidth") <= w
+        assert "Al día" in g.inner_text("#es") and f"{len(ms)} instrumentos" in g.inner_text("#es") and ancho() and max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5
+        g.fill("#q", "ES0148396007"); assert g.locator("tbody tr").count() == 1; g.click("tbody tr"); g.wait_for_selector("#d[open]"); f = g.locator("#d"); t = f.inner_text()
+        assert g.url.endswith("#ITX.MC") and all(x in t for x in ("I0019", "A Coruña, España", "66.440", "186.901 millones EUR", "25", "3 %", "8 de 9", "10/03/2027", "1,68 EUR", "63,6 EUR")), t
+        assert ancho() and f.locator("a", has_text="Ver precio").get_attribute("href") == "precios.html#ITX.MC"; g.go_back(); g.wait_for_function("!document.querySelector('#d').open")
+        g.goto(web[0] + "instrumentos.html?1#0P0001CLDK.F"); g.wait_for_selector("#d[open]"); t = f.inner_text(); assert "0,12 %" in t and "<b>G</b>" in t and "Apple" in t and "Tecnología" in t and "PER" not in t and ancho()
+        g.goto(web[0] + "instrumentos.html?2#AAPL"); g.wait_for_selector("#d[open]"); assert f.locator("a").count() == 0 and "PER" not in f.inner_text(); g.click("#ce")
+        g.fill("#q", ""); g.select_option("#fs", "salud"); n = g.locator("tbody tr").count(); assert n == sum(m["sector"] == "salud" for m in ms)
+        g.select_option("#fs", ""); g.select_option("#fr", "1"); assert g.locator("tbody tr").count() == sum("av" in x for x in o["i"].values()) and "Revisar" in g.inner_text("#l"); assert mal == []; g.close()
