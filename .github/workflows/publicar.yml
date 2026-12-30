@@ -42,3 +42,4 @@ jobs:
           git push --force origin "$C:refs/heads/estable"
           gh workflow run diario.yml -f solo_precios=true
           gh workflow run precios.yml || true
+          gh workflow run instrumentos.yml || true

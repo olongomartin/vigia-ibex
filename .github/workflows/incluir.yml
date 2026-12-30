@@ -51,10 +51,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pytest -q tests/test_datos.py
+          pytest -q tests/test_datos.py tests/test_instrumentos.py
           git config user.name "vigia"
           git config user.email "actions@users.noreply.github.com"
-          git add productos.csv
+          git add productos.csv instrumentos/maestro.csv
           git commit -m "Catálogo: $(tail -1 productos.csv | cut -d'|' -f2)"
           git pull --rebase && git push
           gh workflow run diario.yml --ref main

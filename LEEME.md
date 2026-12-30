@@ -31,6 +31,7 @@ La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambi
 
 ## Cambios
 
+- **Instrumentos:** se dan de alta y se cambian en `instrumentos/maestro.csv` (separado por `|`). Después, `python feed_instrumentos.py --listas` rehace las cuatro listas de abajo, que ya no se tocan a mano.
 - **Valores:** `valores.csv`, con el ticker de Yahoo Finance. Necesitan unas 260 sesiones de histórico. La columna `mercado` es `es`, `us`, `de` o `uk`. Revísalo cuando cambien los índices. Si añades uno, pon su descripción (español e inglés) en `descripciones.csv`.
 - **Regla y costes del backtest:** `config.json`. Las comisiones de cada plataforma están en `web/js/`.
 - **Fondos y ETFs:** `productos.csv` (separado por `|`), con ISIN, comisión e índice. Las comisiones se ponen a mano: revísalas de vez en cuando.

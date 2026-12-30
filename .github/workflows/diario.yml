@@ -47,7 +47,7 @@ jobs:
         run: |
           cp -r web /tmp/nueva && cp montar.py /tmp/montar.py
           git fetch --depth 1 origin estable
-          git restore --source=FETCH_HEAD --worktree -- . ':!registro.csv' ':!fundamentales.json' ':!semaforo.csv' ':!productos.csv'
+          git restore --source=FETCH_HEAD --worktree -- . ':!registro.csv' ':!fundamentales.json' ':!semaforo.csv' ':!productos.csv' ':!instrumentos/maestro.csv'
       # GitHub no garantiza los horarios: cada intento mira lo último publicado y hace lo que falte
       - name: Qué toca
         run: |

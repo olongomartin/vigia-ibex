@@ -1,0 +1,31 @@
+name: instrumentos
+# Instrument Data: una vez al día. Solo pregunta por lo que no se haya mirado hoy, así que sobran intentos y no pasa nada
+on:
+  schedule:
+    - cron: "35 4 * * *"
+    - cron: "35 6 * * *"
+  workflow_run:
+    workflows: [vigia]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["feed_instrumentos.py", "instrumentos/**", ".github/workflows/instrumentos.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: instrumentos
+jobs:
+  instrumentos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      # El programa sale de la rama estable; el maestro, de main
+      - run: |
+          git fetch --depth 1 origin estable
+          git cat-file -e FETCH_HEAD:feed_instrumentos.py 2>/dev/null && git restore --source=FETCH_HEAD --worktree -- . ':!productos.csv' ':!instrumentos/maestro.csv' ':!fundamentales.json' || true
+      - run: python feed_instrumentos.py

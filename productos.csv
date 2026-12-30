@@ -21,7 +21,7 @@ CSPX.AS|iShares Core S&P 500|etf|eeuu|IE00B5BMR087|0.07|S&P 500|Las 500 mayores 
 SXRV.DE|iShares Nasdaq 100|etf|eeuu|IE00B53SZB19|0.30|Nasdaq 100|Cien grandes empresas del Nasdaq, sobre todo tecnología.|One hundred large Nasdaq companies, mostly technology.|
 EUNK.DE|iShares Core MSCI Europe|etf|europa|IE00B4K48X80|0.20|MSCI Europe|Grandes empresas de Europa, con Reino Unido y Suiza.|Large European companies, including the UK and Switzerland.|
 SXRT.DE|iShares Euro Stoxx 50|etf|europa|IE00B53L3W79|0.10|Euro Stoxx 50|Las 50 mayores empresas de la zona euro.|The 50 largest euro area companies.|
-LYXIB.MC|Amundi IBEX 35|etf|europa||0.30|IBEX 35|Las 35 mayores empresas de la bolsa española. Mucho peso de bancos y eléctricas.|The 35 largest companies on the Spanish market. Heavy in banks and utilities.|
+LYXIB.MC|Amundi IBEX 35|etf|europa|FR0010251744|0.30|IBEX 35|Las 35 mayores empresas de la bolsa española. Mucho peso de bancos y eléctricas.|The 35 largest companies on the Spanish market. Heavy in banks and utilities.|
 EXS1.DE|iShares Core DAX|etf|europa|DE0005933931|0.16|DAX|Las 40 mayores empresas de la bolsa alemana.|The 40 largest companies on the German market.|
 IUSN.DE|iShares MSCI World Small Cap|etf|pequenas|IE00BF4RFH31|0.35|MSCI World Small Cap|Empresas pequeñas de países desarrollados. Se mueven más que las grandes.|Small companies in developed countries. They move more than large ones.|
 EUNA.DE|iShares Global Aggregate Bond|etf|bonos|IE00BDBRDM35|0.10|Bloomberg Global Aggregate (EUR)|Deuda de gobiernos y empresas de todo el mundo, con el cambio cubierto a euros.|Government and company debt worldwide, hedged to euros.|

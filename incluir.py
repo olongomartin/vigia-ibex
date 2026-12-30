@@ -1,6 +1,6 @@
 """Añade un fondo o ETF al catálogo a partir de su ISIN.
 
-  python incluir.py LU2037748774 bonos          lo busca en Yahoo, comprueba sus precios y lo escribe en productos.csv
+  python incluir.py LU2037748774 bonos          lo busca en Yahoo, comprueba sus precios y lo escribe en el maestro de instrumentos
   python incluir.py LU2037748774 bonos --mirar  solo enseña lo que haría
 
 Lo usa .github/workflows/incluir.yml con las peticiones que salen de la app. Escribe RESPUESTA.md, que se responde en la petición.
@@ -8,7 +8,9 @@ Lo usa .github/workflows/incluir.yml con las peticiones que salen de la app. Esc
 import re, sys
 from datetime import datetime
 
+import feed_instrumentos
 import vigia
+from feed_instrumentos import isin_ok
 
 GRUPOS = {
     "mundo": ("Empresas de muchos países.", "Companies from many countries."),
@@ -31,13 +33,6 @@ BOLSAS = [".DE", ".AS", ".PA", ".MI", ".MC", ".F"]
 
 class No(Exception):
     """Motivo, en claro, por el que no se puede incluir."""
-
-
-def isin_ok(i):
-    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", i):
-        return False
-    d = "".join(str(int(c, 36)) for c in i)
-    return sum(sum(divmod(int(c) * (1 + k % 2), 10)) for k, c in enumerate(reversed(d))) % 10 == 0
 
 
 def limpia(n):
@@ -104,8 +99,7 @@ def main():
         p, n, desde, precio = incluye(isin, grupo, vigia.lee_productos())
         print(p, n, desde, precio)
         if "--mirar" not in sys.argv:
-            with open(vigia.DIR / "productos.csv", "a", encoding="utf-8", newline="") as fh:
-                fh.write("|".join(p[k] for k in ("ticker", "nombre", "clase", "grupo", "isin", "ter", "indice", "es", "en", "historico")) + "\n")
+            print(feed_instrumentos.alta(p))
         t, ok = (f"Incluido: **{p['nombre']}** (`{p['ticker']}`), con precios desde {desde}. Saldrá en la app en unos 15 minutos.\n\n"
                  + ("" if p["ter"] else "No he encontrado su comisión anual, así que saldrá sin ella. ") + "La descripción es genérica; Claude puede mejorarla."), True
     except No as e:

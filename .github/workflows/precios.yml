@@ -27,7 +27,7 @@ jobs:
       # El programa sale de la rama estable; el catálogo de fondos, de main, como en el análisis
       - run: |
           git fetch --depth 1 origin estable
-          git cat-file -e FETCH_HEAD:feed_precios.py 2>/dev/null && git restore --source=FETCH_HEAD --worktree -- . ':!productos.csv' || true
+          git cat-file -e FETCH_HEAD:feed_precios.py 2>/dev/null && git restore --source=FETCH_HEAD --worktree -- . ':!productos.csv' ':!instrumentos/maestro.csv' || true
       - run: python feed_precios.py ${{ github.event_name == 'schedule' && '--bucle' || '' }}
         env:
           APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name || 'vigia-ibex' }}/
