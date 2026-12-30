@@ -99,9 +99,9 @@ def test_tabla_y_registro_de_pasadas(monkeypatch):
     a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX); b = F.pasada(a, None, AH.replace(minute=15), bolsa(solo=250), lambda x: {}, FX)
     assert len(a["pas"]) == 1 and b["pas"] == [a["pas"][0], a["pas"][0] + 15] and a["falta"] == [] and len(b["falta"]) == len(F.catalogo()[0]) - 250
     assert F.pasada(b, None, AH.replace(day=30, minute=5), bolsa(dia="2026-12-30"), lambda x: {}, FX)["pas"][0] == b["pas"][1]        # solo 24 horas
-    o = dict(hora="H", p={"SAN.MC": [10.5, "2026-12-30", "10:00"], "0P0001CLDK.F": [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"], "HSBA.L": [1234.0, "2026-12-30", "10:00"]}, a={"SAN.MC": [10.0, "2026-12-29"], "HSBA.L": [12.0, "2026-12-29"]}, raros=["HSBA.L"], s2=None)
+    o = dict(hora="H", p={"SAN.MC": [10.5, "2026-12-30", "10:00"], "0P0001CLDK.F": [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"], "HSBA.L": [1234.0, "2026-12-30", "10:00"]}, a={"SAN.MC": [10.0, "2026-12-29"], "HSBA.L": [12.0, "2026-12-29"]}, raros=["HSBA.L"], s2=None, b={"SAN.MC": [10.0, None, 12.0, None], "HSBA.L": [1.0, 1.0, 1.0, 1.0]})
     t = F.tabla(o, F.fichas()); assert t[0] == "\ufeff" and len(t.split("\r\n")) == 5
-    assert "SAN.MC;Santander;accion;es;ES0113900J37;10,5;EUR;2026-12-30;10:00;5,00;10;2026-12-29;;H;Yahoo Finance" in t
+    assert "SAN.MC;Santander;accion;es;ES0113900J37;10,5;EUR;2026-12-30;10:00;5,00;10;2026-12-29;;H;Yahoo Finance;5,00;;-12,50;" in t
     assert "0P0001CLDK.F;Fidelity MSCI World;fondo;mundo;IE00BYX5NX33;14,7786;EUR;2026-12-28;;0,12;14,7613;2026-12-24;;H;Yahoo Finance" in t and ";1234;GBP;2026-12-30;10:00;;12;2026-12-29;si;H" in t
 
 
@@ -169,3 +169,10 @@ def test_compass_no_mezcla_libras_y_dolares():
     o = dict(p={"CPG.L": [31.0, "2026-12-30", "10:00"]})
     h = F.con_historia(o, None, AH.replace(day=30), lambda t: {"CPG.L": {"2025-12-31": 23.64, "2026-01-02": 31.444}}, lambda t: {"2025-12-30": 23.7})
     assert h == {"CPG.L": {"2026-01-02": 31.444}}
+
+
+def test_bases_de_cada_plazo():
+    h = {"2025-12-29": 1.0, "2025-12-30": 2.0, "2025-12-31": 3.0, "2026-06-26": 4.0, "2026-11-27": 5.0, "2026-12-29": 6.0}
+    assert F.bases(h, "2026-12-30") == [5.0, 4.0, 3.0, 2.0]
+    assert F.bases({"2026-01-02": 9.0, "2026-05-01": 8.0}, "2026-12-30") == [None] * 4                       # ni inventa ni coge uno lejano
+    assert F.bases({"2026-02-27": 7.0}, "2026-03-31")[0] == 7.0

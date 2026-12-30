@@ -7,6 +7,7 @@ Uso: python feed_precios.py             una pasada, y se publica en la rama «pr
 Qué publica (precios.json): hora de la pasada, cambio de divisas, y por cada valor [precio, día, hora].
 Los fondos no tienen hora y llevan dos datos más, el valor anterior y su día, para saber cuánto variaron ese día.
 «a» lleva, de lo que cotiza, el cierre de la sesión anterior y su día: con él se calcula la variación del día.
+«b» lleva los cierres de hace 1 mes, 6 meses, fin del año pasado y 1 año, para calcular la variación de cada plazo; null si no hay.
 Aparte, historico/<ticker>.json guarda dos años de cierres diarios {"t", "d": [días], "c": [cierres]}. Se renueva cada seis horas.
 precios.csv es lo mismo en formato español (punto y coma, coma decimal), para leerlo desde Google Sheets o Excel.
 «pas» son las pasadas de las últimas 24 horas, en minutos desde 1970, y «falta», lo que no llegó en la última.
@@ -283,11 +284,26 @@ def anteriores(o, antes, historia, nuevo):
     return r
 
 
+def bases(h, hoy):
+    """Cierres de hace 1 mes, 6 meses, fin del año pasado y 1 año. El de cada fecha o el último de los diez días anteriores."""
+    y, m, d = map(int, hoy.split("-"))
+    def atras(n):
+        k = y * 12 + m - 1 - n
+        a, b = k // 12, k % 12 + 1
+        return f"{a}-{b:02}-{min(d, 28 if b == 2 else 30 if b in (4, 6, 9, 11) else 31):02}"
+    r = []
+    for q in (atras(1), atras(6), f"{y - 1}-12-31", atras(12)):
+        lim = f"{datetime.fromisoformat(q) - timedelta(days=10):%Y-%m-%d}"
+        f = max((f for f in h if lim <= f <= q), default=None)
+        r.append(h[f] if f else None)
+    return r
+
+
 def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
     """Añade a la pasada la variación del día y, si toca, devuelve el histórico renovado: {ticker: {día: cierre}}; si no, None."""
     ahora, lee = ahora or datetime.now(MADRID), lee or lee_hist
     h, hist = None, (antes or {}).get("hist")
-    if edad({"hora": hist}, ahora) >= RENUEVA:
+    if edad({"hora": hist}, ahora) >= RENUEVA or not (antes or {}).get("b"):
         n = trae(list(o["p"]))
         if len(n) >= len(o["p"]) * .7:
             h = {t: {f: v for f, v in une(n.get(t) or {}, lee(t), z[0], f"{ahora:%Y-%m-%d}").items() if f >= DESDE.get(t, "")} for t, z in o["p"].items()}
@@ -295,6 +311,7 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
             print(f"Histórico: {len(n)}/{len(h)} activos, {sum(map(len, h.values()))} cierres")
         else:
             print(f"::warning::Histórico: solo {len(n)} de {len(o['p'])}, sigue el que había")
+    o["b"] = {t: bases(x, f"{ahora:%Y-%m-%d}") for t, x in h.items() if x} if h else (antes or {}).get("b") or {}
     o["a"], o["hist"] = anteriores(o, antes, h.get if h else lee, bool(h)), hist
     return h
 
@@ -305,12 +322,13 @@ def tabla(o, fi):
     n = lambda v, d=8: "" if v is None else (f"{v:.{d}f}".rstrip("0").rstrip(".") if d > 2 else f"{v:.{d}f}").replace(".", ",")
     s = io.StringIO()
     w = csv.writer(s, delimiter=";", lineterminator="\r\n")
-    w.writerow("ticker nombre tipo grupo isin precio moneda dia hora variacion cierre_anterior dia_anterior por_confirmar actualizado fuente".split())
+    w.writerow("ticker nombre tipo grupo isin precio moneda dia hora variacion cierre_anterior dia_anterior por_confirmar actualizado fuente var_1_mes var_6_meses var_en_el_año var_1_año".split())
     for t, z in sorted(o["p"].items(), key=lambda x: (list(fi).index(x[0]) if x[0] in fi else 1e9, x[0])):
         f, raro = fi.get(t) or [t, "", "", "", ""], t in (o.get("raros") or [])
         a, d = (z[3:5] if len(z) > 4 else (o.get("a") or {}).get(t)) or (None, None)
         w.writerow([t, *f[:4], n(z[0]), f[4], z[1], z[2], n((z[0] / a - 1) * 100, 2) if a and d and not raro else "", n(a), d or "", "si" if raro else "", o["hora"],
-                    "Sparcero" if t in (o.get("s2") or []) else "Yahoo Finance"])
+                    "Sparcero" if t in (o.get("s2") or []) else "Yahoo Finance",
+                    *[n((z[0] / x - 1) * 100, 2) if x and not raro else "" for x in (o.get("b") or {}).get(t) or [None] * 4]])
     return "\ufeff" + s.getvalue()
 
 

@@ -702,11 +702,12 @@ def test_pagina_de_precios(nav, web):
     o = dict(hora="2026-12-29T12:00+01:00", fx={"€": 1}, raros=["HSBA.L"], s2=["BARC.L"], i={}, p={"0P0001CLDK.F": [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"], "0P0001AINF.F": [9.5, "2026-12-23", ""], "0P00015OFP.F": [70.39, "2026-12-28", ""],
              "HSBA.L": [12.251, "2026-12-29", "11:45"], "BARC.L": [4.1, "2026-12-29", "11:45"], "ITX.MC": [59.94, "2026-12-29", "11:45"], "BTC-EUR": [74321.5, "2026-12-29", "11:55"], "<b>x</b>": [1, "2026-12-29", "10:00"]})
     o.update(a={"BTC-EUR": [73585.64, "2026-12-28"], "ITX.MC": [60.54, "2026-12-28"], "HSBA.L": [6.0, "2026-12-28"]}, i={"ITX.MC": ["09:00", [60.0, 60.2, 59.94]]})
+    o["b"] = {"ITX.MC": [50.0, 50.0, 40.0, 40.0], "BTC-EUR": [80000.0, None, None, None]}
     hi = {"d": ["2025-12-29", "2026-11-30", "2026-12-28"], "c": [40.0, 50.0, 60.54]}
     n = int(time.time() // 60); o.update(pas=[n - 600, n - 300, n - 290], falta=["ITX.MC"])
     for w in (320, 1200):
         c = nav.new_context(viewport=dict(width=w, height=800)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
-        g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else hi if "historico/ITX.MC.json" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
+        g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else hi if "historico/ITX.MC.json" in r.request.url else dict(hi, c=[3.0, 3.5, 4.0]) if "historico/BARC.L.json" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
         g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = g.inner_text("main")
         for x in ("29/12/2026, 12:00", "14,7786", "74.321,5", "IE00BYX5NX33", "1 por confirmar", "<b>x</b>", "Yahoo Finance", "Kraken", "Catálogo de Vigía"): assert x in t, x
         # Estado: parado, con el registro de pasadas, lo atrasado y lo que no llegó; y el enlace fijo a la tabla
@@ -719,9 +720,16 @@ def test_pagina_de_precios(nav, web):
         # Variación: contra el cierre anterior, y ninguna si el precio está por confirmar
         fila = lambda x: g.locator(f"tr[data-t='{x}']").last.inner_text()
         assert "+1,00 %" in fila("BTC-EUR") and "−0,99 %" in fila("ITX.MC") and "+0,12 %" in fila("0P0001CLDK.F") and "%" not in fila("HSBA.L")
+        # Otro plazo cambia la lista y lo que más se mueve
+        assert "Lo que más se mueve hoy" in g.inner_text(".mvs"); g.select_option("#pv", "3"); assert "+49,85 %" in fila("ITX.MC") and "%" not in fila("BTC-EUR") and "en el año" in g.inner_text(".mvs") and "Inditex" in g.inner_text(".mvs"); g.select_option("#pv", "0")
         # Ficha: enlace propio, gráfico del día y del histórico, favorito y vuelta atrás
         g.click("tr[data-t='ITX.MC']"); g.wait_for_selector("#hc"); f = g.locator("#d")
         assert g.url.endswith("#ITX.MC") and f.locator("a").get_attribute("href") == "https://finance.yahoo.com/quote/ITX.MC" and "cierre anterior 60,54" in f.inner_text()
+        assert "+49,85 %" in f.locator(".re").inner_text() and "EUR ·" not in f.locator(".px").inner_text()
+        # Comparar: dos líneas desde el mismo día, y quitarlo vuelve a una
+        g.select_option("#cm", "BTC-EUR"); g.wait_for_function("document.querySelector('#gr').textContent.includes('No hay histórico')"); g.select_option("#cm", "BARC.L"); g.wait_for_function("document.querySelectorAll('#gr polyline').length == 2")
+        assert "Desde el 29/12/2025, cada uno en su moneda" in g.inner_text("#gl") and "Barclays" in g.inner_text("#gl") and g.evaluate("document.documentElement.scrollWidth") <= w
+        g.select_option("#cm", ""); assert g.locator("#gr polyline").count() == 1
         g.click("[data-p='12']"); assert "Desde el 29/12/2025: +49,85 %" in g.inner_text("#gl") and g.evaluate("document.documentElement.scrollWidth") <= w
         g.click("#fv"); g.go_back(); g.wait_for_function("!document.querySelector('#d').open"); assert g.locator("section").first.inner_text().startswith("Favoritos") and "ITX.MC" in g.locator("section").first.inner_text()
         g.goto(web[0] + "precios.html?x=1#0P0001CLDK.F"); g.wait_for_selector("#d[open]"); assert "Día" not in f.inner_text() and "valor del 28/12/2026" in f.inner_text(); g.click("#ce"); g.wait_for_function("!document.querySelector('#d').open")

@@ -1,8 +1,11 @@
 name: vigila
-# Mira si el feed de precios se ha parado (reloj externo caído o fuente sin responder), lo relanza y avisa. GitHub se salta citas: se piden de sobra
+# Mira si el feed de precios se ha parado (reloj externo caído o fuente sin responder), lo relanza y avisa. GitHub se salta citas: se piden de sobra, y también mira al acabar otras tareas
 on:
   schedule:
     - cron: "7,27,47 * * * *"
+  workflow_run:
+    workflows: [vigia, publicar]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
