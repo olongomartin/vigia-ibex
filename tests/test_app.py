@@ -706,11 +706,22 @@ def test_pagina_de_precios(nav, web):
         g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
         g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = g.inner_text("main")
         for x in ("29/12/2026, 12:00", "14,7786", "74.321,5", "IE00BYX5NX33", "1 por confirmar", "<b>x</b>", "Yahoo Finance", "Kraken", "Catálogo de Vigía"): assert x in t, x
-        assert g.locator("tbody i").all_inner_texts() == ["23/12/2026", "Por confirmar"] and g.evaluate("document.documentElement.scrollWidth") <= w and not mal
+        assert g.locator("tbody i").all_inner_texts() == ["23/12", "Por confirmar"] and g.evaluate("document.documentElement.scrollWidth") <= w and not mal
         assert g.locator("tbody tr", has_text="BARC.L").inner_text().count("Data by Sparcero") == 1 and g.locator("tbody a", has_text="Yahoo").count() == 6
         assert g.locator("tbody tr", has_text="Fidelity MSCI World").locator("a").get_attribute("href") == "https://finance.yahoo.com/quote/0P0001CLDK.F"
         g.fill("#q", "ie00byx5"); assert g.locator("tbody tr").count() == 1
+        # Contraer deja solo los títulos; buscar enseña lo contraído
+        g.fill("#q", ""); g.click("#x"); assert g.locator("tbody").count() == 0 and g.inner_text("#x") == "Abrir todo"
+        g.fill("#q", "hsbc"); assert g.locator("tbody tr").count() == 1
+        g.fill("#q", ""); g.click(".k >> text=Fondos"); assert g.locator("tbody tr").count() == 3
         with g.expect_download() as d: g.click("#v")
         assert "0P0001CLDK.F;Fidelity MSCI World;fondo;mundo;IE00BYX5NX33;14,7786;EUR;2026-12-28;;;2026-12-29T12:00+01:00;Yahoo Finance" in Path(d.value.path()).read_text(encoding="utf-8-sig")
         # Sin el canal propio, enseña la copia de la web y lo dice
         g.unroute("https://raw.githubusercontent.com/**"); g.route("https://raw.githubusercontent.com/**", lambda r: r.abort()); g.reload(); g.wait_for_selector("tbody"); assert "copia de respaldo" in g.inner_text("main"); c.close()
+    # Con el catálogo entero: cinco por grupo, los principales primero, y el resto al desplegar
+    g = nav.new_page(viewport=dict(width=390, height=800)); fi = F.fichas(); o["p"] = {t: [1.5, "2026-12-29", "11:00"] for t in sorted(fi)}
+    g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=fi if "catalogo" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
+    g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); fo = g.locator("section", has_text="Fondos")
+    assert max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5 and fo.locator("tbody tr b").first.inner_text() == "Fidelity MSCI World"
+    assert g.evaluate("TOP.filter(t => !C[t])") == []
+    fo.locator(".m").click(); assert fo.locator("tbody tr").count() == sum(v[1] == "fondo" for v in fi.values()); fo.locator(".m").click(); assert fo.locator("tbody tr").count() == 5; g.close()
