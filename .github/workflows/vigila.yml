@@ -1,0 +1,28 @@
+name: vigila
+# Mira si el feed de precios se ha parado (reloj externo caído o fuente sin responder), lo relanza y avisa. GitHub se salta citas: se piden de sobra
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: vigila
+jobs:
+  vigila:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 feed_precios.py --vigila
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - if: hashFiles('PARADO') != ''
+        run: gh workflow run precios.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Sin Telegram, el aviso es este fallo: GitHub lo manda por correo
+      - if: hashFiles('PARADO') != ''
+        run: grep -q '^avisado$' PARADO || { cat PARADO; exit 1; }

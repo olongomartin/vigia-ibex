@@ -1,5 +1,5 @@
 """La app en un móvil simulado, con precios inventados. Antes: python vigia.py --demo"""
-import functools, http.server, json, re, shutil, sys, threading
+import functools, http.server, json, re, shutil, sys, threading, time
 from pathlib import Path
 
 import pytest
@@ -703,11 +703,17 @@ def test_pagina_de_precios(nav, web):
              "HSBA.L": [12.251, "2026-12-29", "11:45"], "BARC.L": [4.1, "2026-12-29", "11:45"], "ITX.MC": [59.94, "2026-12-29", "11:45"], "BTC-EUR": [74321.5, "2026-12-29", "11:55"], "<b>x</b>": [1, "2026-12-29", "10:00"]})
     o.update(a={"BTC-EUR": [73585.64, "2026-12-28"], "ITX.MC": [60.54, "2026-12-28"], "HSBA.L": [6.0, "2026-12-28"]}, i={"ITX.MC": ["09:00", [60.0, 60.2, 59.94]]})
     hi = {"d": ["2025-12-29", "2026-11-30", "2026-12-28"], "c": [40.0, 50.0, 60.54]}
+    n = int(time.time() // 60); o.update(pas=[n - 600, n - 300, n - 290], falta=["ITX.MC"])
     for w in (320, 1200):
         c = nav.new_context(viewport=dict(width=w, height=800)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
         g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else hi if "historico/ITX.MC.json" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
         g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = g.inner_text("main")
         for x in ("29/12/2026, 12:00", "14,7786", "74.321,5", "IE00BYX5NX33", "1 por confirmar", "<b>x</b>", "Yahoo Finance", "Kraken", "Catálogo de Vigía"): assert x in t, x
+        # Estado: parado, con el registro de pasadas, lo atrasado y lo que no llegó; y el enlace fijo a la tabla
+        assert "Parado" in g.inner_text("#es") and g.locator("#ed").is_hidden(); g.click("#es"); e = g.inner_text("#ed")
+        assert "3 pasadas" in e and "Mayor hueco: 5 h 0 min" in e and "Más atrasados que su grupo: 1" in e and "No llegaron en la última pasada: 1" in e and g.locator(".ti .no").count() > 5, e
+        assert g.locator("#ed a", has_text="iShares Developed World").get_attribute("href") == "#0P0001AINF.F" and g.inner_text("#ug").startswith('=IMPORTDATA("https://raw.') and 'precios.csv";";";"es_ES")' in g.inner_text("#ug")
+        assert g.evaluate("document.documentElement.scrollWidth") <= w; g.click("#es")
         assert g.locator("tbody i").all_inner_texts() == ["23/12", "Por confirmar"] and g.evaluate("document.documentElement.scrollWidth") <= w and not mal
         assert g.locator("tbody tr", has_text="BARC.L").inner_text().count("Data by Sparcero") == 1
         # Variación: contra el cierre anterior, y ninguna si el precio está por confirmar

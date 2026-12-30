@@ -2,13 +2,16 @@
 Uso: python feed_precios.py             una pasada, y se publica en la rama «precios»
      python feed_precios.py --bucle     repite cada pocos minutos mientras haya bolsa (lo usa precios.yml)
      python feed_precios.py --ver       una pasada sin publicar
+     python feed_precios.py --vigila    solo mira si se ha parado y, si es así, avisa (lo usa vigila.yml)
 
 Qué publica (precios.json): hora de la pasada, cambio de divisas, y por cada valor [precio, día, hora].
 Los fondos no tienen hora y llevan dos datos más, el valor anterior y su día, para saber cuánto variaron ese día.
 «a» lleva, de lo que cotiza, el cierre de la sesión anterior y su día: con él se calcula la variación del día.
 Aparte, historico/<ticker>.json guarda dos años de cierres diarios {"t", "d": [días], "c": [cierres]}. Se renueva cada seis horas.
+precios.csv es lo mismo en formato español (punto y coma, coma decimal), para leerlo desde Google Sheets o Excel.
+«pas» son las pasadas de las últimas 24 horas, en minutos desde 1970, y «falta», lo que no llegó en la última.
 Cada valor conserva su último precio bueno con su fecha: si la fuente falla en uno, no se pierde ni se disfraza de nuevo."""
-import csv, json, os, subprocess, sys, time, urllib.request
+import csv, io, json, os, subprocess, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -18,12 +21,12 @@ import fuente2
 
 DIR = Path(__file__).parent
 MADRID = ZoneInfo("Europe/Madrid")
-RAMA, FICHERO, CATALOGO, HIST = "precios", "precios.json", "catalogo.json", "historico"
+RAMA, FICHERO, CATALOGO, HIST, TABLA = "precios", "precios.json", "catalogo.json", "historico", "precios.csv"
 SALTO, SALTO_CRIPTO, SALTO_FONDO = .35, .5, .15     # más que esto en un paso es un fallo de la fuente hasta que se confirme
 SIN_PENIQUES = {"CPG.L", "IHG.L"}                    # Londres cotiza en peniques, salvo estos, que van en dólares
 DESDE = {"CPG.L": "2026-01-02"}                      # pasó de libras a dólares: antes de ese día, la fuente da los cierres en la moneda vieja
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
-AVISA = 180                                         # minutos sin una pasada buena para darlo por avería
+AVISA = 120                                         # minutos sin una pasada buena para darlo por avería
 RENUEVA, GUARDA = 360, 731                          # minutos entre renovaciones del histórico y días que se guardan
 CADUCA = 15                                         # días que se conserva el precio de un valor que ya no llega
 
@@ -238,7 +241,9 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
     s2 = sorted({*(s2 or []), *de}) if s2 is not None or de else None      # un precio conservado sigue llevando su fuente
     dias = sorted(P[t][1] for t in fs if t in P)
     print(f"Precios {n}/{len(tks)}, fondos {len(f)}/{len(fs)} con valores del {dias[0] if dias else '-'} al {dias[-1] if dias else '-'}, conservados {len(set(P) - set(p) - set(f))}")
-    return dict(v=1, hora=ahora.isoformat(timespec="minutes"), fx=fx, p=P, i=S, raros=rar, s2=s2)
+    m = int(ahora.timestamp() // 60)
+    return dict(v=1, hora=ahora.isoformat(timespec="minutes"), fx=fx, p=P, i=S, raros=rar, s2=s2, falta=sorted(t for t in P if t not in p and t not in f),
+                pas=[x for x in (antes or {}).get("pas") or [] if m - 1440 < x < m] + [m])
 
 
 # ---------- histórico y variación del día ----------
@@ -294,9 +299,24 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
     return h
 
 
+# ---------- tabla para hojas de cálculo ----------
+def tabla(o, fi):
+    """El feed en CSV español. Las mismas columnas que descarga la página."""
+    n = lambda v, d=8: "" if v is None else (f"{v:.{d}f}".rstrip("0").rstrip(".") if d > 2 else f"{v:.{d}f}").replace(".", ",")
+    s = io.StringIO()
+    w = csv.writer(s, delimiter=";", lineterminator="\r\n")
+    w.writerow("ticker nombre tipo grupo isin precio moneda dia hora variacion cierre_anterior dia_anterior por_confirmar actualizado fuente".split())
+    for t, z in sorted(o["p"].items(), key=lambda x: (list(fi).index(x[0]) if x[0] in fi else 1e9, x[0])):
+        f, raro = fi.get(t) or [t, "", "", "", ""], t in (o.get("raros") or [])
+        a, d = (z[3:5] if len(z) > 4 else (o.get("a") or {}).get(t)) or (None, None)
+        w.writerow([t, *f[:4], n(z[0]), f[4], z[1], z[2], n((z[0] / a - 1) * 100, 2) if a and d and not raro else "", n(a), d or "", "si" if raro else "", o["hora"],
+                    "Sparcero" if t in (o.get("s2") or []) else "Yahoo Finance"])
+    return "\ufeff" + s.getvalue()
+
+
 # ---------- publicar ----------
 def git(*a, entra=None):
-    return subprocess.run(["git", *a], input=entra, capture_output=True, text=True, check=True, cwd=DIR).stdout.strip()
+    return subprocess.run(["git", *a], input=entra, capture_output=True, encoding="utf-8", check=True, cwd=DIR).stdout.strip()
 
 
 def publicado():
@@ -319,12 +339,13 @@ def lee_hist(t):
 
 def publica(o, h=None):
     """La rama tiene siempre un solo commit: es un canal, no un historial de versiones. Sin histórico nuevo (h), se lleva tal cual el que había."""
-    arbol = lambda fs: "".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=json.dumps(x, ensure_ascii=False, separators=(',', ':')))}\t{n}\n" for n, x in fs.items())
+    arbol = lambda fs: "".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=x if isinstance(x, str) else json.dumps(x, ensure_ascii=False, separators=(',', ':')))}\t{n}\n" for n, x in fs.items())
     try:
         sub = git("mktree", entra=arbol({f"{t}.json": dict(t=t, d=list(x), c=list(x.values())) for t, x in h.items() if x})) if h else git("rev-parse", "--verify", "-q", f"origin/{RAMA}:{HIST}")
     except subprocess.CalledProcessError:
         sub = ""
-    a = git("mktree", entra=arbol({CATALOGO: fichas(), FICHERO: o}) + (f"040000 tree {sub}\t{HIST}\n" if sub else ""))
+    fi = fichas()
+    a = git("mktree", entra=arbol({CATALOGO: fi, FICHERO: o, TABLA: tabla(o, fi)}) + (f"040000 tree {sub}\t{HIST}\n" if sub else ""))
     c = git("-c", "user.name=vigia", "-c", "user.email=actions@users.noreply.github.com", "commit-tree", a, "-m", f"Precios {o['hora']}")
     git("push", "-q", "-f", "origin", f"{c}:refs/heads/{RAMA}")
     git("update-ref", f"refs/remotes/origin/{RAMA}", c)     # la siguiente vuelta de la tanda parte de aquí
@@ -358,7 +379,40 @@ def abierta(ahora):
     return ahora.weekday() < 5 and (8, 55) <= (ahora.hour, ahora.minute) <= (22, 25)
 
 
+def telegram(texto):
+    """True si se ha podido mandar. Sin las claves no hace nada."""
+    k, c = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not k or not c:
+        return False
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{k}/sendMessage", urllib.parse.urlencode(dict(chat_id=c, text=texto)).encode(), timeout=30).read()
+        return True
+    except Exception as e:                                   # sin el texto del error: llevaría la clave
+        print(f"Telegram: {type(e).__name__}")
+        return False
+
+
+def vigila():
+    """¿Se ha parado? Avisa por Telegram y, si no está puesto, con un fallo, que GitHub manda por correo. Deja la marca PARADO para relanzarlo."""
+    o = publicado()
+    if not o:                                                # un corte suelto al leer no es una avería
+        time.sleep(20)
+        o = publicado()
+    m = edad(o)
+    if m <= AVISA:
+        print(f"Bien: última pasada hace {m:.0f} min")
+        return
+    desde = f"{datetime.fromisoformat(o['hora']):%d/%m a las %H:%M}" if o else "nunca"
+    t = f"Vigía: los precios no se actualizan desde el {desde}. Se ha pedido una pasada nueva. Si se repite, mira si el reloj de cron-job.org sigue activo."
+    (DIR / "PARADO").write_text(t, encoding="utf-8")
+    print("::error::" + t)
+    if telegram(t):
+        (DIR / "PARADO").write_text("avisado", encoding="utf-8")
+
+
 def main():
+    if "--vigila" in sys.argv:
+        return vigila()
     ver, bucle, t0 = "--ver" in sys.argv, "--bucle" in sys.argv, time.time()
     cie, antes, bien = cierres_web(), publicado(), False
     while True:
@@ -374,7 +428,7 @@ def main():
             break
         time.sleep(CADA * 60)
     if not bien:                                             # un hueco suelto no es una avería: lo publicado sigue valiendo
-        if edad(antes) > AVISA:
+        if AVISA < edad(antes) <= AVISA + 20:                # una sola vez por avería: cada fallo es un correo
             sys.exit("Llevamos horas sin precios suficientes")
         print("::warning::Pasada sin precios suficientes: sigue lo publicado")
 

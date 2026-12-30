@@ -80,8 +80,29 @@ def test_un_hueco_suelto_no_es_averia(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["feed_precios.py"]); monkeypatch.setattr(F, "cierres_web", lambda: None); monkeypatch.setattr(F, "pasada", lambda *a: None)
     hace = lambda m: dict(hora=(datetime.now(F.MADRID) - F.timedelta(minutes=m)).isoformat())
     monkeypatch.setattr(F, "publicado", lambda: hace(20)); F.main()
-    monkeypatch.setattr(F, "publicado", lambda: hace(300))
+    monkeypatch.setattr(F, "publicado", lambda: hace(125))
     with pytest.raises(SystemExit): F.main()
+    monkeypatch.setattr(F, "publicado", lambda: hace(300)); F.main()                                       # ya se avisó: no se repite en cada pasada
+
+
+def test_vigilante(monkeypatch, tmp_path):
+    monkeypatch.setattr(F, "DIR", tmp_path); monkeypatch.setattr(sys, "argv", ["feed_precios.py", "--vigila"]); m = tmp_path / "PARADO"; dicho = []; monkeypatch.setattr(F.time, "sleep", lambda s: None)
+    hace = lambda x: dict(hora=(datetime.now(F.MADRID) - F.timedelta(minutes=x)).isoformat())
+    monkeypatch.setattr(F, "publicado", lambda: hace(100)); F.main(); assert not m.exists()
+    monkeypatch.delenv("TELEGRAM_TOKEN", raising=False); monkeypatch.setattr(F, "publicado", lambda: hace(130)); F.main(); assert "cron-job.org" in m.read_text()
+    monkeypatch.setattr(F, "telegram", lambda t: dicho.append(t) or True); F.main(); assert m.read_text() == "avisado" and len(dicho) == 1
+    monkeypatch.setattr(F, "publicado", lambda: None); F.main(); assert "nunca" in dicho[1]
+
+
+def test_tabla_y_registro_de_pasadas(monkeypatch):
+    monkeypatch.delenv("SPARCERO_KEY", raising=False)
+    a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX); b = F.pasada(a, None, AH.replace(minute=15), bolsa(solo=250), lambda x: {}, FX)
+    assert len(a["pas"]) == 1 and b["pas"] == [a["pas"][0], a["pas"][0] + 15] and a["falta"] == [] and len(b["falta"]) == len(F.catalogo()[0]) - 250
+    assert F.pasada(b, None, AH.replace(day=30, minute=5), bolsa(dia="2026-12-30"), lambda x: {}, FX)["pas"][0] == b["pas"][1]        # solo 24 horas
+    o = dict(hora="H", p={"SAN.MC": [10.5, "2026-12-30", "10:00"], "0P0001CLDK.F": [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"], "HSBA.L": [1234.0, "2026-12-30", "10:00"]}, a={"SAN.MC": [10.0, "2026-12-29"], "HSBA.L": [12.0, "2026-12-29"]}, raros=["HSBA.L"], s2=None)
+    t = F.tabla(o, F.fichas()); assert t[0] == "\ufeff" and len(t.split("\r\n")) == 5
+    assert "SAN.MC;Santander;accion;es;ES0113900J37;10,5;EUR;2026-12-30;10:00;5,00;10;2026-12-29;;H;Yahoo Finance" in t
+    assert "0P0001CLDK.F;Fidelity MSCI World;fondo;mundo;IE00BYX5NX33;14,7786;EUR;2026-12-28;;0,12;14,7613;2026-12-24;;H;Yahoo Finance" in t and ";1234;GBP;2026-12-30;10:00;;12;2026-12-29;si;H" in t
 
 
 def test_valor_anterior_si_la_fuente_se_salta_un_dia():
