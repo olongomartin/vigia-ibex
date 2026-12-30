@@ -4,7 +4,7 @@ Uso: python feed_precios.py             una pasada, y se publica en la rama «pr
      python feed_precios.py --ver       una pasada sin publicar
 
 Qué publica (precios.json): hora de la pasada, cambio de divisas, y por cada valor [precio, día, hora].
-Los fondos no tienen hora y llevan un cuarto dato, el valor anterior, para saber cuánto variaron ese día.
+Los fondos no tienen hora y llevan dos datos más, el valor anterior y su día, para saber cuánto variaron ese día.
 Cada valor conserva su último precio bueno con su fecha: si la fuente falla en uno, no se pierde ni se disfraza de nuevo."""
 import csv, json, os, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -83,7 +83,7 @@ def punto(meta):
 
 
 def valor_fondo(cierres, meta, hoy):
-    """[valor, día, "", valor anterior], con lo más nuevo entre el histórico y la ficha. cierres: [(día, valor)]."""
+    """[valor, día, "", valor anterior, su día], con lo más nuevo entre el histórico y la ficha. cierres: [(día, valor)]."""
     d = {f: v for f, v in cierres if v > 0 and f <= hoy}
     x = punto(meta)
     if x and x[0] <= hoy and x[0] not in d:                  # el mismo día manda el histórico, que trae más decimales
@@ -91,7 +91,15 @@ def valor_fondo(cierres, meta, hoy):
         if not antes or abs(x[1] / antes[-1] - 1) <= SALTO_FONDO:
             d[x[0]] = x[1]
     fs = sorted(d)
-    return [round(d[fs[-1]], 5), fs[-1], "", round(d[fs[-2]], 5) if len(fs) > 1 else None] if fs else None
+    return [round(d[fs[-1]], 5), fs[-1], "", *((round(d[fs[-2]], 5), fs[-2]) if len(fs) > 1 else (None, None))] if fs else None
+
+
+def con_anterior(z, a):
+    """La fuente se salta días en el histórico de los fondos: el valor anterior es el más reciente entre el suyo y lo que ya se publicó (a)."""
+    if not a or a[1] > z[1]:
+        return z
+    v, f = (a[0], a[1]) if a[1] < z[1] else (a + [None, None])[3:5]
+    return [*z[:3], v, f] if v and f and f > (z[4] or "") else z
 
 
 def trae_fondos(tks):
@@ -185,7 +193,7 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
         return None
     if rar:
         print("::warning::Precios por confirmar: " + ", ".join(rar))
-    f = fondos(fs)
+    f = {t: con_anterior(z, ((antes or {}).get("p") or {}).get(t)) for t, z in fondos(fs).items()}
     P, S = junta(antes, {**p, **f}, ses, hoy)
     P = {t: z for t, z in P.items() if t in set(tks) | set(fs)}
     dias = sorted(P[t][1] for t in fs if t in P)

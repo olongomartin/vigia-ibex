@@ -17,12 +17,12 @@ def bolsa(px=10.0, dia="2026-12-29", hora="12:45", solo=None):
 
 def test_fondo_coge_lo_mas_nuevo_de_los_dos_sitios():
     c = [("2026-12-22", 14.5568), ("2026-12-23", 14.7068)]
-    assert F.valor_fondo(c, meta(24, 14.7613), "2026-12-29") == [14.7613, "2026-12-24", "", 14.7068]       # la ficha va por delante
-    assert F.valor_fondo(c, meta(22, 14.5568), "2026-12-29") == [14.7068, "2026-12-23", "", 14.5568]       # o por detrás
+    assert F.valor_fondo(c, meta(24, 14.7613), "2026-12-29") == [14.7613, "2026-12-24", "", 14.7068, "2026-12-23"]       # la ficha va por delante
+    assert F.valor_fondo(c, meta(22, 14.5568), "2026-12-29") == [14.7068, "2026-12-23", "", 14.5568, "2026-12-22"]       # o por detrás
     assert F.valor_fondo(c, meta(23, 14.71), "2026-12-29")[0] == 14.7068                                    # el mismo día, el histórico
     assert F.valor_fondo(c, meta(24, 1476.1), "2026-12-29")[1] == "2026-12-23"                              # un salto imposible no entra
     assert F.valor_fondo(c, meta(30, 14.8), "2026-12-29")[1] == "2026-12-23"                                # ni una fecha futura
-    assert F.valor_fondo([], meta(24, 5.0), "2026-12-29") == [5.0, "2026-12-24", "", None]
+    assert F.valor_fondo([], meta(24, 5.0), "2026-12-29") == [5.0, "2026-12-24", "", None, None]
     assert F.valor_fondo([], {}, "2026-12-29") is None
     assert F.punto(dict(regularMarketTime=1798146000, regularMarketPrice=2)) == ("2026-12-24", 2.0)
 
@@ -30,13 +30,13 @@ def test_fondo_coge_lo_mas_nuevo_de_los_dos_sitios():
 def test_una_pasada_lleva_fondos_y_conserva_lo_que_falta(monkeypatch):
     monkeypatch.delenv("SPARCERO_KEY", raising=False)
     tks, fs = F.catalogo(); assert len(fs) >= 25 and "0P0001CLDK.F" in fs and "BTC-USD" in tks
-    a = F.pasada(None, None, AH, bolsa(), lambda x: {t: [5.0, "2026-12-24", "", 4.9] for t in x}, FX)
+    a = F.pasada(None, None, AH, bolsa(), lambda x: {t: [5.0, "2026-12-24", "", 4.9, "2026-12-23"] for t in x}, FX)
     assert set(a["p"]) == set(tks) | set(fs) and a["p"][fs[0]][3] == 4.9 and json.loads(json.dumps(a)) == a
     # Falta la mitad menos uno y todos los fondos: conservan precio, día y línea de antes, sin pasar por nuevos
     n = len(tks) // 2 + 1
     b = F.pasada(a, None, AH.replace(hour=14), bolsa(10.5, hora="13:45", solo=n), lambda x: {}, FX)
     assert b["p"][tks[0]] == [10.5, "2026-12-29", "13:45"] and b["p"][tks[-1]] == [10.0, "2026-12-29", "12:45"] and b["i"][tks[-1]] == ["09:00", [10.0]]
-    assert b["p"][fs[0]] == [5.0, "2026-12-24", "", 4.9] and b["hora"] > a["hora"]
+    assert b["p"][fs[0]] == [5.0, "2026-12-24", "", 4.9, "2026-12-23"] and b["hora"] > a["hora"]
     # Un dato más viejo no pisa al nuevo, y lo que lleva semanas sin llegar desaparece
     assert F.junta(a, {tks[0]: [9.0, "2026-12-28", "17:30"]}, {}, "2026-12-29")[0][tks[0]][0] == 10.0
     assert F.junta({"p": {"X": [1, "2026-12-01", "17:30"]}}, {}, {}, "2026-12-29")[0] == {}
@@ -82,3 +82,12 @@ def test_un_hueco_suelto_no_es_averia(monkeypatch):
     monkeypatch.setattr(F, "publicado", lambda: hace(20)); F.main()
     monkeypatch.setattr(F, "publicado", lambda: hace(300))
     with pytest.raises(SystemExit): F.main()
+
+
+def test_valor_anterior_si_la_fuente_se_salta_un_dia():
+    z = [14.7786, "2026-12-28", "", 14.7068, "2026-12-23"]
+    bien = [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"]
+    assert F.con_anterior(z, [14.7613, "2026-12-24", "", 14.7068, "2026-12-23"]) == bien                  # lo publicado ayer llena el hueco
+    assert F.con_anterior(z, bien) == bien                                                                # y se conserva en las pasadas siguientes
+    assert F.con_anterior(bien, z) == bien and F.con_anterior(z, None) == z
+    assert F.con_anterior(z, [14.7786, "2026-12-28", "", 14.7068]) == z                                   # formato de la 16.2, sin día
