@@ -20,6 +20,7 @@ RAMA, FICHERO = "precios", "precios.json"
 SALTO, SALTO_CRIPTO, SALTO_FONDO = .35, .5, .15     # más que esto en un paso es un fallo de la fuente hasta que se confirme
 SIN_PENIQUES = {"CPG.L", "IHG.L"}                    # Londres cotiza en peniques, salvo estos, que van en dólares
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
+AVISA = 180                                         # minutos sin una pasada buena para darlo por avería
 CADUCA = 15                                         # días que se conserva el precio de un valor que ya no llega
 
 
@@ -51,7 +52,8 @@ def trae_bolsa(tks):
     """({ticker: [precio, día, hora]}, {ticker: línea del día}). Con unos 15 minutos de retraso."""
     import yfinance as yf
     try:
-        df = yf.download(tks, period="1d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+        # Dos días: al abrir, y con el retraso, la fuente aún no tiene nada de hoy y con uno solo respondería vacío
+        df = yf.download(tks, period="2d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=4)
     except Exception as e:
         print(f"::warning::Yahoo: {type(e).__name__}")
         return {}, {}
@@ -60,6 +62,7 @@ def trae_bolsa(tks):
         try:
             c = df[t]["Close"].dropna()
             c = c / 100 if t.endswith(".L") and t not in SIN_PENIQUES else c
+            c = c[c.index.date == c.index[-1].date()]        # la línea es solo de la última sesión
             q = c.tz_convert(MADRID).resample("15min").last().ffill()
             h, v = c.index[-1].tz_convert(MADRID), float(c.iloc[-1])
             p[t] = [round(v, 5 if v < 10 else 3), f"{h:%Y-%m-%d}", f"{h:%H:%M}"]
@@ -251,8 +254,10 @@ def main():
         if ver or not bucle or not abierta(datetime.now(MADRID)) or time.time() - t0 + CADA * 60 > DURA * 60:
             break
         time.sleep(CADA * 60)
-    if not bien:
-        sys.exit("Ninguna pasada ha traído precios suficientes")
+    if not bien:                                             # un hueco suelto no es una avería: lo publicado sigue valiendo
+        if edad(antes) > AVISA:
+            sys.exit("Llevamos horas sin precios suficientes")
+        print("::warning::Pasada sin precios suficientes: sigue lo publicado")
 
 
 if __name__ == "__main__":

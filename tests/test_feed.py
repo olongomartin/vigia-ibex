@@ -60,3 +60,25 @@ def test_londres_en_peniques_o_no():
     p, s = {"A.L": [1.3, "d", "h"], "B.L": [12.0, "d", "h"], "C.MC": [1.0, "d", "h"]}, {"A.L": ["09:00", [1.29, 1.3]]}
     F.peniques(p, s, {"A.L": 128.0, "B.L": 11.9, "C.MC": 100.0})
     assert p["A.L"][0] == 130.0 and s["A.L"][1] == [129.0, 130.0] and p["B.L"][0] == 12.0 and p["C.MC"][0] == 1.0
+
+
+def test_al_abrir_conserva_la_ultima_sesion(monkeypatch):
+    import pandas as pd, types
+    ix = pd.DatetimeIndex(["2026-12-29 16:20", "2026-12-29 16:25", "2026-12-30 08:00", "2026-12-30 08:05"], tz="UTC")
+    n = float("nan")
+    df = pd.concat({"A.MC": pd.DataFrame({"Close": [10, 11, n, n]}, ix), "B.DE": pd.DataFrame({"Close": [20, 21, 22, 23]}, ix), "C.DE": pd.DataFrame({"Close": [n] * 4}, ix)}, axis=1)
+    pide = {}
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=lambda t, **k: pide.update(k) or df))
+    p, s = F.trae_bolsa(["A.MC", "B.DE", "C.DE"])
+    assert pide["period"] == "2d" and set(p) == {"A.MC", "B.DE"}
+    assert p["A.MC"] == [11.0, "2026-12-29", "17:25"] and p["B.DE"] == [23.0, "2026-12-30", "09:05"]
+    assert s["B.DE"][0] == "09:00" and s["B.DE"][1] == [23.0]                                            # sin mezclar la sesión de ayer
+
+
+def test_un_hueco_suelto_no_es_averia(monkeypatch):
+    import pytest
+    monkeypatch.setattr(sys, "argv", ["feed_precios.py"]); monkeypatch.setattr(F, "cierres_web", lambda: None); monkeypatch.setattr(F, "pasada", lambda *a: None)
+    hace = lambda m: dict(hora=(datetime.now(F.MADRID) - F.timedelta(minutes=m)).isoformat())
+    monkeypatch.setattr(F, "publicado", lambda: hace(20)); F.main()
+    monkeypatch.setattr(F, "publicado", lambda: hace(300))
+    with pytest.raises(SystemExit): F.main()
