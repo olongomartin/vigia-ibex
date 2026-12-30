@@ -695,3 +695,22 @@ def test_feed_de_precios_aparte(abre):
     assert abs(e("px(fila('0P0001CLDK.F'))") - c * 1.02) < 1e-6 and abs(e("dia(fila('0P0001CLDK.F'))") - 100 * (1.02 / 1.01 - 1)) < 1e-6      # el día se mide con su valor anterior
     e("detalle('0P0001CLDK.F')"); t = g.locator("#d").inner_text(); assert ", \n" not in t and "undefined" not in t; e("$('d').close()")
     perfil(g, "datos"); assert "Último valor de los fondos" in texto(g) and "un solo valor por día hábil" in texto(g)
+
+
+def test_pagina_de_precios(nav, web):
+    import feed_precios as F
+    o = dict(hora="2026-12-29T12:00+01:00", fx={"€": 1}, raros=["HSBA.L"], s2=["BARC.L"], i={}, p={"0P0001CLDK.F": [14.7786, "2026-12-28", "", 14.7613, "2026-12-24"], "0P0001AINF.F": [9.5, "2026-12-23", ""], "0P00015OFP.F": [70.39, "2026-12-28", ""],
+             "HSBA.L": [12.251, "2026-12-29", "11:45"], "BARC.L": [4.1, "2026-12-29", "11:45"], "BTC-EUR": [74321.5, "2026-12-29", "11:55"], "<b>x</b>": [1, "2026-12-29", "10:00"]})
+    for w in (320, 1200):
+        c = nav.new_context(viewport=dict(width=w, height=800)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
+        g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
+        g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = g.inner_text("main")
+        for x in ("29/12/2026, 12:00", "14,7786", "74.321,5", "IE00BYX5NX33", "1 por confirmar", "<b>x</b>", "Yahoo Finance", "Kraken", "Catálogo de Vigía"): assert x in t, x
+        assert g.locator("tbody i").all_inner_texts() == ["23/12/2026", "Por confirmar"] and g.evaluate("document.documentElement.scrollWidth") <= w and not mal
+        assert g.locator("tbody tr", has_text="BARC.L").inner_text().count("Data by Sparcero") == 1 and g.locator("tbody a", has_text="Yahoo").count() == 6
+        assert g.locator("tbody tr", has_text="Fidelity MSCI World").locator("a").get_attribute("href") == "https://finance.yahoo.com/quote/0P0001CLDK.F"
+        g.fill("#q", "ie00byx5"); assert g.locator("tbody tr").count() == 1
+        with g.expect_download() as d: g.click("#v")
+        assert "0P0001CLDK.F;Fidelity MSCI World;fondo;mundo;IE00BYX5NX33;14,7786;EUR;2026-12-28;;;2026-12-29T12:00+01:00;Yahoo Finance" in Path(d.value.path()).read_text(encoding="utf-8-sig")
+        # Sin el canal propio, enseña la copia de la web y lo dice
+        g.unroute("https://raw.githubusercontent.com/**"); g.route("https://raw.githubusercontent.com/**", lambda r: r.abort()); g.reload(); g.wait_for_selector("tbody"); assert "copia de respaldo" in g.inner_text("main"); c.close()

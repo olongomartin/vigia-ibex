@@ -91,3 +91,16 @@ def test_valor_anterior_si_la_fuente_se_salta_un_dia():
     assert F.con_anterior(z, bien) == bien                                                                # y se conserva en las pasadas siguientes
     assert F.con_anterior(bien, z) == bien and F.con_anterior(z, None) == z
     assert F.con_anterior(z, [14.7786, "2026-12-28", "", 14.7068]) == z                                   # formato de la 16.2, sin día
+
+
+def test_fichas_cubren_todo_el_feed():
+    tks, fs = F.catalogo(); c = F.fichas()
+    assert set(tks) | set(fs) == set(c) and all(len(x) == 5 and x[0] and x[1] in ("accion", "etf", "fondo", "cripto") and x[4] in ("EUR", "USD", "GBP") for x in c.values())
+    assert c["0P0001CLDK.F"][3] == "IE00BYX5NX33" and [c[t][4] for t in ("SAN.MC", "HSBA.L", "IHG.L", "AAPL", "BTC-USD")] == ["EUR", "GBP", "USD", "USD", "USD"]
+
+
+def test_un_precio_conservado_guarda_su_fuente(monkeypatch):
+    monkeypatch.delenv("SPARCERO_KEY", raising=False)
+    a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX); assert a["s2"] is None
+    t = F.catalogo()[0]; a["s2"] = [t[0], t[-1]]
+    assert F.pasada(a, None, AH.replace(hour=14), bolsa(10.5, hora="13:45", solo=len(t) - 5), lambda x: {}, FX)["s2"] == [t[-1]]

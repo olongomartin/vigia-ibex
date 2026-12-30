@@ -16,7 +16,7 @@ import fuente2
 
 DIR = Path(__file__).parent
 MADRID = ZoneInfo("Europe/Madrid")
-RAMA, FICHERO = "precios", "precios.json"
+RAMA, FICHERO, CATALOGO = "precios", "precios.json", "catalogo.json"
 SALTO, SALTO_CRIPTO, SALTO_FONDO = .35, .5, .15     # más que esto en un paso es un fallo de la fuente hasta que se confirme
 SIN_PENIQUES = {"CPG.L", "IHG.L"}                    # Londres cotiza en peniques, salvo estos, que van en dólares
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
@@ -45,6 +45,21 @@ def catalogo():
     ps = lee_productos()
     t += [p["ticker"] for p in ps if p["clase"] == "etf"]
     return t + [x[:-4] + "-USD" for x in t if x.endswith("-EUR")], [p["ticker"] for p in ps if p["clase"] == "fondo"]
+
+
+def fichas():
+    """Qué es cada ticker, para poder leer el feed sin la app: {ticker: [nombre, tipo, grupo, ISIN, moneda del precio]}."""
+    ids, r = isines(), {}
+    mon = lambda t: "USD" if t in SIN_PENIQUES or t.endswith("-USD") else "GBP" if t.endswith(".L") else "EUR" if t.endswith("-EUR") or "." in t else "USD"
+    with open(DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh:
+        for v in csv.DictReader(fh):
+            t = v["ticker"].strip()
+            r[t] = [v["nombre"], "accion" if v["mercado"] else "cripto", v["mercado"], ids.get(t, ""), mon(t)]
+            if t.endswith("-EUR"):
+                r[t[:-4] + "-USD"] = [v["nombre"], "cripto", "", "", "USD"]
+    for p in lee_productos():
+        r[p["ticker"]] = [p["nombre"], p["clase"], p["grupo"], p["isin"], mon(p["ticker"])]
+    return r
 
 
 # ---------- fuentes ----------
@@ -196,6 +211,8 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
     f = {t: con_anterior(z, ((antes or {}).get("p") or {}).get(t)) for t, z in fondos(fs).items()}
     P, S = junta(antes, {**p, **f}, ses, hoy)
     P = {t: z for t, z in P.items() if t in set(tks) | set(fs)}
+    de = [t for t in (antes or {}).get("s2") or [] if t in P and P[t] == antes["p"].get(t) and P[t] != p.get(t)]
+    s2 = sorted({*(s2 or []), *de}) if s2 is not None or de else None      # un precio conservado sigue llevando su fuente
     dias = sorted(P[t][1] for t in fs if t in P)
     print(f"Precios {n}/{len(tks)}, fondos {len(f)}/{len(fs)} con valores del {dias[0] if dias else '-'} al {dias[-1] if dias else '-'}, conservados {len(set(P) - set(p) - set(f))}")
     return dict(v=1, hora=ahora.isoformat(timespec="minutes"), fx=fx, p=P, i=S, raros=rar, s2=s2)
@@ -217,8 +234,8 @@ def publicado():
 
 def publica(o):
     """La rama tiene siempre un solo commit: es un canal, no un historial."""
-    h = git("hash-object", "-w", "--stdin", entra=json.dumps(o, ensure_ascii=False, separators=(",", ":")))
-    a = git("mktree", entra=f"100644 blob {h}\t{FICHERO}\n")
+    fs = {CATALOGO: fichas(), FICHERO: o}
+    a = git("mktree", entra="".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=json.dumps(x, ensure_ascii=False, separators=(',', ':')))}\t{n}\n" for n, x in fs.items()))
     c = git("-c", "user.name=vigia", "-c", "user.email=actions@users.noreply.github.com", "commit-tree", a, "-m", f"Precios {o['hora']}")
     git("push", "-q", "-f", "origin", f"{c}:refs/heads/{RAMA}")
 
@@ -228,6 +245,9 @@ def cierres_web():
     try:
         d = json.loads(urllib.request.urlopen(os.environ["APP_URL"] + f"datos.json?t={int(time.time())}", timeout=30).read())
         c = {x["ticker"]: x["cierre"] for x in d.get("filas", []) + d.get("criptos", []) + d.get("prods", []) if x.get("cierre")}
+        fi, S = fichas(), {"€": "EUR", "$": "USD", "£": "GBP"}
+        mal = [x["ticker"] for x in d.get("filas", []) + d.get("prods", []) if x.get("mon") and x["ticker"] in fi and S.get(x["mon"]) != fi[x["ticker"]][4]]
+        print("::warning::Moneda distinta en el catálogo y en el análisis: " + ", ".join(mal) if mal else "Monedas del catálogo: coinciden con el análisis")
         c.update({k["ticker"][:-4] + "-USD": k["usd"]["cierre"] for k in d.get("criptos", []) if (k.get("usd") or {}).get("cierre")})
         return c
     except Exception as e:
