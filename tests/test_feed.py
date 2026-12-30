@@ -95,7 +95,8 @@ def test_valor_anterior_si_la_fuente_se_salta_un_dia():
 
 def test_fichas_cubren_todo_el_feed():
     tks, fs = F.catalogo(); c = F.fichas()
-    assert set(tks) | set(fs) == set(c) and all(len(x) == 5 and x[0] and x[1] in ("accion", "etf", "fondo", "cripto") and x[4] in ("EUR", "USD", "GBP") for x in c.values())
+    assert set(tks) | set(fs) == set(c) and all(len(x) == 5 and x[0] and x[1] in ("accion", "etf", "fondo", "cripto", "indice") and x[4] in ("EUR", "USD", "GBP", "puntos") for x in c.values())
+    assert sorted(t for t in c if c[t][1] == "indice") == sorted(t for t in tks if t[0] == "^") and c["^IBEX"][4] == "puntos"
     assert c["0P0001CLDK.F"][3] == "IE00BYX5NX33" and [c[t][4] for t in ("SAN.MC", "HSBA.L", "IHG.L", "AAPL", "BTC-USD")] == ["EUR", "GBP", "USD", "USD", "USD"]
 
 

@@ -55,6 +55,8 @@ def fichas():
         for v in csv.DictReader(fh):
             t = v["ticker"].strip()
             r[t] = [v["nombre"], "accion" if v["mercado"] else "cripto", v["mercado"], ids.get(t, ""), mon(t)]
+            if t.startswith("^"):
+                r[t] = [v["nombre"], "indice", "", "", "puntos"]
             if t.endswith("-EUR"):
                 r[t[:-4] + "-USD"] = [v["nombre"], "cripto", "", "", "USD"]
     for p in lee_productos():
