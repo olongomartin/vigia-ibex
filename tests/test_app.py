@@ -908,6 +908,7 @@ def test_grafico_avanzado_en_catalejo(abre, nav, web):
         g.click("[data-c1=log]"); g.locator("#gr").hover(position=dict(x=100, y=80)); assert "ap. " in g.inner_text("#gl") and "acc." in g.inner_text("#gl")
         assert g.evaluate("document.documentElement.scrollWidth") <= w and g.evaluate("$('d').scrollWidth<=$('d').clientWidth+1")
         g.reload(); g.wait_for_selector("#hc"); g.click("[data-p='12']"); assert g.locator("[data-c1=velas]").get_attribute("aria-pressed") == "true" and g.input_value("#pn") == "caida"
+        assert g.evaluate("[haceN('2026-12-31',6),haceN('2026-12-31',1),haceN('2027-03-30',1),haceN('2026-01-15',1),haceN('2026-12-31',12)]") == ["2026-06-30", "2026-11-30", "2027-02-28", "2025-12-15", "2025-12-31"]
         # Las cuentas: media, RSI de una subida continua y caída
         assert g.evaluate("[media([1,2,3,4],2),rsi(Array.from({length:20},(_,i)=>i+1)).at(-1),caida([2,4,3])]") == [[None, 1.5, 2.5, 3.5], 100, [0, 0, -25]]
         assert g.evaluate("(()=>{const c=Array.from({length:60},(_,i)=>10+Math.sin(i));const m=macd(c);return m.m.slice(0,25).every(v=>v==null)&&m.s[32]==null&&m.s[33]!=null&&m.m.length==60})()")
@@ -930,6 +931,6 @@ def test_cerrar_catalejo_vuelve_a_vigia(abre, web):
     g = abre(VIEJA); o = dict(v=1, hora="2026-12-31T11:00+01:00", fx={"€": 1}, p={"SAN.MC": [13.1, "2026-12-31", "10:45"]}, a={}, b={}, i={}, raros=[])
     (web[1] / "precios.json").rename(web[1] / "p0.json"); (web[1] / "precios.json").write_text(json.dumps(o))
     try:
-        g.evaluate("detalle('SAN.MC')"); g.locator("#d .gav").tap(); g.wait_for_selector("#d[open] .vv"); assert "Vigía" in g.inner_text("#ce"); g.locator("#ce").tap(); g.wait_for_selector("nav:not([hidden])", state="attached"); g.wait_for_selector("#d[open] .gav"); assert "precios.html" not in g.url
+        g.evaluate("detalle('SAN.MC')"); g.locator("#d .gav").tap(); g.wait_for_selector("#d[open] .vv"); assert "Vigía" in g.inner_text("#ce") and g.locator("[data-p='6']").get_attribute("aria-pressed") == "true"; g.locator("#ce").tap(); g.wait_for_selector("nav:not([hidden])", state="attached"); g.wait_for_selector("#d[open] .gav"); assert "precios.html" not in g.url
     finally:
         (web[1] / "p0.json").replace(web[1] / "precios.json")
