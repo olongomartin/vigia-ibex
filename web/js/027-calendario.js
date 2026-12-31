@@ -16,6 +16,6 @@ function linCal(ya=new Date()){const ks=mks().filter(m=>CAL[m]),h=m=>diaTZ(ya,HM
  if(me.length)r.push(L("Hoy es sesión corta: ","Short session today: ")+me.map(m=>`${n(m)}, ${L("hasta las","until")} ${horaD(momento(HM[m][0],h(m),CAL[m].me[h(m)]))}`).join("; ")+".");
  const br=brAle(),d=diaTZ(ya,"Europe/Berlin"),corto=CAL.de.me[d],otra=ks.some(m=>m!="de"&&sesB(m,h(m)));
  if(br.length&&otra&&(festB("de",d)||corto))r.push(`<b>${y(br)}:</b> `+(corto?L("hoy suele cerrar a las 14:00, como las bolsas alemanas.","usually closes at 14:00 today, like the German exchanges."):L("hoy puede no dejarte operar: sigue el calendario alemán.","may not let you trade today: it follows the German calendar."))+(br.includes("Trade Republic")?" "+L("Con «Precio Directo» manda la bolsa que elijas; compruébalo en su app.","With \"Direct Price\" the hours are those of the exchange you pick: check it in their app."):""));
- return r.length?`<div class="c n" id="cal">${r.map(x=>`<p style="margin:4px 0">${x}</p>`).join("")}</div>`:""}
+ return r.map(x=>`<p>${x}</p>`).join("")}
 // Próximos días especiales de una bolsa, para la pantalla de Tu mercado
 const proxC=(m,ya=new Date())=>{const h=diaTZ(ya,HM[m][0]);return[...CAL[m].no.split(" ").map(d=>[d,0]),...Object.entries(CAL[m].me)].filter(x=>x[0]>=h).sort().slice(0,4).map(([d,c])=>`${new Date(d+"T12:00Z").toLocaleDateString(en()?"en-GB":"es-ES",{weekday:"short",day:"numeric",month:"short"}).replace(/[.,]/g,"")}${c?` (${L("hasta las","until")} ${hm2(momento(HM[m][0],d,c))})`:""}`).join(" · ")};

@@ -104,11 +104,11 @@ def test_todo_ilegible_conserva_el_original(abre):
 
 def test_la_copia_se_recuerda_con_un_icono(abre):
     g = abre(VIEJA)
-    assert "Toca guardar" not in g.inner_text("#m") and g.locator("#cop").is_visible()
-    g.click("#cop"); assert "Copia de seguridad" in g.inner_text("#m") or "copia" in g.inner_text("#m"); assert g.locator("#cop").is_hidden()
+    assert "Toca guardar" not in g.inner_text("#m") ; hay = lambda: g.evaluate("avVis().some(z=>z.ti=='Copia de seguridad')"); assert hay()
+    g.click("#avi"); g.click("#d [data-a=irCop]"); assert "copia" in g.inner_text("#m") and not g.evaluate("$('d').open")
     g.evaluate("pf=null;pinta()"); assert "Toca guardar una copia" in g.inner_text("#m")
-    g.evaluate("S.copia=Date.now();S.cambios=9;vista='hoy';pinta()"); assert g.locator("#cop").is_hidden()
-    g.evaluate("S.cambios=10;pinta()"); assert g.locator("#cop").is_visible()
+    g.evaluate("S.copia=Date.now();S.cambios=9;vista='hoy';pinta()"); assert not hay()
+    g.evaluate("S.cambios=10;pinta()"); assert hay()
     # En Mercado, un icono lleva a los datos; en el resto no está
     g.evaluate("vista='hoy';pinta()"); g.click("[data-a=irDat]"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a").count() == 2
     # Al volver: sin animación y en Mercado; al abrirla otra vez, como siempre
@@ -192,7 +192,7 @@ def test_bienvenida(abre):
 def test_precio_raro_avisa(abre):
     g = abre(VIEJA)
     g.evaluate("()=>{V.raros=['SAN.MC'];vista='ops';pinta()}")
-    assert "Precio por confirmar" in texto(g)
+    g.click("#avi"); t = g.inner_text("#d"); assert "Precio por confirmar" in t and "Santander" in t and "Toca actuar" in t and "Precio por confirmar" not in g.inner_text("#m")
 
 
 def pide(g, f):
@@ -607,7 +607,7 @@ def test_actualizar_el_perfil_pegando_otro(abre):
 def test_recordatorio_por_el_trabajo(abre):
     g = abre(VIEJA); e = g.evaluate                       # copia antigua: apagado y sin rastro
     assert e("S.rvt") == dict(on=False, q=["accion", "etf", "fondo", "cripto"], t="")
-    e("vista='ops';pf=null;vO='pos';pinta()"); assert not g.locator("#rvp").count()
+    e("vista='ops';pf=null;vO='pos';pinta()"); assert not e("avTodos().some(z=>/Revisado/.test(z.ac.join()))")
     e("detalle('SAN.MC')"); assert not g.locator("[data-rvt]").count(); e("$('d').close()")
     perfil(g, "rvt"); g.locator("[data-a=rvtS][data-k='1']").tap(); g.fill("#rv_t", "Dar de alta <img src=x onerror=window.MALO=1>")
     g.locator("[data-a=rvtQ][data-k=cripto]").tap()
@@ -617,16 +617,13 @@ def test_recordatorio_por_el_trabajo(abre):
     e("detalle('SAN.MC');verTab('com')"); assert "Dar de alta" in g.locator("#d [data-rvt]").inner_text(); e("$('d').close()")
     assert e("vRvt('fondo')") and not e("vRvt('cripto')") and not e("window.MALO")
     # Lo comprado avisa hasta marcarlo
-    e("vista='ops';pf=null;vO='pos';pinta()"); assert "2 posiciones sin revisar" in g.locator("#rvp").inner_text()
-    g.locator("#rvp summary").tap(); g.locator("[data-a=rvtOk]").first.tap()
-    assert "1 posición sin revisar" in g.locator("#rvp").inner_text() and g.locator("[data-a=rvtOk]").first.is_visible()
-    g.locator("[data-a=rvtOk]").first.tap(); assert not g.locator("#rvp").count() and e("S.ops.every(o=>o.rvt==hoyISO())")
+    e("vista='ops';pf=null;vO='pos';pinta()"); b = g.locator("#d [data-a=avF][data-f=rvt]"); g.locator("#avi").tap(); assert b.count() == 2 and "Dar de alta" in g.inner_text("#d")
+    b.first.tap(); assert b.count() == 1; b.first.tap(); assert b.count() == 0 and e("S.ops.every(o=>o.rvt==hoyISO())"); e("$('d').close()")
     # Una compra nueva vuelve a pedirlo: en simulada no sale la casilla
     e("formOp({cla:'accion',t:'SAN.MC',nombre:'Santander',mer:'es',mon:'€',fx:1,ent:5,n:3,stop:4.5,obj:null,tipo:'simulada',plat:'tr',hor:'medio'})")
     assert not g.locator("#o_rvt").is_visible(); g.select_option("#o_tipo", "real"); assert g.locator("#o_rvt").is_visible()
-    g.locator("[data-a=guardaOp]").tap(); assert "1 posición sin revisar" in g.locator("#rvp").inner_text()
+    g.locator("[data-a=guardaOp]").tap(); assert e("abiertas().filter(rvtF).length") == 1
     e("formOp(S.ops.at(-1))"); g.locator("#o_rvt").check(); g.locator("[data-a=guardaOp]").tap(); assert e("S.ops.at(-1).rvt==hoyISO()")
-    g.wait_for_selector("#rvp", state="detached")
     # Se conserva al recargar y al vender una parte
     g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("S.ops.every(o=>o.rvt)&&!abiertas().some(rvtF)")
     e("sacaL(S.ops,[S.ops[0]],4,{fecha:hoyISO(),precio:6,fx:1})"); assert e("S.ops.every(o=>o.rvt)")
@@ -831,3 +828,28 @@ def test_orden_enviada_no_cuenta_hasta_ejecutarse(abre):
     assert e("[S.ops.length,S.pend.length,S.pend[0].n]") == [n + 1, 1, 5]; g.locator("[data-a=penX]").tap(); assert e("S.pend.length") == 0
     # Registrar algo ya comprado sigue entrando directo
     e(f.replace("est:'env'", "x:1")); assert not e("esEnv()"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open"); assert e("[S.ops.length,S.pend.length]") == [n + 2, 0]
+
+
+def test_avisos_en_la_campana_y_sin_stop(abre):
+    g = abre(VIEJA); e = g.evaluate; abrir = lambda: e("abreAv()"); avs = lambda: e("avVis().map(z=>z.ti)")
+    e("S.copia=Date.now();S.cambios=0;S.rev=Date.now();S.ops=[];CAL.es.me={};CAL.uk.me={};CAL.de.me={};Object.values(CAL).forEach(c=>c.no='');pinta()")
+    assert avs() == [] and g.locator(".bdg").count() == 0; g.click("#avi"); assert "No hay nada pendiente" in g.inner_text("#d"); e("$('d').close()")
+    f = "formOp({cla:'accion',t:'%s',nombre:'%s',mer:'es',mon:'€',fx:1,ent:px(fila('%s')),n:3,stop:%s,obj:null,plat:'tr',hor:'medio'})"; guarda = lambda: (g.locator("[data-a=guardaOp]").tap(), g.wait_for_function("()=>!$('d').open"))
+    # Con stop sin poner en el bróker: sale en la campana y no en la tarjeta
+    e(f % ("SAN.MC", "Santander", "SAN.MC", "px(fila('SAN.MC'))*.5")); guarda()
+    assert "Santander" in avs() and "stop" not in g.inner_text("#m .pos").lower() and g.locator(".bdg").count() == 1
+    abrir(); assert "falta poner el stop" in g.inner_text("#d").lower(); g.locator("[data-f=puesto]").tap(); assert e("S.ops[0].puesto") and "falta poner el stop" not in g.inner_text("#d").lower(); e("$('d').close()")
+    # Sin stop a propósito: se marca, se guarda y no avisa. Vacío y sin marcar, avisa y se puede aceptar
+    e(f % ("BBVA.MC", "BBVA", "BBVA.MC", "null")); g.locator("#o_sst").check(); assert g.locator("#o_stop").is_disabled() and g.locator("#o_puesto").is_hidden(); guarda()
+    assert e("[S.ops[1].stop,S.ops[1].sst]") == [None, True] and not e("avisosDe(S.ops[1]).some(z=>/stop/.test(z[1]))") and e("sanear(JSON.parse(JSON.stringify(S))).ops[1].sst")
+    e(f % ("ITX.MC", "Inditex", "ITX.MC", "null")); guarda(); assert "Inditex" in avs(); abrir(); g.locator("[data-f=sst]").tap(); assert e("S.ops[2].sst") and not e("avisosDe(S.ops[2]).some(z=>/stop/.test(z[1]))"); e("$('d').close()")
+    # En trading también se puede, si se dice
+    e("S.man=baseMan();S.plan=S.meta=null;pinta()"); e(f % ("IBE.MC", "Iberdrola", "IBE.MC", "null")); g.select_option("#o_blq", "tr"); g.locator("[data-a=guardaOp]").tap(); assert "Sin stop" in g.inner_text("#er")
+    g.locator("#o_sst").check(); guarda(); assert e("[S.ops[3].blq,S.ops[3].sst]") == ["tr", True] and not e("avisosM(S.ops[3]).some(z=>/stop/.test(z[1]))")
+    # Ocultar y recuperar
+    e("S.ops[0].sf=true;pinta()"); abrir(); n = g.locator("#d .avc").count(); g.locator("[data-a=avO]").first.tap(); assert g.locator("#d .avc").count() == n - 1; g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("Object.keys(S.avx).length") == 1
+    e("abreAv()"); g.locator("[data-a=avT]").tap(); assert e("S.avx") == {}; e("$('d').close()")
+    # En el plan de compra
+    e("S.man=null;detalle('BBVA.MC');verTab('com')"); g.locator("[data-rk='s:no']").tap(); t = g.inner_text("#rr"); assert "sin stop" in t and "Si cae un 20 %" in t and g.locator("#st").is_disabled() and g.locator("[data-rk='m:p']").count() == 0
+    g.locator("[data-a=nueva]").tap(); assert g.locator("#o_sst").is_checked() and e("esEnv()"); guarda(); assert e("[S.pend[0].stop,S.pend[0].sst]") == [None, True]
+    e("detalle('BBVA.MC');verTab('com')"); g.locator("[data-rk='s:no']").tap(); g.locator("[data-rk='s:2']").tap(); assert not g.locator("#st").is_disabled() and float(g.input_value("#st").replace(",", ".")) > 0
