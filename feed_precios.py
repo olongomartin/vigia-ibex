@@ -149,6 +149,7 @@ def trae_fondos(tks):
         return {t: z for t, z in ex.map(uno, tks) if z}
 
 
+VEL = 2                                             # súbelo para que todos renueven su histórico en la próxima pasada
 VELA = {}                                           # {ticker: {día: (apertura, máximo y mínimo entre el cierre, y volumen)}} de la última descarga
 
 
@@ -334,7 +335,7 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
     """Añade a la pasada la variación del día y, si toca, devuelve el histórico renovado: {ticker: {día: cierre}}; si no, None."""
     ahora, lee = ahora or datetime.now(MADRID), lee or lee_hist
     h, hist = None, (antes or {}).get("hist")
-    if edad({"hora": hist}, ahora) >= RENUEVA or not (antes or {}).get("b") or not antes.get("vel"):      # vel: el histórico ya lleva velas
+    if edad({"hora": hist}, ahora) >= RENUEVA or not (antes or {}).get("b") or antes.get("vel") != VEL or set(o["p"]) - set(antes.get("p") or {}):      # también si hay un activo nuevo
         n = trae(list(o["p"]))
         if len(n) >= len(o["p"]) * .7:
             h = {t: {f: v for f, v in une(n.get(t) or {}, lee(t), z[0], f"{ahora:%Y-%m-%d}").items() if f >= DESDE.get(t, "")} for t, z in o["p"].items()}
@@ -343,7 +344,7 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
         else:
             print(f"::warning::Histórico: solo {len(n)} de {len(o['p'])}, sigue el que había")
     o["b"] = {t: bases(x, f"{ahora:%Y-%m-%d}") for t, x in h.items() if x} if h else (antes or {}).get("b") or {}
-    o["vel"] = 1 if h else (antes or {}).get("vel") or 0
+    o["vel"] = VEL if h else (antes or {}).get("vel") or 0
     o["a"], o["hist"] = anteriores(o, antes, h.get if h else lee, bool(h)), hist
     return h
 

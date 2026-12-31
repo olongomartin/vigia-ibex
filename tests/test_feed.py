@@ -185,3 +185,9 @@ def test_velas_en_proporcion_al_cierre():
     r = F.velas("A.L", {"2026-12-24": 1.0, "2026-12-28": 1.02, "2026-12-29": 1.03, "2026-12-30": .45})       # en peniques la fuente, en libras lo guardado; la última vela es imposible
     assert r == dict(t="A.L", d=["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], c=[1.0, 1.02, 1.03, .45], o=[None, 1.0, 1.02, None], h=[None, 1.03, 1.04, None], l=[None, .99, 1.01, None], v=[None, 5, None, None])
     F.guarda_velas("F", pd.DataFrame(dict(Open=[1.], High=[1.], Low=[1.], Close=[1.], Volume=[0]), index=i[:1])); assert F.velas("F", {"2026-12-28": 1.0}) == dict(t="F", d=["2026-12-28"], c=[1.0]); F.VELA.clear()
+
+
+def test_un_activo_nuevo_pide_su_historico():
+    ah = datetime(2026, 12, 30, 10, tzinfo=F.MADRID); p = lambda *t: dict(hora=ah.isoformat(), p={x: [10.5, "2026-12-30", "10:00"] for x in t}); tr = lambda ts: {t: {"2026-12-29": 10.0} for t in ts}
+    a = p("^A"); F.con_historia(a, None, ah, tr, lambda t: {}); b = p("^A"); assert F.con_historia(b, a, ah, lambda t: 1 / 0, lambda t: {}) is None
+    c = p("^A", "^B"); assert "^B" in F.con_historia(c, b, ah, tr, lambda t: {}) and c["a"]["^B"] == [10.0, "2026-12-29"]
