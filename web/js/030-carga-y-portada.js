@@ -94,7 +94,7 @@ function pinta(){ponLetra();
  if(!navigator.onLine&&!INLINE)h+=`<div class="av"><b>${L("Sin conexión.","Offline.")}</b> ${L(`Ves los últimos datos guardados, de ${haceT(edad()).replace("del ","el ")}. Puedes consultar y anotar; no los uses para decidir.`,`You are seeing the last saved data, ${haceT(edad())}. You can look and log; don't use it to decide.`)}</div>`;
  if(ESPRU)h+=`<div class="av"><b>${L("VERSIÓN DE PRUEBAS.","TEST VERSION.")}</b> ${L("Usa una copia de tu cartera: lo que cambies aquí no toca la de verdad.","It uses a copy of your portfolio: changes here don't touch the real one.")}<br><button data-a="pruC">${L("Copiar otra vez mi cartera","Copy my portfolio again")}</button></div>`;
  if(aviso)h+=`<div class="av">${esc(aviso)}</div>`;
- $("m").innerHTML=h+segura({hoy:vHoy,hot:vHot,not:vNot,ops:vOps,guia:vGuia,perfil:vPerfil}[vista]);if(vista=="ops")asoma();
+ $("m").innerHTML=h+segura({hoy:vHoy,hot:vHot,not:vNot,ops:vOps,guia:vGuia,perfil:vPerfil}[vista]);if(vista=="ops"){asoma();pintaExc()}
  if(vista=="hoy"){if(mvista=="cripto"){if(coin())pieCripto()}else if(mvista=="bolsa")lista();carril()}}
 // Carrusel: al parar en una tarjeta se cambia de mercado o de moneda, y solo se repinta lo de debajo
 const claves=()=>mvista=="cripto"?D.criptos.map(k=>k.ticker):mks(),actual=()=>mvista=="cripto"?coin().ticker:merc();

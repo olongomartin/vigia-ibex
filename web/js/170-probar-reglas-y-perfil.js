@@ -111,8 +111,10 @@ const A={
  prS:b=>{const y=scrollY;S.pr=b.dataset.q;pinta();scrollTo(0,y);document.querySelector(`.pgr [data-q="${S.pr}"]`)?.focus({preventScroll:true})},
  tabO:b=>{vO=b.dataset.o;pinta();scrollTo(0,0);document.querySelector(`[data-o="${vO}"]`)?.focus({preventScroll:true})},
  verOps:b=>{volB=b.closest("[data-bkr]")?.dataset.bkr||null;abreOps(b.dataset.k)},brk:b=>{volB=null;abreBrk(b.dataset.pl)},
- abrG:b=>{const k=b.dataset.k,y=cG.has(k);y?cG.delete(k):cG.add(k);b.setAttribute("aria-expanded",y);b.closest(".gp").querySelector(".gb").hidden=!y},
- abrP:b=>{const k=b.dataset.k,c=b.closest(".pos"),y=!abP.has(k);y?abP.add(k):abP.delete(k);c.classList.toggle("ab",y);c.querySelector(".pd").inert=!y;c.querySelector(".ph").setAttribute("aria-expanded",y)},
+ // Todas las posiciones de la pantalla y sus grupos, a la vez
+ abrT:b=>{const y=!!b.dataset.k;document.querySelectorAll("#m .gps .gt1").forEach(z=>{y?cG.delete(z.dataset.k):cG.add(z.dataset.k);z.setAttribute("aria-expanded",y);z.closest(".gp").querySelector(".gb").hidden=!y});document.querySelectorAll("#m .gps .pos").forEach(c=>{if(abP.has(c.querySelector(".ph").dataset.k)!=y)A.abrP(c.querySelector(".ph"));else ponPos(c,y)});pintaExc()},
+ abrG:b=>{const k=b.dataset.k,y=cG.has(k);y?cG.delete(k):cG.add(k);b.setAttribute("aria-expanded",y);b.closest(".gp").querySelector(".gb").hidden=!y;pintaExc()},
+ abrP:b=>{const k=b.dataset.k,c=b.closest(".pos"),y=!abP.has(k);y?abP.add(k):abP.delete(k);ponPos(c,y);pintaExc()},
  delP:b=>{const ids=b.dataset.ids.split(","),g=S.ops.filter(o=>ids.includes(o.id));if(!g.length)return;const n=g.length,no=g[0].nombre;
   if(confirm(L(`¿Borrar ${no}${n>1?`, con sus ${n} compras`:""}? Desaparece como si no la hubieras anotado y no se puede deshacer. Si la has vendido, usa «Registrar transacción» → Venta: así cuenta en tus resultados y en Impuestos.`,`Delete ${no}${n>1?`, with its ${n} purchases`:""}? It disappears as if you had never logged it, and this can't be undone. If you sold it, use “Record transaction” → Sell instead, so it counts in your results and in Taxes.`))){const y=scrollY;S.ops=S.ops.filter(o=>!ids.includes(o.id));guarda(1);if($("d").open)$("d").close();pinta();scrollTo(0,y);aviso2(L("Posición borrada","Position deleted"))}else cieS()},
  cash:b=>{volB=b.closest("[data-bkr]")?.dataset.bkr||null;formCash(b.dataset.pl)},

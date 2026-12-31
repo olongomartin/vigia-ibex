@@ -944,3 +944,13 @@ def test_nasdaq_junto_al_sp500(abre):
     g.locator("#d [data-r='1A']").first.tap(); assert "Nasdaq 100" in g.inner_text("#d h1"); g.locator("#d .gav").tap(); g.wait_for_url("**/precios.html?de=vigia#%5ENDX"); g.goto(g.url.split("precios.html")[0]); g.wait_for_selector("#ix"); assert "Nasdaq 100" in g.inner_text("#d h1"); e("$('d').close()")
     # En el buscador, con sus fondos; y en España no sale
     e("abreB()"); g.fill("#bq", "nasdaq"); g.wait_for_selector("#bsl [data-ix]"); assert "iShares Nasdaq 100" in g.inner_text("#bsl"); g.locator("#bsl [data-ix]").tap(); g.wait_for_selector("#ix"); assert not e("$('bs').open"); e("$('d').close();S.mer='es';pinta()"); assert g.locator("#hb [data-ix]").count() == 0
+
+
+def test_expandir_y_colapsar_todo(abre):
+    ops = [OP, dict(OP, id="x2", t="BBVA.MC", nombre="BBVA"), dict(OP, id="x3", cla="fondo", t="0P0001CLDK.F", nombre="Fidelity MSCI World", stop=None)]
+    g = abre(dict(VIEJA, ops=ops)); g.evaluate("vista='ops';pf=null;vO='pos';cv='todo';pinta()"); ex, co = g.locator(".exc button").first, g.locator(".exc button").last; n = lambda: g.locator("#m .pos.ab").count(); gr = lambda: g.locator("#m .gb:not([hidden])").count()
+    assert n() == 0 and gr() == 2 and ex.is_enabled() and co.is_enabled()
+    ex.tap(); assert n() == 3 and gr() == 2 and ex.is_disabled() and g.evaluate("abP.size") == 3
+    g.evaluate("pinta()"); assert n() == 3 and ex.is_disabled()          # se conserva al repintar
+    co.tap(); assert n() == 0 and gr() == 0 and co.is_disabled() and g.evaluate("cG.size") == 2
+    ex.tap(); g.locator("#m .ph").first.tap(); assert n() == 2 and ex.is_enabled() and co.is_enabled()
