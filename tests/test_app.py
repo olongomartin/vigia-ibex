@@ -1001,3 +1001,9 @@ def test_plan_por_titulos_importe_o_riesgo(abre):
     g.fill("#tit", "7"); g.fill("#ent", str(e("+(num($('ent').value)*1.1).toFixed(2)")).replace(".", ",")); assert e("plan.n") == 7      # cambiar el precio no cambia los títulos
     g.click('[data-rk="m:i"]'); g.fill("#inv", "5000"); assert 0 < e("costeDe(plan)") <= 5000
     g.click('[data-rk="m:p"]'); assert g.locator("#bp").is_visible() and not g.locator("#bt").is_visible()
+
+
+def test_lo_que_tengo_es_del_mercado_que_se_ve(abre):
+    ops = [OP, dict(OP, id="u1", t="AAPL", nombre="Apple", mer="us", mon="$", fx=1.1), dict(OP, id="u2", t="MSFT", nombre="Microsoft", mer="us", mon="$", fx=1.1)]
+    g = abre(dict(VIEJA, ops=ops)); ver = lambda m: g.evaluate("m=>{vista='hoy';mvista='bolsa';S.mer=m;pinta();return [...document.querySelectorAll('#hb [data-cv]')].map(b=>b.innerText).join('|')}", m)
+    assert "Tengo 1 en España" in ver("es") and "Tengo 2 en EE. UU." in ver("us") and ver("uk") == "" and ver("de") == "" and "Tengo 2 en Nasdaq" in ver("nq")
