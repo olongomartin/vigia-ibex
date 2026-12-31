@@ -934,3 +934,13 @@ def test_cerrar_radar_vuelve_a_vigia(abre, web):
         g.evaluate("detalle('SAN.MC')"); g.locator("#d .gav").tap(); g.wait_for_selector("#d[open] .vv"); assert "Vigía" in g.inner_text("#ce") and g.locator("[data-p='6']").get_attribute("aria-pressed") == "true"; g.locator("#ce").tap(); g.wait_for_selector("nav:not([hidden])", state="attached"); g.wait_for_selector("#d[open] .gav"); assert "precios.html" not in g.url
     finally:
         (web[1] / "p0.json").replace(web[1] / "precios.json")
+
+
+def test_nasdaq_junto_al_sp500(abre):
+    g = abre(VIEJA); e = g.evaluate; e("vista='hoy';mvista='bolsa';S.mer='us';pinta()")
+    assert e("[D.mer.us.indice.t,D.mer.us.otros.map(i=>i.t),D.mer.es.otros]") == ["^GSPC", ["^NDX"], None]
+    f = g.locator("#hb [data-ix='us~^NDX']"); assert "Nasdaq 100" in f.inner_text() and "%" in f.inner_text(); f.tap(); g.wait_for_selector("#ix"); t = g.inner_text("#d")
+    assert "Las 100 mayores empresas del Nasdaq" in t and "iShares Nasdaq 100" in t and "MyInvestor Nasdaq 100" in t and "Valores sobre su media" not in t and "Los que más suben" not in t
+    g.locator("#d [data-r='1A']").first.tap(); assert "Nasdaq 100" in g.inner_text("#d h1"); g.locator("#d .gav").tap(); g.wait_for_url("**/precios.html?de=vigia#%5ENDX"); g.goto(g.url.split("precios.html")[0]); g.wait_for_selector("#ix"); assert "Nasdaq 100" in g.inner_text("#d h1"); e("$('d').close()")
+    # En el buscador, con sus fondos; y en España no sale
+    e("abreB()"); g.fill("#bq", "nasdaq"); g.wait_for_selector("#bsl [data-ix]"); assert "iShares Nasdaq 100" in g.inner_text("#bsl"); g.locator("#bsl [data-ix]").tap(); g.wait_for_selector("#ix"); assert not e("$('bs').open"); e("$('d').close();S.mer='es';pinta()"); assert g.locator("#hb [data-ix]").count() == 0

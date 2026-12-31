@@ -114,7 +114,9 @@ function carril(){const c=$("car");if(!c)return;const ks=claves(),n=ks.length,b=
 const pts=(ks,f,n)=>`<div class="pt${ks.length>5?" lg":""}">${ks.map(k=>`<button data-ir="${k}" aria-pressed="${k==actual()}" aria-label="${n(k)}">${f(k)}</button>`).join("")}</div>`;
 // Bandera redonda: recorte cuadrado de la normal
 const banR=k=>`<svg viewBox="${k=="us"?0:5} 0 20 20" aria-hidden="true">${BN[k]}</svg>`;
-const idx=m=>{const ix=D.mer[m].indice;if(!ix)return null;const z=vivo(ix.t,ix.fecha);return{ix,p:z?z[0]:ix.cierre,d:varP(ix)}};
+// k: un mercado (su índice de referencia) o mercado~ticker, para los otros, como us~^NDX
+const ixD=k=>{const[m,t]=String(k).split("~"),d=D.mer[m];return(t?d?.otros?.find(i=>i.t==t):d?.indice)||null},ixO=()=>mks().flatMap(m=>(D.mer[m].otros||[]).map(i=>m+"~"+i.t));
+const idx=m=>{const ix=ixD(m);if(!ix)return null;const z=vivo(ix.t,ix.fecha);return{ix,p:z?z[0]:ix.cierre,d:varP(ix)}};
 // Abierta solo si es su horario y hay un precio reciente (así un festivo no sale como abierto). null: en horario, pero sin precio reciente
 const HM={es:["Europe/Madrid",540,1050],de:["Europe/Berlin",540,1050],uk:["Europe/London",480,990],us:["America/New_York",570,960]};
 function abierta(m,ya=new Date()){const[tz]=HM[m],q=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(ya).map(z=>[z.type,z.value])),t=+q.hour*60+ +q.minute,se=sesB(m,diaTZ(ya,tz));if(!se||t<se[0]||t>=se[1])return false;

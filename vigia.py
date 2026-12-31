@@ -35,6 +35,7 @@ def limpiar(df, ahora=None, cripto=False, mercado="es"):
 
 
 MONEDA = {}
+PRINCIPAL = {"^IBEX", "^GSPC", "^FTSE", "^GDAXI"}      # el índice de referencia de cada mercado
 SIMBOLO = {"EUR": "€", "USD": "$", "GBP": "£", "GBp": "£"}
 
 
@@ -747,6 +748,11 @@ def yf_historico(t):
     raise ValueError("sin histórico suficiente")
 
 
+def indices(mer):
+    """Todos los índices: el de referencia de cada mercado y los demás."""
+    return [i for d in mer.values() for i in [d.get("indice"), *d.get("otros", [])] if i]
+
+
 def resumen_indice(df, nombre, ticker):
     n, c = df.iloc[-260:], df.Close
     caida, hoy = c / c.cummax() - 1, c.index[-1]
@@ -1107,7 +1113,10 @@ def main():
         try:
             df = inventar(i) if DEMO else descargar(t, False, m)
             if t.startswith("^"):
-                mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
+                if t in PRINCIPAL:
+                    mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
+                else:                   # los demás índices del mercado, como el Nasdaq 100: solo se enseñan
+                    mer[m].setdefault("otros", []).append(resumen_indice(df, nombre, t))
                 continue
             fila, d = analizar(t, nombre, df)
             dss.setdefault(m, {})[t] = d
@@ -1175,13 +1184,13 @@ def main():
             x["fund"]["res"] = [str((hoy + timedelta(days=k % 60)).date()), k % 2 == 0] if k % 7 else None
         datos["noticias"] = guardar_noticias(valores)
         r, P, ses = np.random.default_rng(7), {}, {}
-        for x in filas + criptos + [dict(k, **k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [z for z in prods if z["clase"] == "etf"] + [d["indice"] for d in mer.values() if "indice" in d]:
+        for x in filas + criptos + [dict(k, **k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [z for z in prods if z["clase"] == "etf"] + indices(mer):
             t, n = x.get("ticker") or x["t"], 35
             c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
             P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
         datos["lab"] = escribe_lab(dss, idx)
-        datos["max"] = escribe_max([x["ticker"] for x in filas + criptos] + [en_dolares(k["ticker"]) for k in criptos] + [d["indice"]["t"] for d in mer.values() if "indice" in d])
-        for x in filas + criptos + [dict(k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [d["indice"] | {"ticker": d["indice"]["t"]} for d in mer.values() if "indice" in d]:      # que el dato inventado acabe en el precio de hoy
+        datos["max"] = escribe_max([x["ticker"] for x in filas + criptos] + [en_dolares(k["ticker"]) for k in criptos] + [i["t"] for i in indices(mer)])
+        for x in filas + criptos + [dict(k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [i | {"ticker": i["t"]} for i in indices(mer)]:      # que el dato inventado acabe en el precio de hoy
             z = datos["max"][x["ticker"]]
             z["c"] = [float(f"{y * x['cierre'] / z['c'][-1]:.4g}") for y in z["c"]]
         datos["precios"] = dict(hora=hoy.isoformat(timespec="minutes"), fx=cambio(), p=P, i=ses)
@@ -1201,7 +1210,7 @@ def main():
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Probar reglas: {type(e).__name__} {e}")
         try:
-            escribe_max([d["indice"]["t"] for d in mer.values() if "indice" in d] + [x["ticker"] for x in filas] + [z for k in criptos for z in (k["ticker"], en_dolares(k["ticker"]))])
+            escribe_max([i["t"] for i in indices(mer)] + [x["ticker"] for x in filas] + [z for k in criptos for z in (k["ticker"], en_dolares(k["ticker"]))])
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Histórico largo: {type(e).__name__} {e}")
     if DEMO:

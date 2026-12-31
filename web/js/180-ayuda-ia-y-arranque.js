@@ -150,7 +150,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden||!cargado)r
  K=D.demo?"vigia-demo":K0;S=base();try{localStorage.getItem(K)}catch(e){aviso=sinGuardar()}
  let hayD=g!=null;try{const t=leeTodo(g);hayD=!!t;if(t){S=sanear(t);apartaMal();versionDia();guarda()}}catch(e){try{localStorage.setItem(K+"-dañado",g)}catch(_){}aviso="No he podido leer tus operaciones guardadas. Vuelve a una versión anterior en Perfil → Copia de seguridad, o restaura tu última copia."}
  aplicaR();S.mer=S.reg;ponOcu(S.ocu);const vv=String(window.VUELVE||"").split("|");if(S.ops.length&&vv[0]!="mercado")vista="ops";if(vv.length==3&&["hoy","hot","not","ops"].includes(vv[1])&&!(vv[1]=="hot"&&senc()))vista=vv[1]; // con algo anotado se abre en Cartera; si no, en Mercado
- navigator.storage?.persist?.();document.querySelector("nav").hidden=$("top").hidden=false;pinta();traeC();if(!hayD)bienv(0);else if(vv[0]=="i"&&D.mer[vv[2]]?.indice)abreIndice(vv[2]);else if(vv[0]=="f"&&fila(vv[2]))detalle(vv[2]);if(arranca)refresca();
+ navigator.storage?.persist?.();document.querySelector("nav").hidden=$("top").hidden=false;pinta();traeC();if(!hayD)bienv(0);else if(vv[0]=="i"&&ixD(vv[2]))abreIndice(vv[2]);else if(vv[0]=="f"&&fila(vv[2]))detalle(vv[2]);if(arranca)refresca();
  if(!INLINE&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 // Al volver la conexión se refresca; si la app está abierta en otra pestaña, manda lo último guardado
 addEventListener("pageshow",e=>{if(e.persisted)try{sessionStorage.removeItem("vigia:vuelta")}catch(x){}});
