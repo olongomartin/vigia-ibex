@@ -846,9 +846,12 @@ def test_avisos_en_la_campana_y_sin_stop(abre):
     # En trading también se puede, si se dice
     e("S.man=baseMan();S.plan=S.meta=null;pinta()"); e(f % ("IBE.MC", "Iberdrola", "IBE.MC", "null")); g.select_option("#o_blq", "tr"); g.locator("[data-a=guardaOp]").tap(); assert "Sin stop" in g.inner_text("#er")
     g.locator("#o_sst").check(); guarda(); assert e("[S.ops[3].blq,S.ops[3].sst]") == ["tr", True] and not e("avisosM(S.ops[3]).some(z=>/stop/.test(z[1]))")
-    # Ocultar y recuperar
-    e("S.ops[0].sf=true;pinta()"); abrir(); n = g.locator("#d .avc").count(); g.locator("[data-a=avO]").first.tap(); assert g.locator("#d .avc").count() == n - 1; g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("Object.keys(S.avx).length") == 1
-    e("abreAv()"); g.locator("[data-a=avT]").tap(); assert e("S.avx") == {}; e("$('d').close()")
+    # Leído y no leído, uno a uno y todos; se conserva al recargar
+    e("S.ops[0].sf=true;pinta()"); abrir(); sin = g.locator("#d .avc:not(.lei)"); n = sin.count(); sin.first.locator("[data-a=avO]").tap(); assert sin.count() == n - 1 and "Leídos (1)" in g.inner_text("#d") and e("avVis().length") == n - 1
+    g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("Object.keys(S.avx).length") == 1
+    abrir(); n = sin.count(); g.locator("#avl summary").tap(); g.locator("[data-a=avT]").tap(); assert e("S.avx") == {} and sin.count() == n + 1
+    g.locator("[data-a=avO]:not([data-k])").tap(); assert sin.count() == 0 and "sin leer" in g.inner_text("#d") and g.locator(".bdg").count() == 0; e("S.avx={};pinta()")
+    e("$('d').close()")
     # En el plan de compra
     e("S.man=null;detalle('BBVA.MC');verTab('com')"); g.locator("[data-rk='s:no']").tap(); t = g.inner_text("#rr"); assert "sin stop" in t and "Si cae un 20 %" in t and g.locator("#st").is_disabled() and g.locator("[data-rk='m:p']").count() == 0
     g.locator("[data-a=nueva]").tap(); assert g.locator("#o_sst").is_checked() and e("esEnv()"); guarda(); assert e("[S.pend[0].stop,S.pend[0].sst]") == [None, True]
