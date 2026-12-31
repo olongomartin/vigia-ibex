@@ -47,7 +47,7 @@ def alcance(datos, p, m, dia):
     """Cuántos valores bajan en esa sesión y qué sector cae más."""
     xs = []
     for x in datos["filas"]:
-        if x["mer"] == m:
+        if x["mer"] == m and x.get("nq") != 2:
             f = x.get("f") or datos["mer"][m]["f"][-len(x["c"]):]
             y = cambios(dict(f=f, c=x["c"], cierre=x["cierre"], fecha=x["fecha"]), p.get(x["ticker"]))
             if y.get("sesion") == dia and y.get("dia") is not None:
@@ -73,7 +73,7 @@ def busca(datos, precios, nt, cfg, hoy, antes):
     """Avisos nuevos de hoy o de la última noche que no estén ya en `antes`."""
     p, ser, sal = precios.get("p", {}), precios.get("i", {}), []
     hechos = {(a["m"], a["ses"]) for a in antes}
-    cand = [(m, d["indice"]["nombre"], d["indice"]["t"], d["indice"]) for m, d in datos["mer"].items() if d.get("indice")]
+    cand = [(m, d["indice"]["nombre"], d["indice"]["t"], d["indice"]) for m, d in datos["mer"].items() if d.get("indice") and m in cfg]     # el Nasdaq no tiene umbrales probados y repetiría el aviso de EE. UU.
     for k in datos["criptos"]:
         if k["ticker"] == "BTC-EUR" and k.get("usd"):
             z = {**k, **k["usd"]}

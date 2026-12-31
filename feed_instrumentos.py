@@ -42,8 +42,8 @@ def isin_ok(i):
 def controla(ms):
     """Errores que impiden publicar. Lista vacía si el maestro está bien."""
     e = []
-    for k in ("id", "ticker", "isin"):
-        vs = [m[k] for m in ms if m[k]]
+    for k in ("id", "ticker", "isin"):       # la misma empresa puede cotizar en dos países, como Ferrovial: ahí el ISIN se repite
+        vs = [m[k] + (f" ({m['mercado']})" if k == "isin" and m["tipo"] == "accion" else "") for m in ms if m[k]]
         e += [f"{k} repetido: {v}" for v in sorted({v for v in vs if vs.count(v) > 1})]
     for m in ms:
         q = m["ticker"] or m["id"]

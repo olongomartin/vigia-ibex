@@ -936,14 +936,14 @@ def test_cerrar_radar_vuelve_a_vigia(abre, web):
         (web[1] / "p0.json").replace(web[1] / "precios.json")
 
 
-def test_nasdaq_junto_al_sp500(abre):
+def test_indice_nasdaq_y_buscador(abre):
     g = abre(VIEJA); e = g.evaluate; e("vista='hoy';mvista='bolsa';S.mer='us';pinta()")
-    assert e("[D.mer.us.indice.t,D.mer.us.otros.map(i=>i.t),D.mer.es.otros]") == ["^GSPC", ["^NDX"], None]
-    f = g.locator("#hb [data-ix='us~^NDX']"); assert "Nasdaq 100" in f.inner_text() and "%" in f.inner_text(); f.tap(); g.wait_for_selector("#ix"); t = g.inner_text("#d")
-    assert "Las 100 mayores empresas del Nasdaq" in t and "iShares Nasdaq 100" in t and "MyInvestor Nasdaq 100" in t and "Valores sobre su media" not in t and "Los que más suben" not in t
+    assert e("[D.mer.us.indice.t,D.mer.nq.indice.t,ixO().length]") == ["^GSPC", "^NDX", 0]
+    e("abreIndice('nq')"); g.wait_for_selector("#ix"); t = g.inner_text("#d")
+    assert "Las 100 mayores empresas del Nasdaq" in t and "iShares Nasdaq 100" in t and "MyInvestor Nasdaq 100" in t and "Valores sobre su media" in t
     g.locator("#d [data-r='1A']").first.tap(); assert "Nasdaq 100" in g.inner_text("#d h1"); g.locator("#d .gav").tap(); g.wait_for_url("**/precios.html?de=vigia#%5ENDX"); g.goto(g.url.split("precios.html")[0]); g.wait_for_selector("#ix"); assert "Nasdaq 100" in g.inner_text("#d h1"); e("$('d').close()")
-    # En el buscador, con sus fondos; y en España no sale
-    e("abreB()"); g.fill("#bq", "nasdaq"); g.wait_for_selector("#bsl [data-ix]"); assert "iShares Nasdaq 100" in g.inner_text("#bsl"); g.locator("#bsl [data-ix]").tap(); g.wait_for_selector("#ix"); assert not e("$('bs').open"); e("$('d').close();S.mer='es';pinta()"); assert g.locator("#hb [data-ix]").count() == 0
+    e("abreB()"); g.fill("#bq", "nasdaq"); g.wait_for_selector("#bsl [data-ix]"); assert "iShares Nasdaq 100" in g.inner_text("#bsl"); g.locator("#bsl [data-ix]").tap(); g.wait_for_selector("#ix"); assert not e("$('bs').open")
+
 
 
 def test_expandir_y_colapsar_todo(abre):
@@ -954,3 +954,50 @@ def test_expandir_y_colapsar_todo(abre):
     g.evaluate("pinta()"); assert n() == 3 and ex.is_disabled()          # se conserva al repintar
     co.tap(); assert n() == 0 and gr() == 0 and co.is_disabled() and g.evaluate("cG.size") == 2
     ex.tap(); g.locator("#m .ph").first.tap(); assert n() == 2 and ex.is_enabled() and co.is_enabled()
+
+
+NAS = "S.mer='nq';mvista='bolsa';vista='hoy';pinta()"
+
+
+def test_nasdaq_es_una_pagina_y_no_un_pais(abre):
+    """Las acciones del Nasdaq son de EE. UU. para todo lo que se guarda y se paga; solo cambia con quién se comparan."""
+    g = abre(VIEJA); e = g.evaluate
+    assert e("mks()") == ["es", "us", "nq", "uk", "de"] and e("pais4()") == ["es", "us", "uk", "de"]
+    n, u, r = e("deM('nq').length"), e("deM('us').length"), e("D.rec.map(x=>x.ticker)")
+    assert n + len(r) == 100 and sorted(r) == ["ANT", "SPCX"] and u > 55
+    assert e("[esDe(fila('NVDA'),'us'),esDe(fila('NVDA'),'nq'),esDe(fila('MU'),'us'),esDe(fila('MU'),'nq'),esDe(fila('KO'),'nq')]") == [True, True, False, True, False]
+    assert e("D.todas.every(x=>['es','us','uk','de'].includes(x.mer))") and e("Object.keys(P).every(p=>stopEn(p,'nq')==stopEn(p,'us')&&cmil(p,'nq')==cmil(p,'us'))")
+    e(NAS); assert "Nasdaq" in texto(g) and "Recién llegadas a bolsa" in texto(g) and "SpaceX" in texto(g) and "Coca-Cola\n" not in g.inner_text("#li")
+    g.reload(); g.wait_for_selector("nav:not([hidden])")
+    assert e("sanear({...JSON.parse(JSON.stringify(S)),mer:'nq'}).mer") == "nq" and e("sanear({...JSON.parse(JSON.stringify(S)),reg:'nq',regf:true}).reg") == "es"
+    e("abreIndice('nq')"); assert "Nasdaq 100" in g.inner_text("#ix") and "iShares Nasdaq 100" in g.inner_text("#d"); e("$('d').close()")
+    e("abreReg()"); assert "Nasdaq" not in g.inner_text("#d"); e("$('d').close()")
+    e("vista='hot';hm='nq';pinta()"); assert len(texto(g)) > 200
+
+
+@pytest.mark.parametrize("idioma", ["es", "en"])
+def test_recien_llegada_a_bolsa(abre, idioma):
+    """Sin historia para la media de 200 no hay señales, pero la ficha, el buscador, los favoritos y el plan funcionan."""
+    g = abre(dict(VIEJA, idioma=idioma, fav=["ANT", "SPCX", "MU"], ops=[OP, dict(OP, id="a9", t="SPCX", nombre="SpaceX", mer="us", mon="$", fx=1.1, ent=90, stop=80)])); e = g.evaluate
+    for t in ("ANT", "SPCX"):
+        e(f"detalle('{t}')")
+        for k in ("res", "gra", "emp", "com"):
+            e(f"verTab('{k}')"); x = g.inner_text("#d"); assert not re.search(r"undefined|NaN|null|Infinity", x), (t, k, re.search(r".{30}(undefined|NaN|null|Infinity)", x))
+        assert e("plan&&plan.mer") == "us" and e("plan.stop>0&&plan.stop<plan.ent"); e("iaAcc(fila('%s'))" % t); assert "null" not in e("iaAcc(fila('%s'))+iaFav('%s')" % (t, t)); e("$('d').close()")
+    for v in ("mvista='favs';vista='hoy'", "vista='ops';vO='pos'", "vista='ops';vO='ana'", "vista='hot';hm='todos'"):
+        e(v + ";pinta()"); assert len(texto(g)) > 80 and not re.search(r"undefined|NaN", texto(g)), v
+
+
+def test_plan_por_titulos_importe_o_riesgo(abre):
+    g = abre(VIEJA); e = g.evaluate
+    e("detalle('SAN.MC');verTab('com')")
+    assert g.locator("#cm button").all_inner_texts() == ["Importe", "Títulos", "Riesgo"] and g.locator("#bi").is_visible() and not g.locator("#bt").is_visible()
+    n0 = e("plan.n"); g.click('[data-rk="m:n"]')
+    assert g.locator("#bt").is_visible() and not g.locator("#bi").is_visible() and e("plan.n") == n0      # parte de lo que ya había
+    g.fill("#tit", "7"); assert e("plan.n") == 7 and "con comisiones" in g.inner_text('[data-q="tit"]')
+    g.click('[data-rk="n:25"]'); assert e("plan.n") == 25 and g.input_value("#tit") == "25"
+    for mal in ("", "0", "2,5"):
+        g.fill("#tit", mal); assert e("plan") is None and "número entero" in g.inner_text("#rr")
+    g.fill("#tit", "7"); g.fill("#ent", str(e("+(num($('ent').value)*1.1).toFixed(2)")).replace(".", ",")); assert e("plan.n") == 7      # cambiar el precio no cambia los títulos
+    g.click('[data-rk="m:i"]'); g.fill("#inv", "5000"); assert 0 < e("costeDe(plan)") <= 5000
+    g.click('[data-rk="m:p"]'); assert g.locator("#bp").is_visible() and not g.locator("#bt").is_visible()

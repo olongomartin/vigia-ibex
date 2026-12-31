@@ -61,12 +61,13 @@ function detalle(t){
  <div class="seg tb" id="tb">${[["res",L("Resumen","Summary")],["emp",L("Empresa","Company")],["com",L("Comprar","Buy")]].map(([k,n])=>`<button data-tb="${k}" aria-pressed="${k=="res"}">${n}</button>`).join("")}</div>
  <div data-pn="res">${iaB("accion",t)}${resumen(x)}</div><div data-pn="emp" hidden> ${resTxt(x)?`<div class="c"><span class="n">${L("Próximos resultados","Next earnings")}</span><br><b>${resTxt(x)}</b></div>`:""}${vEmpresa(x)}${vDiv(x)}
  ${(()=>{const n=(NT?.n||[]).filter(z=>z.v.includes(x.ticker));return n.length?`<h2>${L("Noticias","News")}</h2>${n.slice(0,4).map(nota).join("")}`:""})()}
- <h2>Sector</h2><button class="c" data-sx="${x.sector}" data-sm="${x.mer}"><span class="x"><b>${SEC()[x.sector][0]}</b><span>${chip(sectores(x.mer).find(z=>z.k==x.sector).d)} ›</span></span></button>
+ <h2>Sector</h2><button class="c" data-sx="${x.sector}" data-sm="${x.rec?"nq":gru(x)}"><span class="x"><b>${SEC()[x.sector][0]}</b><span>${chip(sectores(x.rec?"nq":gru(x)).find(z=>z.k==x.sector)?.d)} ›</span></span></button>
 </div><div data-pn="com" hidden>
  <h2 id="plan">${L("Si decides entrar","If you decide to enter")}</h2>${vRvt("accion")}${vFrenos(tipoF(),x.ticker)}<p class="av">${vivo(x.ticker,x.fecha)?L(`Precio del ${fe(vivo(x.ticker,x.fecha)[1])} a las ${vivo(x.ticker,x.fecha)[2]} (Madrid).`,`Price from ${fe(vivo(x.ticker,x.fecha)[1])} at ${vivo(x.ticker,x.fecha)[2]} (Madrid).`):L(`Precio del cierre del ${fe(x.fecha)}.`,`Price from the close of ${fe(x.fecha)}.`)} ${L("No es en directo: pon abajo el que veas en tu bróker.","It is not live: enter below the one you see at your broker.")}</p>${vEspera(x)}<h3>1. ${L("Bróker","Broker")}</h3>${plats("pl")}<div id="pn"></div>
  <h3>2. ${L("Cuánto arriesgas","How much you risk")}${ayB("riesgo")}</h3><div id="ca">
  <div id="cam"></div><p style="margin-bottom:0"><b>${S.man?L("Para qué bloque","For which block"):L("Cuánto tiempo la quieres mantener","How long you want to hold it")}</b></p><div class="f ch" id="chz"></div><p style="margin-bottom:0"><b>${L("Decide por","Decide by")}</b></p><div class="seg" id="cm"></div>
  <div id="bi"><label>${L("Cuánto quieres invertir (€)","How much to invest (€)")}<input id="inv" inputmode="decimal"><span class="eqv" data-q="inv"></span></label><div class="f ch" id="ci"></div></div>
+ <div id="bt"><label>${L("Cuántos títulos quieres comprar","How many shares to buy")}<input id="tit" inputmode="numeric"><span class="eqv" data-q="tit"></span></label><div class="f ch" id="ct"></div></div>
  <div id="bp"><label>${L("Cuánto aceptas perder si salta el stop (€)","How much you accept losing if the stop triggers (€)")}<input id="per" inputmode="decimal"><span class="eqv" data-q="per"></span></label><div class="f ch" id="cp2"></div></div>
  <div class="q"><label><span>${L("Precio de compra","Purchase price")} (<span class="mo"></span>)</span><input id="ent" inputmode="decimal"><span class="eqv" data-q="ent"></span></label><label><span>${L("Vender si cae a","Sell if it falls to")} (<span class="mo"></span>)${ayB("stop")}</span><input id="st" inputmode="decimal"><span class="eqv" data-q="st"></span></label></div>
  <p class="n" style="margin:0">${L("Margen hasta el stop","Room to the stop")}${ayB("atr")}</p><div class="f ch" id="cs"></div><p class="n" id="sn" style="margin:0 0 10px"></p>
@@ -82,7 +83,7 @@ let gL={a:1,b:1,m5:1};
 const leyG=(p,m5,mas="")=>`<div class="lgn" role="group" aria-label="${L("Líneas del gráfico","Chart lines")}">${[["a",p||L("Precio","Price")],["b",L("Media de 200","200-day")],...(m5?[["m5",L("Media de 50","50-day")]]:[])].map(([k,n])=>`<button data-a="lin" data-l1="${k}" aria-pressed="${!!gL[k]}"><i style="background:var(--${k})"></i>${n}</button>`).join("")}</div>${mas?`<div class="k">${mas}</div>`:""}`;
 const dG=()=>$("d").querySelector("#g1");
 function verTab(k){document.querySelectorAll("#d [data-pn]").forEach(e=>e.hidden=e.dataset.pn!=k);document.querySelectorAll("#tb button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tb==k));const d=$("d").firstChild,t=$("tb"),c=document.querySelector("#d .cab").offsetHeight,y=t.previousElementSibling.offsetTop+t.previousElementSibling.offsetHeight-c;if(d.scrollTop>y)d.scrollTop=y;if(k=="com")calcula();pieBoton()}
-let plan=null,rk={m:"i",s:4,o:0,i:0,p:1},mon="€";
+let plan=null,rk={m:"i",s:4,o:0,i:0,p:1,n:null},mon="€";
 const din=(z,m,g)=>nf(z,2,g)+"\u00a0"+m;
 // Moneda en la que verás los precios en ese bróker
 const monEn=(p,x)=>P[p].eur?"€":x.mon,hazOp=(x,n,ent)=>({plat:S.plat,n,ent,mer:x.mer,mon,fx:FX(mon)});
@@ -93,26 +94,28 @@ function cuantas(ent,cabe,tope){let a=0,b=Math.floor(tope*FX(mon)/ent);while(a<b
 function ajusta(){
  moneda();const x=fila($("re").dataset.t),A=atrDe(x),k=enMon(x,px(x))<10?3:2,ent=num($("ent").value);if(!(ent>0))return;
  const pon=(i,z)=>$(i).value=inp(z.toFixed(k));
- $("st").disabled=rk.s=="no";if(rk.s=="no"){$("st").value="";rk.m="i";if(typeof rk.o=="number"&&rk.o>0)rk.o=0}else if(rk.s!=null)pon("st",Math.max(rk.s=="sop"?enMon(x,x.niv.sop[0])-A/2:ent-rk.s*A,.001));
+ $("st").disabled=rk.s=="no";if(rk.s=="no"){$("st").value="";if(rk.m=="p")rk.m="i";if(typeof rk.o=="number"&&rk.o>0)rk.o=0}else if(rk.s!=null)pon("st",Math.max(rk.s=="sop"?enMon(x,x.niv.sop[0])-A/2:ent-rk.s*A,.001));
  const st=num($("st").value);
  if(rk.o===0)$("ob").value="";else if(rk.o!=null)pon("ob",rk.o=="res"?enMon(x,x.niv.res[0]):rk.o=="an"?enMon(x,x.fund.obj[0]):ent+rk.o*(ent-st));
+ if(rk.n!=null)$("tit").value=rk.n;
  if(rk.p!=null)$("per").value=inp(+(capi()*rk.p/100).toFixed(2));
  if(rk.i!=null){const c=rk.i===0?sugerida(x,ent,st):capi()*rk.i/100;$("inv").value=c>0?nf(Math.ceil(c),0):""}}
 function sugerida(x,ent,st){const n=cuantas(ent,n=>{const o=hazOp(x,n,ent);return(rk.s=="no"||-neto(o,st)<=capi()*S.pct/100)&&costeDe(o)<=capi()*sugV()/100},capi());return costeDe(hazOp(x,n||1,ent))}
 // El plazo manda en el margen del stop. A largo plazo empieza sin stop
 const rkS=h=>stLg(h)?"no":stH(h).m[1],rkH=()=>S.man?{hor:"medio",blq:rk.h}:{hor:rk.h};
-function abrePlan(){antes=null;const x=fila($("re").dataset.t),h=S.man?"tr":motivos(x).find(z=>z[3])?.[3]||"medio";rk={m:rk.m,h,s:rkS(h),o:0,i:0,p:S.pct};mon=monEn(S.plat,x);const e=enMon(x,px(x));$("ent").value=inp(e.toFixed(e<10?3:2));ajusta();calcula()}
+function abrePlan(){antes=null;const x=fila($("re").dataset.t),h=S.man?"tr":motivos(x).find(z=>z[3])?.[3]||"medio";rk={m:rk.m,h,s:rkS(h),o:0,i:0,p:S.pct,n:null};mon=monEn(S.plat,x);const e=enMon(x,px(x));$("ent").value=inp(e.toFixed(e<10?3:2));ajusta();const en=num($("ent").value),iv=num($("inv").value,1);$("tit").value=en>0&&iv>0?cuantas(en,n=>costeDe(hazOp(x,n,en))<=iv,iv)||1:1;calcula()}
 function calcula(){
  const x=fila($("re").dataset.t),r=$("rr"),q=$("re"),p=S.plat,A=atrDe(x),cap=num($("cap").value,1),pct=num($("pct").value);
  if(cap>0&&pct>0&&pct<=100&&(Math.abs(cap-capi())>=1||pct!=S.pct)){if(Math.abs(cap-capi())>=1){if(!S.man){S.cap=cap;S.capA=false}}if(pct!=S.pct)edM();S.pct=pct;guarda();ajusta()}
  const inv=num($("inv").value,1),ent=num($("ent").value),st=num($("st").value),ob=$("ob").value.trim()?num($("ob").value):null;
  document.querySelectorAll("#pl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p==p));
  const ch=(id,g,xs)=>$(id).innerHTML=xs.map(([k,n])=>`<button data-rk="${g}:${k}" aria-pressed="${String(rk[g])==String(k)}">${n}</button>`).join("");
- const por=rk.m=="p",per=num($("per").value),otra=mon=="€"?x.mon:"€",div=x.mon!="€";
- ch("cm","m",[["i",L("Lo que invierto","What I invest")],...(rk.s=="no"?[]:[["p",L("Lo que arriesgo","What I risk")]])]);$("bi").hidden=por;$("bp").hidden=!por;
+ const por=rk.m=="p",tn=rk.m=="n",tit=num($("tit").value,1),per=num($("per").value),otra=mon=="€"?x.mon:"€",div=x.mon!="€";
+ ch("cm","m",[["i",L("Importe","Amount")],["n",L("Títulos","Shares")],...(rk.s=="no"?[]:[["p",L("Riesgo","Risk")]])]);$("bi").hidden=por||tn;$("bt").hidden=!tn;
+ ch("ct","n",[1,5,10,25,50,100].map(k=>[k,k]));$("bp").hidden=!por;
  ch("cp2","p",[...new Set([.5,1,2,S.pct])].sort((a,b)=>a-b).map(k=>[k,`${pp(k,k%1?1:0)} ${L("del capital","of capital")}`]));
  // Equivalencia al cambio de mercado, sin el recargo del bróker
- document.querySelectorAll("#ca .eqv").forEach(e=>{const k=e.dataset.q,eur=k=="inv"||k=="per",z=num($(k).value,k=="inv"),de=eur?"€":mon,a=eur?x.mon:otra;e.textContent=div&&z>0?`≈ ${eur?din(z*FX(a),a):pr(z*FX(a)/FX(de),a)}`:""});
+ document.querySelectorAll("#ca .eqv").forEach(e=>{const k=e.dataset.q;if(k=="tit"){e.textContent=tit>0&&ent>0?L(`Son ${eu0(costeDe(hazOp(x,tit,ent)))} con comisiones`,`That is ${eu0(costeDe(hazOp(x,tit,ent)))} with fees`):"";return}const eur=k=="inv"||k=="per",z=num($(k).value,k=="inv"),de=eur?"€":mon,a=eur?x.mon:otra;e.textContent=div&&z>0?`≈ ${eur?din(z*FX(a),a):pr(z*FX(a)/FX(de),a)}`:""});
  $("cam").innerHTML=div?`<div class="c x"><span>${L("Cambio de mercado","Market rate")}<br><span class="n">${L("consultado el","checked")} ${cuando(V?.fx?V.hora:D.gen)}</span></span><b>1 € = ${nf(FX(x.mon),4)} ${x.mon}<br><span class="n">1 ${x.mon} = ${nf(1/FX(x.mon),4)} €</span></b></div>`:"";
  ch("ci","i",[[0,L("Sugerido","Suggested")],...[10,20,30,50].map(k=>[k,`${pp(k)} ${L("del capital","of capital")}`])]);
  ch("chz","h",(S.man?["tr","inv"]:HORS).map(k=>[k,bkN(k)]));
@@ -120,15 +123,16 @@ function calcula(){
  ch("co","o",[[0,L("Sin objetivo","No target")],...(rk.s=="no"?[]:[[1,L("Igual que el riesgo","Same as risk")],[2,L("El doble","Double")],[3,L("El triple","Triple")]]),...(x.niv.res&&enMon(x,x.niv.res[0])>ent?[["res",L("En la resistencia","At resistance")]]:[]),...(x.fund?.obj&&enMon(x,x.fund.obj[0])>ent?[["an",L("Objetivo de analistas","Analyst target")]]:[])]);
  plan=null;$("sn").textContent="";
  const mal=t=>{r.innerHTML=`<p class="av">${t}</p>`;q.innerHTML="";$("pn").innerHTML="";pieBoton()};
- if(rk.s=="no"){if(!(ent>0))return mal(L("Revisa el precio de compra: debe ser mayor que cero.","Check the purchase price: it must be above zero."));if(ob!==null&&!(ob>ent))return mal(L("El precio de venta por subida debe ser mayor que el de compra. También puedes dejarlo vacío.","The sell-if-it-rises price must be above the purchase price. You can also leave it empty."));return calcSin(x,p,ent,ob,inv,mal)}
+ if(tn&&!(tit>0&&Number.isInteger(tit)))return mal(L("Escribe cuántos títulos quieres, en número entero.","Enter how many shares you want, as a whole number."));
+ if(rk.s=="no"){if(!(ent>0))return mal(L("Revisa el precio de compra: debe ser mayor que cero.","Check the purchase price: it must be above zero."));if(ob!==null&&!(ob>ent))return mal(L("El precio de venta por subida debe ser mayor que el de compra. También puedes dejarlo vacío.","The sell-if-it-rises price must be above the purchase price. You can also leave it empty."));return calcSin(x,p,ent,ob,tn?costeDe(hazOp(x,tit,ent)):inv,mal)}
  if(!(ent>0)||!(st>0))return mal(L("Revisa los precios de compra y de venta: deben ser mayores que cero.","Check the purchase and sale prices: they must be above zero."));
  if(st>=ent)return mal(L("El precio de venta por caída debe ser menor que el de compra.","The sell-if-it-falls price must be below the purchase price."));
  if(ob!==null&&!(ob>ent))return mal(L("El precio de venta por subida debe ser mayor que el de compra. También puedes dejarlo vacío.","The sell-if-it-rises price must be above the purchase price. You can also leave it empty."));
  const w=(ent-st)/A;$("sn").textContent=`${pc((st/ent-1)*100)}. ${L(`Esta acción se mueve unos ${pr(A,mon)} al día.`,`This stock moves about ${pr(A,mon)} a day.`)} ${stP(rk.h,rk.s)||(w<stH(rk.h).m[0]?L("Es poco margen para ese plazo: puede saltar con vaivenes normales.","That is little room for that horizon: normal swings can trigger it."):w>stH(rk.h).m[2]?L("Aguanta más vaivenes, pero pierdes más si falla.","It rides out more swings, but you lose more if it fails."):"")}`;
- if(por?!(per>0):!(inv>0))return mal(por?L("Escribe cuánto aceptas perder.","Enter how much you accept losing."):L("Escribe cuánto quieres invertir.","Enter how much to invest."));
- const uno=hazOp(x,1,ent),n1=por?cuantas(ent,n=>{const o=hazOp(x,n,ent);return-neto(o,st)<=per&&costeDe(o)<=capi()},capi()):cuantas(ent,n=>costeDe(hazOp(x,n,ent))<=inv,inv);
- const n=n1||1,ref=!n1||costeDe(uno)>capi();
- const op=hazOp(x,n,ent),ie=n*ent/op.fx,c=costeDe(op),pi=-neto(op,st),ga=ob?neto(op,ob):null,pcap=pi/capi()*100,co=-neto(op,ent),cop=co/ie*100,av=[],justo=!por&&rk.i===0&&c>capi()*sugV()/100*1.001;
+ if(tn?false:por?!(per>0):!(inv>0))return mal(por?L("Escribe cuánto aceptas perder.","Enter how much you accept losing."):L("Escribe cuánto quieres invertir.","Enter how much to invest."));
+ const uno=hazOp(x,1,ent),n1=tn?tit:por?cuantas(ent,n=>{const o=hazOp(x,n,ent);return-neto(o,st)<=per&&costeDe(o)<=capi()},capi()):cuantas(ent,n=>costeDe(hazOp(x,n,ent))<=inv,inv);
+ const ref=!n1||costeDe(uno)>capi(),n=tn&&ref?1:n1||1;
+ const op=hazOp(x,n,ent),ie=n*ent/op.fx,c=costeDe(op),pi=-neto(op,st),ga=ob?neto(op,ob):null,pcap=pi/capi()*100,co=-neto(op,ent),cop=co/ie*100,av=[],justo=!por&&!tn&&rk.i===0&&c>capi()*sugV()/100*1.001;
  if(ref)av.push((costeDe(uno)>capi()?L(`Una acción cuesta ${eu0(costeDe(uno))}, más que tu capital (${eu(capi())}).`,`One share costs ${eu0(costeDe(uno))}, more than your capital (${eu(capi())}).`):por?L(`Con una sola acción ya arriesgas ${eu0(-neto(uno,st))}, más de lo que has puesto.`,`One share alone already risks ${eu0(-neto(uno,st))}, more than you set.`):L(`Con ${eu0(inv)} no llega para una acción: necesitas ${eu0(costeDe(uno))}.`,`${eu0(inv)} doesn't buy one share: you need ${eu0(costeDe(uno))}.`))+" "+L("Lo que ves es el cálculo para una acción, solo como referencia.","What you see is worked out for one share, for reference only."));
  else if(justo)av.push(L(`Una sola acción ya es el ${pp(c/capi()*100)} de tu capital. Lo que sugiero por valor es un ${pp(sugV())} como mucho.`,`A single share is already ${pp(c/capi()*100)} of your capital. I suggest ${pp(sugV())} at most per stock.`));
  plan={...op,cla:"accion",t:x.ticker,nombre:x.nombre,stop:st,obj:ob,...rkH(),r0:pi};if(ref)plan=null;
@@ -139,7 +143,7 @@ function calcula(){
  if(pcap>S.pct*1.001)av.push(L(`Superas tu límite: ${pp(S.pct,S.pct%1?1:0)} del capital por compra.`,`You are over your limit: ${pp(S.pct,S.pct%1?1:0)} of capital per purchase.`));
  if(pcap>2)av.push(L(`Con cinco fallos seguidos como este perderías el ${pp((1-(1-Math.min(pcap,100)/100)**5)*100)} del capital. La regla falla unas dos de cada tres veces.`,`Five losses in a row like this would cost ${pp((1-(1-Math.min(pcap,100)/100)**5)*100)} of your capital. The rule fails about two times in three.`));
  if(cop>1)av.push(L(`Las comisiones e impuestos se llevan un ${pp(cop,1)} de lo invertido. Con importes pequeños pesan mucho.`,`Fees and tax take ${pp(cop,1)} of the investment. They weigh a lot on small amounts.`));
- const alto=S.pct>2?` ${L(`Tu límite del ${pp(S.pct,S.pct%1?1:0)} por compra es alto: es lo que pierdes si salta el stop, no lo que inviertes. Puedes cambiarlo en tu Perfil, el icono de arriba a la derecha.`,`Your ${pp(S.pct,S.pct%1?1:0)} limit per purchase is high: it is what you lose if the stop triggers, not what you invest. You can change it in your Profile, the icon at the top right.`)}`:"",menos=!por&&!justo&&rk.i===0&&pcap<S.pct*.9?L(`Arriesgas menos de tu ${pp(S.pct,S.pct%1?1:0)} porque el sugerido no pone más del ${pp(sugV())} del capital en un valor.`,`You risk less than your ${pp(S.pct,S.pct%1?1:0)} because the suggestion never puts more than ${pp(sugV())} of capital in one stock.`):"";
+ const alto=S.pct>2?` ${L(`Tu límite del ${pp(S.pct,S.pct%1?1:0)} por compra es alto: es lo que pierdes si salta el stop, no lo que inviertes. Puedes cambiarlo en tu Perfil, el icono de arriba a la derecha.`,`Your ${pp(S.pct,S.pct%1?1:0)} limit per purchase is high: it is what you lose if the stop triggers, not what you invest. You can change it in your Profile, the icon at the top right.`)}`:"",menos=!por&&!tn&&!justo&&rk.i===0&&pcap<S.pct*.9?L(`Arriesgas menos de tu ${pp(S.pct,S.pct%1?1:0)} porque el sugerido no pone más del ${pp(sugV())} del capital en un valor.`,`You risk less than your ${pp(S.pct,S.pct%1?1:0)} because the suggestion never puts more than ${pp(sugV())} of capital in one stock.`):"";
  if(ga!==null&&ga<=0)av.push(L("Con ese objetivo, los costes se comen toda la ganancia.","With that target, costs eat the whole gain."));
  {const nA=junta(abiertas().filter(o=>o.cla=="accion")).length;if(nA>=C.max_posiciones)av.push(L(`Ya tienes ${nA} acciones distintas. La regla usa ${C.max_posiciones} como máximo.`,`You already hold ${nA} different stocks. The rule uses ${C.max_posiciones} at most.`))}
  const re=abiertas().filter(o=>o.tipo=="real"),os=re.length?re:abiertas(),tot=os.reduce((z,o)=>z+riesgo(o),0)+pi,ptot=tot/capi()*100,l=(a,b)=>`<div class="x"><span>${a}</span><b>${b}</b></div>`;
@@ -174,7 +178,7 @@ function calcula(){
 // El botón fijo cambia según dónde estés: ir al plan o anotar la operación
 function pieBoton(){const b=$("pb");if(!b)return;const en=!$("plan").closest("[data-pn]")?.hidden;b.dataset.a=en?"nueva":"alPlan";b.textContent=en?L("Anotar la orden","Log the order"):L("Planificar compra","Plan a purchase");b.disabled=en&&!plan}
 function pasos(p,o){
- const m=o?.mer||merc(),so=stopEn(p,m),h=m=="us"?L("de 15:30 a 22:00","15:30 to 22:00"):L("de 9:00 a 17:30","9:00 to 17:30");
+ const m=o?.mer||merc(),so=stopEn(p,m),h=paisM(m)=="us"?L("de 15:30 a 22:00","15:30 to 22:00"):L("de 9:00 a 17:30","9:00 to 17:30");
  const q=o?{n:L(`${nf(o.n,0)} acciones`,`${nf(o.n,0)} shares`),e:pr(o.ent,o.mon),s:pr(o.stop,o.mon),b:o.obj?pr(o.obj,o.mon):"",v:L(`«${esc(o.nombre)}»`,`“${esc(o.nombre)}”`)}:{n:L("el número de acciones del plan","the number of shares in the plan"),e:L("tu precio de entrada","your entry price"),s:L("tu precio de stop","your stop price"),b:"",v:L("el valor","the stock")};
  const li=xs=>`<ol>${xs.map(x=>`<li>${x}</li>`).join("")}</ol>`;
  const solo=L("Deja solo el stop y crea una alerta de precio. No dejes dos ventas sueltas.","Keep only the stop and set a price alert. Don't leave two separate sell orders.");

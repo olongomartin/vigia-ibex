@@ -1,5 +1,7 @@
 """Datos y cálculos que no necesitan navegador."""
 import csv, sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -20,7 +22,7 @@ def isin_ok(i):
 def test_isin_validos_y_sin_repetir():
     xs = [x["isin"] for x in lee("isin.csv")] + [p["isin"] for p in lee("productos.csv", "|") if p["isin"]]
     assert [i for i in xs if not isin_ok(i)] == []
-    assert len(xs) == len(set(xs))
+    assert {i for i in xs if xs.count(i) > 1} == {"NL0015001FS8"} and xs.count("NL0015001FS8") == 2      # Ferrovial: Madrid y Nasdaq, el mismo título
 
 
 def test_cada_valor_tiene_isin_y_descripcion():
@@ -111,3 +113,28 @@ def test_incluir_por_isin():
               dict(h=lambda t: serie(hasta=hoy - pd.Timedelta(days=40))), dict(h=lambda t: serie(salto=True)), dict(cot=[dict(symbol="A|B.DE", quoteType="ETF")])):
         with pytest.raises(incluir.No):
             f(**k)
+
+
+def test_nasdaq_aparte():
+    import resumen
+    v = lee("valores.csv"); nq = [x for x in v if vigia.en_nasdaq(x["grupo"]) and x["sector"]]
+    assert len(nq) == 100 and {x["mercado"] for x in nq} == {"us"} and sum(vigia.en_nasdaq(x["grupo"]) == 1 for x in nq) == 21
+    f = lambda t, nq, d: dict(ticker=t, nombre=t, mer="us", c=[100.0] * 5 + [100 + d], cierre=100 + d, fecha="2026-12-30", fund=None, **({"nq": nq} if nq else {}))
+    fs = [f"2026-12-{k}" for k in (22, 23, 24, 28, 29, 30)]
+    ix = lambda n, t: dict(nombre=n, t=t, f=fs, c=[1.0] * 6, cierre=1.0, fecha="2026-12-30")
+    d = dict(gen="2026-12-30T23:00+01:00", criptos=[], filas=[f("KO", 0, 1), f("NVDA", 1, 2), f("MU", 2, 3)], mer=dict(us=dict(indice=ix("S&P 500", "^GSPC"), f=fs), nq=dict(indice=ix("Nasdaq 100", "^NDX"), f=fs)))
+    assert [vigia.casa(x) for x in d["filas"]] == ["us", "us", "nq"]
+    resumen.materias, antes = lambda: [], resumen.materias
+    try:
+        r = resumen.entrada(d, None, None)
+    finally:
+        resumen.materias = antes
+    assert r["mercados"]["us"]["suben"] == 2 and r["mercados"]["nq"]["suben"] == 2 and [list(x[1:]) for x in r["top"]["suben"]] == [["MU", "us"], ["NVDA", "us"], ["KO", "us"]]
+
+
+def test_empresa_recien_llegada():
+    df = vigia.inventar(3).iloc[-40:]; x = vigia.reciente("X", "X", df)
+    assert x["rec"] == 40 and x["dist"] is None and 0 < x["stop"] < x["cierre"] and len(x["c"]) == len(x["f"]) == len(x["m"])
+    assert vigia.reciente("X", "X", df.iloc[-6:])["stop"] > 0
+    with pytest.raises(ValueError):
+        vigia.reciente("X", "X", df.iloc[-3:])

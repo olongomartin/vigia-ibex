@@ -18,6 +18,7 @@ import pandas as pd
 
 DIR = Path(__file__).parent
 CFG = json.loads((DIR / "config.json").read_text(encoding="utf-8"))
+MINIMO = CFG["maximo_sesiones"] + 60        # sesiones que hacen falta para el análisis completo
 MADRID = ZoneInfo("Europe/Madrid")
 DEMO = "--demo" in sys.argv
 
@@ -35,7 +36,7 @@ def limpiar(df, ahora=None, cripto=False, mercado="es"):
 
 
 MONEDA = {}
-PRINCIPAL = {"^IBEX", "^GSPC", "^FTSE", "^GDAXI"}      # el índice de referencia de cada mercado
+PRINCIPAL = {"^IBEX", "^GSPC", "^FTSE", "^GDAXI", "^NDX"}      # el índice de referencia de cada mercado; el Nasdaq 100 tiene página propia («nq»)
 SIMBOLO = {"EUR": "€", "USD": "$", "GBP": "£", "GBp": "£"}
 
 
@@ -397,8 +398,21 @@ def ruptura(d):
     return dict(hace=len(d) - 1 - k, nivel=round(nivel, 3), pausa=pausa, vol=round(vol), lejos=round(float(c.iloc[-1] / nivel - 1) * 100, 1))
 
 
+def reciente(ticker, nombre, df):
+    """Empresa que lleva poco en bolsa: precio y gráfico, sin medias de 200 ni señales. El stop sale de su movimiento diario, si ya se puede medir."""
+    if len(df) < 5:
+        raise ValueError(f"solo {len(df)} sesiones de histórico")
+    c, n = df.Close, df.iloc[-260:]
+    u, atr = float(c.iloc[-1]), indicadores(df).atr.iloc[-1]
+    atr = float((df.High - df.Low).mean()) if pd.isna(atr) else float(atr)
+    dec = 3 if u < 10 else 2
+    return dict(ticker=ticker, nombre=nombre, rec=len(df), desde=str(df.index[0].date()), estado="reciente", nueva=False, sale=False, cruza=False, fecha=str(df.index[-1].date()), cierre=round(u, 3),
+                dia=round(float(u / c.iloc[-2] - 1) * 100, 2), dist=None, dmax=None, fuerza=None, stop=round(max(u - CFG["atr_stop"] * atr, .001), 3), n_ops=0, acierto=None, rup=None, bt=None, baja=None, opo=None,
+                hot=[], niv={}, f=[str(x.date()) for x in n.index], c=[round(float(x), dec) for x in n.Close], m=[None] * len(n), e=[])
+
+
 def analizar(ticker, nombre, df):
-    if len(df) < CFG["maximo_sesiones"] + 60:
+    if len(df) < MINIMO:
         raise ValueError(f"solo {len(df)} sesiones de histórico")
     completo = indicadores(df)
     d = completo.iloc[CFG["maximo_sesiones"] - 1:]     # ambos comparados desde que la regla puede operar
@@ -578,7 +592,7 @@ def escribe_lab(dss=None, idx=None):
     except (OSError, ValueError):
         lab = {}
     if dss is not None:
-        lab["acc"] = {m: prueba_entradas(ds, idx.get(m)) for m, ds in dss.items()}
+        lab["acc"] = {m: prueba_entradas(ds, idx.get(m)) for m, ds in dss.items() if m != "nq"}      # el Nasdaq repetiría valores
     if SERIES:
         lab["cri"] = {t: serie_lab(c) for t, c in SERIES.items()}
     lab["hora"] = datetime.now(MADRID).isoformat(timespec="minutes")
@@ -890,7 +904,7 @@ isines, precios_raros = feed_precios.isines, feed_precios.precios_raros
 
 def ultimos_cierres(datos):
     """{ticker: último cierre} de acciones, ETFs y criptos del análisis publicado."""
-    c = {x["ticker"]: x["cierre"] for x in datos.get("filas", []) + datos.get("criptos", []) + datos.get("prods", []) if x.get("cierre")}
+    c = {x["ticker"]: x["cierre"] for x in datos.get("filas", []) + datos.get("rec", []) + datos.get("criptos", []) + datos.get("prods", []) if x.get("cierre")}
     c.update({en_dolares(k["ticker"]): k["usd"]["cierre"] for k in datos.get("criptos", []) if (k.get("usd") or {}).get("cierre")})
     return c
 
@@ -1005,6 +1019,21 @@ def avisa_caidas(datos):
 MERCADOS = {"es": "España", "us": "EE. UU.", "de": "Alemania", "uk": "Reino Unido"}
 
 
+# ---------- el Nasdaq 100, aparte ----------
+# Para operar, sus acciones son de EE. UU. (mer «us»). «nq» dice si están en el índice: 1, también en la lista de EE. UU.; 2, solo en la del Nasdaq
+def en_nasdaq(grupo):
+    return 0 if "Nasdaq 100" not in grupo else 2 if grupo.strip() == "Nasdaq 100" else 1
+
+
+def casa(x):
+    """El grupo con el que se compara cada valor. Igual que gru() en web/js."""
+    return "nq" if x.get("nq") == 2 else x["mer"]
+
+
+def es_de(x, m):
+    return bool(x.get("nq")) if m == "nq" else casa(x) == m
+
+
 def es_ruptura(x):
     """Ruptura clara: supera su máximo anual tras 25 sesiones o más de pausa, hace poco y sin alejarse más de un 5 %. Igual que esRup() en web/js."""
     r = x["rup"]
@@ -1054,11 +1083,11 @@ def apunta_luces(filas, mer, hoy):
     hay = list(csv.DictReader(f.open(encoding="utf-8"))) if f.exists() else []
     vistos, nuevas = {(r["fecha"], r["mercado"]) for r in hay}, []
     for m, d in mer.items():
-        fm = [x for x in filas if x["mer"] == m]
+        fm = [x for x in filas if es_de(x, m)]
         if not fm or (d["ultima"], m) in vistos:
             continue
         luz = semaforo(fm, d.get("sen"), hoy)
-        fm = [x for x in fm if x["fecha"] == d["ultima"]]
+        fm = [x for x in fm if x["fecha"] == d["ultima"] and casa(x) == m]
         nuevas.append(dict(fecha=d["ultima"], mercado=m, version=str(VERSION_LUZ), **{c: " ".join(x["ticker"] for x in fm if luz[x["ticker"]] == k) for k, c in enumerate(("verde", "ambar", "rojo"))}))
     if nuevas:
         with f.open("a", encoding="utf-8", newline="") as fh:
@@ -1104,7 +1133,7 @@ def main():
     with open(DIR / "isin.csv", encoding="utf-8", newline="") as fh:
         isin = {x["ticker"]: x["isin"] for x in csv.DictReader(fh)}
     idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
-    filas, dss, mer = [], {}, {m: {} for m in MERCADOS}
+    filas, rec, dss, mer = [], [], {}, {m: {} for m in (*MERCADOS, "nq")}
     criptos, fallos = monedas(valores)
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
@@ -1113,15 +1142,24 @@ def main():
         try:
             df = inventar(i) if DEMO else descargar(t, False, m)
             if t.startswith("^"):
+                m = "nq" if t == "^NDX" else m
                 if t in PRINCIPAL:
                     mer[m]["indice"], idx[m] = resumen_indice(df, nombre, t), df
-                else:                   # los demás índices del mercado, como el Nasdaq 100: solo se enseñan
+                else:                   # los demás índices del mercado, si se añade alguno: solo se enseñan
                     mer[m].setdefault("otros", []).append(resumen_indice(df, nombre, t))
                 continue
+            nq = en_nasdaq(v["grupo"])
+            info = dict(grupo="" if nq else v["grupo"].strip(), sector=v["sector"].strip(), mer=m, isin=isin.get(t), des=des.get(t),
+                        mon={"us": "$", "uk": "£"}.get(m, "€") if DEMO else MONEDA[t], **({"nq": nq} if nq else {}))
+            if DEMO and t in ("ANT", "SPCX"):
+                df = df.iloc[-28 if t == "ANT" else -139:]
+            if nq == 2 and len(df) < MINIMO:
+                rec.append(dict(reciente(t, nombre, df), **info))
+                continue
             fila, d = analizar(t, nombre, df)
-            dss.setdefault(m, {})[t] = d
-            filas.append(dict(fila, grupo=v["grupo"].strip(), sector=v["sector"].strip(), mer=m, isin=isin.get(t), des=des.get(t),
-                              mon={"us": "$", "uk": "£"}.get(m, "€") if DEMO else MONEDA[t]))
+            for k in ([m] if nq != 2 else []) + (["nq"] if nq else []):
+                dss.setdefault(k, {})[t] = d
+            filas.append(dict(fila, **info))
         except Exception as e:
             fallos.append(f"{nombre} ({t}): {e}")
     if "es" not in dss:
@@ -1138,16 +1176,21 @@ def main():
                 telegram(f"⚠️ Vigía: faltan demasiados valores ({', '.join(sorted(faltan))}). Se queda publicado el análisis anterior.")
             sys.exit("Análisis incompleto, no se publica:\n" + "\n".join(fallos))
     hoy = datetime.now(MADRID)
-    fund = fundamentales([x["ticker"] for x in filas])
+    fund = fundamentales([x["ticker"] for x in filas + rec])
     vivo = {m: dict(ipc=[prev[m]["ipc"][0], "2026-11"], tipo=[prev[m]["tipo"], "2026-12-23"]) for m in MERCADOS} if DEMO else macro.ultimos()
     for m, ds in dss.items():
         try:
             mer[m]["sen"] = macro.sentimiento(ds, idx[m])
         except Exception as e:      # la app sigue sin esta tarjeta
             print(f"::warning::Sentimiento {m}: {type(e).__name__}")
-        mer[m]["mac"] = dict(prev[m], fecha=prev["fecha"], hoy=vivo[m])
+        p = "us" if m == "nq" else m
+        mer[m]["mac"] = dict(prev[p], fecha=prev["fecha"], hoy=vivo[p])
+    for x in rec:
+        x["fund"], x["dv"] = fund.get(x["ticker"]), dividendos(x["ticker"], x["cierre"], pd.Timestamp(hoy.date()))
     for m, ds in dss.items():       # la fuerza y las comparaciones son dentro de cada mercado
-        fm = [x for x in filas if x["mer"] == m]
+        fm = [x for x in filas if casa(x) == m]
+        if not fm:
+            continue
         ultima = max(x["fecha"] for x in fm)
         puntos, (baja, mov), opo = puntuar(ds), bajadas(ds), metodo(ds)
         cal = max((x["f"] for x in fm), key=lambda f: sum(f == y["f"] for y in fm))
@@ -1175,7 +1218,7 @@ def main():
     prods = productos(fallos)
     ultima, global_ = mer["es"]["ultima"], {m: d.get("global") for m, d in mer.items()}
     datos = dict(demo=DEMO, generado=hoy.strftime("%d/%m/%Y %H:%M"), mer={m: d for m, d in mer.items() if "ultima" in d}, fx=cambio(), fxh=cambio_hist(),
-                 cfg=CFG, filas=filas, fallos=fallos, criptos=criptos, prods=prods, vivo=mide_luces(hist, dss), avisos=json.loads(os.getenv("HECHOS") or "{}"), gen=hoy.isoformat(timespec="minutes"))
+                 cfg=CFG, filas=filas, rec=rec, fallos=fallos, criptos=criptos, prods=prods, vivo=mide_luces(hist, dss), avisos=json.loads(os.getenv("HECHOS") or "{}"), gen=hoy.isoformat(timespec="minutes"))
     if DEMO:
         ej = [dict(fecha=str(f.date()), mercado="es", version=str(VERSION_LUZ), **{c: " ".join(list(dss["es"])[k::3]) for k, c in enumerate(("verde", "ambar", "rojo"))}) for f in dss["es"]["SAN.MC"].index[-90:-1]]
         datos["vivo"] = mide_luces(ej, dss)
@@ -1184,7 +1227,7 @@ def main():
             x["fund"]["res"] = [str((hoy + timedelta(days=k % 60)).date()), k % 2 == 0] if k % 7 else None
         datos["noticias"] = guardar_noticias(valores)
         r, P, ses = np.random.default_rng(7), {}, {}
-        for x in filas + criptos + [dict(k, **k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [z for z in prods if z["clase"] == "etf"] + indices(mer):
+        for x in filas + rec + criptos + [dict(k, **k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [z for z in prods if z["clase"] == "etf"] + indices(mer):
             t, n = x.get("ticker") or x["t"], 35
             c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
             P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
@@ -1251,11 +1294,12 @@ def main():
         for n in json.loads((DIR / "sitio/noticias.json").read_text(encoding="utf-8"))["n"]:
             print("NOT", n["s"], "|", n["tema"], n["d"], n["v"], "|", n["t"])
     for m, d in datos["mer"].items():
-        fm = [x for x in filas if x["mer"] == m]
+        fm = [x for x in filas if es_de(x, m)]
         print("SENTIMIENTO", m, d.get("sen"), d["mac"]["hoy"])
         print("MERCADO", m, len(fm), d["ultima"], "fuera de calendario", sum("f" in x for x in fm), "índice", (d.get("indice") or {}).get("cierre"),
               "monedas", {x["mon"] for x in fm}, "sin fundamentales", sum(not (x["fund"] or {}).get("nota") for x in fm), "señales", sum(x["estado"] == "señal" for x in fm), d["global"])
     print("RUPTURAS", [(x["ticker"], x["rup"]) for x in filas if x["rup"]][:12], "retrocesos", sum(bool(x["baja"]) for x in filas))
+    print("RECIENTES", [(x["ticker"], x["rec"], x["cierre"], x["stop"]) for x in rec])
     print("CIERRES COMPLETADOS", len(COMPLETADAS), COMPLETADAS[:8])
     rs = sorted((x["fund"]["res"][0], x["ticker"]) for x in filas if (x["fund"] or {}).get("res"))
     print("RESULTADOS", len(rs), rs[:12])

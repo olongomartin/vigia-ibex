@@ -5,12 +5,13 @@ const CALF="2027-12-31",CAL={
  de:{no:"2026-12-24 2026-12-25 2026-12-31 2027-01-01 2027-03-26 2027-03-29 2027-12-24 2027-12-31",me:{"2026-12-30":840,"2027-12-30":840}},
  uk:{no:"2026-12-25 2026-12-28 2027-01-01 2027-03-26 2027-03-29 2027-05-03 2027-05-31 2027-08-30 2027-12-27 2027-12-28",me:{"2026-12-24":750,"2026-12-31":750,"2027-12-24":750,"2027-12-31":750}},
  us:{no:"2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24",me:{"2026-12-24":780,"2027-11-26":780}}};
+CAL.nq=CAL.us;
 // Apertura y cierre de ese día en minutos, o null si no hay sesión
 const sesB=(m,dia)=>[0,6].includes(new Date(dia+"T00:00Z").getUTCDay())||CAL[m].no.includes(dia)?null:[HM[m][1],CAL[m].me[dia]||HM[m][2]],festB=(m,dia)=>CAL[m].no.includes(dia);
 // Trade Republic y Scalable van por defecto con el calendario alemán, aunque la acción sea de otra bolsa
 const brAle=()=>["tr","scal"].filter(k=>S.brk.includes(k)).map(k=>P[k].n);
 // Lo que hoy se sale de lo normal: una línea por cosa. Vacío casi todos los días
-function linCal(ya=new Date()){const ks=mks().filter(m=>CAL[m]),h=m=>diaTZ(ya,HM[m][0]),n=m=>MK()[m][0],y=xs=>xs.length>1?xs.slice(0,-1).join(", ")+L(" y "," and ")+xs.at(-1):xs[0],r=[];
+function linCal(ya=new Date()){const ks=pais4(),h=m=>diaTZ(ya,HM[m][0]),n=m=>MK()[m][0],y=xs=>xs.length>1?xs.slice(0,-1).join(", ")+L(" y "," and ")+xs.at(-1):xs[0],r=[];
  const no=ks.filter(m=>festB(m,h(m))),me=ks.filter(m=>CAL[m].me[h(m)]);
  if(no.length)r.push(no.length==ks.length?L("Hoy es festivo en todas las bolsas.","Every market is closed today for a holiday."):L(`Hoy no abre la bolsa de ${y(no.map(n))}: es festivo.`,`Closed today for a holiday: ${y(no.map(n))}.`));
  if(me.length)r.push(L("Hoy es sesión corta: ","Short session today: ")+me.map(m=>`${n(m)}, ${L("hasta las","until")} ${horaD(momento(HM[m][0],h(m),CAL[m].me[h(m)]))}`).join("; ")+".");

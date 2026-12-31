@@ -73,20 +73,24 @@ def materias():
 
 def entrada(d, v, nt):
     p, mer, todos = (v or {}).get("p", {}), {}, []
+    # El Nasdaq va aparte, pero sus acciones son de EE. UU.: cada una cuenta una sola vez entre las que más se mueven
+    suyo = lambda x, m: bool(x.get("nq")) if m == "nq" else x["mer"] == m and x.get("nq") != 2
     for m, z in d["mer"].items():
+        if m == "nq" and not z.get("indice"):
+            continue
         ix, xs = z["indice"], []
         fs = z.get("f") or ix["f"]
         for x in d["filas"]:
-            if x["mer"] == m:
+            if suyo(x, m):
                 y = cambios({"f": x.get("f") or fs[-len(x["c"]):], **{k: x[k] for k in ("c", "cierre", "fecha")}}, p.get(x["ticker"]))
                 if "dia" in y:
                     xs.append((y["dia"], x["nombre"], y["sesion"], x))
-        todos += [(x[0], x[1], m, x[2]) for x in xs]
+        todos += [(x[0], x[1], x[3]["mer"], x[2]) for x in xs if m != "nq" or x[3]["nq"] == 2]
         ses = max((x[2] for x in xs), default=None)
         xs = sorted((x for x in xs if x[2] == ses), key=lambda x: x[0])
         n = lambda q: [f"{x[1]} {x[0]:+.1f} %" for x in q]
         hoy = f"{datetime.now(MADRID):%Y-%m-%d}"
-        res = [(x["fund"]["res"], x["nombre"]) for x in d["filas"] if x["mer"] == m and (x.get("fund") or {}).get("res")]
+        res = [(x["fund"]["res"], x["nombre"]) for x in d["filas"] if suyo(x, m) and (x.get("fund") or {}).get("res")]
         res = sorted((str(r[0] if isinstance(r, list) else r), q) for r, q in res)
         mer[m] = dict(indice=ix["nombre"], **cambios(ix, p.get(ix["t"])), suben=sum(x[0] > 0 for x in xs), bajan=sum(x[0] < 0 for x in xs), sesion_valores=ses,
                       mejores=n(xs[-4:][::-1]), peores=n(xs[:4]), sentimiento_app=z.get("sen"), macro=z.get("mac"), proximos_resultados=[r for r in res if r[0][:10] >= hoy][:8])

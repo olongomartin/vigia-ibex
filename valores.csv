@@ -62,34 +62,34 @@ AVAX-EUR,Avalanche,Cripto,,
 HBAR-EUR,Hedera,Cripto,,
 DOT-EUR,Polkadot,Cripto,,
 ^IBEX,IBEX 35,Índice,,es
-AAPL,Apple,,tecnologia,us
-MSFT,Microsoft,,tecnologia,us
-NVDA,Nvidia,,tecnologia,us
-GOOGL,Alphabet,,tecnologia,us
-META,Meta,,tecnologia,us
-AVGO,Broadcom,,tecnologia,us
+AAPL,Apple,S&P 500 y Nasdaq 100,tecnologia,us
+MSFT,Microsoft,S&P 500 y Nasdaq 100,tecnologia,us
+NVDA,Nvidia,S&P 500 y Nasdaq 100,tecnologia,us
+GOOGL,Alphabet,S&P 500 y Nasdaq 100,tecnologia,us
+META,Meta,S&P 500 y Nasdaq 100,tecnologia,us
+AVGO,Broadcom,S&P 500 y Nasdaq 100,tecnologia,us
 ORCL,Oracle,,tecnologia,us
-NFLX,Netflix,,tecnologia,us
-AMD,AMD,,tecnologia,us
+NFLX,Netflix,S&P 500 y Nasdaq 100,tecnologia,us
+AMD,AMD,S&P 500 y Nasdaq 100,tecnologia,us
 CRM,Salesforce,,tecnologia,us
-ADBE,Adobe,,tecnologia,us
-CSCO,Cisco,,tecnologia,us
-INTC,Intel,,tecnologia,us
-QCOM,Qualcomm,,tecnologia,us
-TXN,Texas Instruments,,tecnologia,us
+ADBE,Adobe,S&P 500 y Nasdaq 100,tecnologia,us
+CSCO,Cisco,S&P 500 y Nasdaq 100,tecnologia,us
+INTC,Intel,S&P 500 y Nasdaq 100,tecnologia,us
+QCOM,Qualcomm,S&P 500 y Nasdaq 100,tecnologia,us
+TXN,Texas Instruments,S&P 500 y Nasdaq 100,tecnologia,us
 IBM,IBM,,tecnologia,us
-PLTR,Palantir,,tecnologia,us
-AMZN,Amazon,,consumo,us
-TSLA,Tesla,,consumo,us
-WMT,Walmart,,consumo,us
+PLTR,Palantir,S&P 500 y Nasdaq 100,tecnologia,us
+AMZN,Amazon,S&P 500 y Nasdaq 100,consumo,us
+TSLA,Tesla,S&P 500 y Nasdaq 100,consumo,us
+WMT,Walmart,S&P 500 y Nasdaq 100,consumo,us
 PG,Procter & Gamble,,consumo,us
 HD,Home Depot,,consumo,us
-COST,Costco,,consumo,us
+COST,Costco,S&P 500 y Nasdaq 100,consumo,us
 KO,Coca-Cola,,consumo,us
-PEP,PepsiCo,,consumo,us
+PEP,PepsiCo,S&P 500 y Nasdaq 100,consumo,us
 MCD,McDonald’s,,consumo,us
 NKE,Nike,,consumo,us
-SBUX,Starbucks,,consumo,us
+SBUX,Starbucks,S&P 500 y Nasdaq 100,consumo,us
 DIS,Disney,,consumo,us
 BRK-B,Berkshire Hathaway,,banca,us
 JPM,JPMorgan,,banca,us
@@ -117,7 +117,7 @@ NEE,NextEra Energy,,energia,us
 CAT,Caterpillar,,industria,us
 DE,Deere,,industria,us
 GE,GE Aerospace,,industria,us
-HON,Honeywell,,industria,us
+HON,Honeywell,S&P 500 y Nasdaq 100,industria,us
 BA,Boeing,,industria,us
 RTX,RTX,,industria,us
 LMT,Lockheed Martin,,industria,us
@@ -210,3 +210,82 @@ EZJ.L,easyJet,,turismo,uk
 ^FTSE,FTSE 100,Índice,,uk
 ^GDAXI,DAX,Índice,,de
 ^NDX,Nasdaq 100,Índice,,us
+MU,Micron,Nasdaq 100,tecnologia,us
+ASML,ASML,Nasdaq 100,tecnologia,us
+AMAT,Applied Materials,Nasdaq 100,tecnologia,us
+LRCX,Lam Research,Nasdaq 100,tecnologia,us
+KLAC,KLA,Nasdaq 100,tecnologia,us
+ADI,Analog Devices,Nasdaq 100,tecnologia,us
+MRVL,Marvell,Nasdaq 100,tecnologia,us
+ARM,Arm Holdings,Nasdaq 100,tecnologia,us
+NXPI,NXP Semiconductors,Nasdaq 100,tecnologia,us
+MPWR,Monolithic Power,Nasdaq 100,tecnologia,us
+ALAB,Astera Labs,Nasdaq 100,tecnologia,us
+TER,Teradyne,Nasdaq 100,tecnologia,us
+LITE,Lumentum,Nasdaq 100,tecnologia,us
+SNDK,Sandisk,Nasdaq 100,tecnologia,us
+WDC,Western Digital,Nasdaq 100,tecnologia,us
+STX,Seagate,Nasdaq 100,tecnologia,us
+PANW,Palo Alto Networks,Nasdaq 100,tecnologia,us
+CRWD,CrowdStrike,Nasdaq 100,tecnologia,us
+FTNT,Fortinet,Nasdaq 100,tecnologia,us
+SNPS,Synopsys,Nasdaq 100,tecnologia,us
+CDNS,Cadence,Nasdaq 100,tecnologia,us
+INTU,Intuit,Nasdaq 100,tecnologia,us
+ADSK,Autodesk,Nasdaq 100,tecnologia,us
+DDOG,Datadog,Nasdaq 100,tecnologia,us
+WDAY,Workday,Nasdaq 100,tecnologia,us
+APP,AppLovin,Nasdaq 100,tecnologia,us
+MSTR,Strategy,Nasdaq 100,tecnologia,us
+NBIS,Nebius,Nasdaq 100,tecnologia,us
+SHOP,Shopify,Nasdaq 100,tecnologia,us
+ROP,Roper Technologies,Nasdaq 100,tecnologia,us
+TRI,Thomson Reuters,Nasdaq 100,tecnologia,us
+TTWO,Take-Two,Nasdaq 100,tecnologia,us
+TMUS,T-Mobile US,Nasdaq 100,tecnologia,us
+CMCSA,Comcast,Nasdaq 100,tecnologia,us
+ANT,Anthropic,Nasdaq 100,tecnologia,us
+SPCX,SpaceX,Nasdaq 100,industria,us
+RKLB,Rocket Lab,Nasdaq 100,industria,us
+HONA,Honeywell Aerospace,Nasdaq 100,industria,us
+AXON,Axon,Nasdaq 100,industria,us
+LIN,Linde,Nasdaq 100,industria,us
+PCAR,Paccar,Nasdaq 100,industria,us
+CTAS,Cintas,Nasdaq 100,industria,us
+FAST,Fastenal,Nasdaq 100,industria,us
+ADP,ADP,Nasdaq 100,industria,us
+PAYX,Paychex,Nasdaq 100,industria,us
+FER,Ferrovial (Nasdaq),Nasdaq 100,construccion,us
+BKNG,Booking,Nasdaq 100,turismo,us
+ABNB,Airbnb,Nasdaq 100,turismo,us
+MAR,Marriott,Nasdaq 100,turismo,us
+HLT,Hilton,Nasdaq 100,turismo,us
+CSX,CSX,Nasdaq 100,turismo,us
+DASH,DoorDash,Nasdaq 100,consumo,us
+MELI,Mercado Libre,Nasdaq 100,consumo,us
+PDD,PDD Holdings,Nasdaq 100,consumo,us
+GM,General Motors,Nasdaq 100,consumo,us
+ORLY,O'Reilly Automotive,Nasdaq 100,consumo,us
+ROST,Ross Stores,Nasdaq 100,consumo,us
+CPRT,Copart,Nasdaq 100,consumo,us
+KDP,Keurig Dr Pepper,Nasdaq 100,consumo,us
+KMB,Kimberly-Clark,Nasdaq 100,consumo,us
+MDLZ,Mondelez,Nasdaq 100,consumo,us
+MNST,Monster Beverage,Nasdaq 100,consumo,us
+CCEP,Coca-Cola Europacific,Nasdaq 100,consumo,us
+PYPL,PayPal,Nasdaq 100,banca,us
+ISRG,Intuitive Surgical,Nasdaq 100,salud,us
+AMGN,Amgen,Nasdaq 100,salud,us
+GILD,Gilead,Nasdaq 100,salud,us
+VRTX,Vertex,Nasdaq 100,salud,us
+REGN,Regeneron,Nasdaq 100,salud,us
+MRNA,Moderna,Nasdaq 100,salud,us
+IDXX,Idexx,Nasdaq 100,salud,us
+GEHC,GE HealthCare,Nasdaq 100,salud,us
+MDLN,Medline,Nasdaq 100,salud,us
+CEG,Constellation Energy,Nasdaq 100,energia,us
+AEP,American Electric Power,Nasdaq 100,energia,us
+EXC,Exelon,Nasdaq 100,energia,us
+XEL,Xcel Energy,Nasdaq 100,energia,us
+BKR,Baker Hughes,Nasdaq 100,energia,us
+FANG,Diamondback Energy,Nasdaq 100,energia,us

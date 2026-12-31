@@ -14,7 +14,7 @@ function leeTodo(g){let b=null,mal=false,hay=false;if(g!=null)try{b=JSON.parse(g
 const vCaj=()=>`<h2>${L("Tus datos, por partes","Your data, by part")}</h2><p class="n">${L("Todo está solo en este dispositivo, separado de la app, de los precios y de las noticias. Puedes guardar o borrar una parte sin tocar las demás.","It is all only on this device, separate from the app, prices and news. You can save or delete one part without touching the rest.")}</p><div class="lst">${Object.entries(CAJN()).map(([c,[n,d]])=>`<button class="c" data-a="cajV" data-k="${c}"><span class="x"><span><b>${n}</b><span class="n" style="display:block">${d}</span></span><span aria-hidden="true" class="n" style="align-self:center">›</span></span></button>`).join("")}</div>`;
 function abreCaj(c){const[n,d]=CAJN()[c],q={operaciones:L(`${S.ops.length} operaciones`,`${S.ops.length} trades`),objetivo:S.plan||S.man?L("Objetivo escrito","Goal written"):L("Sin objetivo","No goal"),fuera:L(`${S.fuera.length} sitios anotados`,`${S.fuera.length} places logged`),ajustes:L(`${S.fav.length} favoritos`,`${S.fav.length} favourites`)}[c];
  abre(`${volver(L("Volver","Back"))}</div><h1>${n}</h1><p>${d}. ${q}.</p><button class="p w" data-a="cajG" data-k="${c}">${L("Guardar solo esta parte","Save only this part")}</button><p class="n">${L("Se recupera con «Restaurar una copia» y solo cambia esta parte. Para no perder nada, sigue haciendo la copia completa.","Bring it back with “Restore a backup”; it only changes this part. To be safe, keep making full backups.")}</p><button class="w" data-a="cajB" data-k="${c}" style="color:var(--dn)">${c=="ajustes"?L("Volver a los ajustes de fábrica","Reset settings"):L("Borrar esta parte","Delete this part")}</button>`)}
-const fila=t=>D.todas.find(x=>x.ticker==t)||D.prods.find(x=>x.ticker==t)||D.criptos.find(x=>x.ticker==t);
+const fila=t=>D.todas.find(x=>x.ticker==t)||D.rec?.find(x=>x.ticker==t)||D.prods.find(x=>x.ticker==t)||D.criptos.find(x=>x.ticker==t);
 const kc=k=>`--k:var(--k-${k})`;
 const CL=()=>({accion:[L("Acciones","Stocks"),"bolsa"],fondo:[L("Fondos","Funds"),"fondos"],etf:["ETFs","etfs"],cripto:[L("Cripto","Crypto"),"cripto"]}),CLV=()=>{const{cripto,...r}=CL();return{...r,etc:["ETCs","etfs"],cripto}},claDe=x=>x.clase||(x.ticker.endsWith("-EUR")?"cripto":"accion");
 // Todo en euros. o: plat, n, ent, mer, mon y fx (unidades de su moneda por euro al comprar). El impuesto de compra depende del mercado
@@ -46,7 +46,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="18.3",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="18.4",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
