@@ -22,7 +22,7 @@ def web(tmp_path_factory):
     raiz = tmp_path_factory.mktemp("w"); s = raiz / "vigia-ibex"
     vigia.montar_web(R / "web", s); vigia.montar_web(R / "web", s / "pruebas")
     d = json.loads(re.search(r"const INLINE=(\{.*\});\n", (R / "demo.html").read_text(encoding="utf-8")).group(1))
-    for k in ("precios", "noticias", "caidas", "lab", "max"):
+    for k in ("precios", "noticias", "caidas", "lab", "max", "cruces"):
         (s / f"{k}.json").write_text(json.dumps(d.pop(k)), encoding="utf-8")
     d["demo"] = False
     (s / "datos.json").write_text(json.dumps(d), encoding="utf-8")
@@ -112,7 +112,7 @@ def test_la_copia_se_recuerda_con_un_icono(abre):
     # En Mercado, un icono lleva a los datos; en el resto no está
     g.evaluate("vista='hoy';pinta()"); g.click("[data-a=irDat]"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a").count() == 2
     # Al volver: sin animación y en Mercado; al abrirla otra vez, como siempre
-    g.click(".pes a:last-child"); g.wait_for_url("**/instrumentos.html"); g.click("main > a"); g.wait_for_selector("nav:not([hidden])"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["hoy", False]
+    g.click(".pes a:last-child"); g.wait_for_url("**/precios.html-instrumentos.html"); g.click("main > a"); g.wait_for_selector("nav:not([hidden])"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["hoy", False]
     g.reload(); g.wait_for_selector("nav:not([hidden])", state="attached"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["ops", True]
 
 
@@ -735,7 +735,7 @@ def test_pagina_de_precios(nav, web):
         assert "Lo que más se mueve hoy" in g.inner_text(".mvs"); g.select_option("#pv", "3"); assert "+49,85 %" in fila("ITX.MC") and "%" not in fila("BTC-EUR") and "en el año" in g.inner_text(".mvs") and "Inditex" in g.inner_text(".mvs"); g.select_option("#pv", "0")
         # Ficha: enlace propio, gráfico del día y del histórico, favorito y vuelta atrás
         g.click("tr[data-t='ITX.MC']"); g.wait_for_selector("#hc"); f = g.locator("#d")
-        assert g.url.endswith("#ITX.MC") and f.locator("a", has_text="Yahoo").get_attribute("href") == "https://finance.yahoo.com/quote/ITX.MC" and f.locator("a", has_text="Ver ficha").get_attribute("href") == "instrumentos.html#ITX.MC" and "cierre anterior 60,54" in f.inner_text()
+        assert g.url.endswith("#ITX.MC") and f.locator("a", has_text="Yahoo").get_attribute("href") == "https://finance.yahoo.com/quote/ITX.MC" and f.locator("a", has_text="Ver ficha").get_attribute("href") == "precios.html-instrumentos.html#ITX.MC" and "cierre anterior 60,54" in f.inner_text()
         assert "+49,85 %" in f.locator(".re").inner_text() and "EUR ·" not in f.locator(".px").inner_text()
         # Comparar: dos líneas desde el mismo día, y quitarlo vuelve a una
         g.select_option("#cm", "BTC-EUR"); g.wait_for_function("document.querySelector('#gr').textContent.includes('No hay histórico')"); g.select_option("#cm", "BARC.L"); g.wait_for_function("document.querySelectorAll('#gr polyline').length == 2")
@@ -774,15 +774,15 @@ def test_pagina_de_instrumentos(nav, web):
     for w in (320, 1200):
         g = nav.new_page(viewport=dict(width=w, height=800)); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
         g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=o if "instrumentos.json" in r.request.url else pr, headers={"Access-Control-Allow-Origin": "*"}))
-        g.goto(web[0] + "instrumentos.html"); g.wait_for_selector("tbody"); ancho = lambda: g.evaluate("document.documentElement.scrollWidth") <= w
+        g.goto(web[0] + "precios.html-instrumentos.html"); g.wait_for_selector("tbody"); ancho = lambda: g.evaluate("document.documentElement.scrollWidth") <= w
         assert "Al día" in g.inner_text("#es") and f"{len(ms)} instrumentos" in g.inner_text("#es") and ancho() and max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5
         g.fill("#q", "ES0148396007"); assert g.locator("tbody tr").count() == 1; g.click("tbody tr"); g.wait_for_selector("#d[open]"); f = g.locator("#d"); t = f.inner_text()
         assert g.url.endswith("#ITX.MC") and all(x in t for x in ("I0019", "A Coruña, España", "66.440", "186.901 millones EUR", "25", "3 %", "8 de 9", "10/03/2027", "1,68 EUR", "63,6 EUR")), t
         assert ancho() and f.locator("a", has_text="Ver precio").get_attribute("href") == "precios.html#ITX.MC"; g.go_back(); g.wait_for_function("!document.querySelector('#d').open")
-        g.goto(web[0] + "instrumentos.html?1#0P0001CLDK.F"); g.wait_for_selector("#d[open]"); t = f.inner_text(); assert "0,12 %" in t and "<b>G</b>" in t and "Apple" in t and "Tecnología" in t and "PER" not in t and ancho()
-        g.goto(web[0] + "instrumentos.html?2#AAPL"); g.wait_for_selector("#d[open]"); assert f.locator("a").count() == 0 and "PER" not in f.inner_text(); g.click("#ce")
+        g.goto(web[0] + "precios.html-instrumentos.html?1#0P0001CLDK.F"); g.wait_for_selector("#d[open]"); t = f.inner_text(); assert "0,12 %" in t and "<b>G</b>" in t and "Apple" in t and "Tecnología" in t and "PER" not in t and ancho()
+        g.goto(web[0] + "precios.html-instrumentos.html?2#AAPL"); g.wait_for_selector("#d[open]"); assert f.locator("a").count() == 0 and "PER" not in f.inner_text(); g.click("#ce")
         # Con la ficha abierta, lo de detrás no se mueve; al cerrar, sigue donde estaba
-        g.goto(web[0] + "instrumentos.html?3"); g.wait_for_selector("tbody"); g.evaluate("scrollTo(0,600)"); g.locator("section").nth(3).locator("tbody tr").nth(1).click(); g.wait_for_selector("#d[open]"); y = g.evaluate("-parseFloat(document.body.style.top)")
+        g.goto(web[0] + "precios.html-instrumentos.html?3"); g.wait_for_selector("tbody"); g.evaluate("scrollTo(0,600)"); g.locator("section").nth(3).locator("tbody tr").nth(1).click(); g.wait_for_selector("#d[open]"); y = g.evaluate("-parseFloat(document.body.style.top)")
         assert y > 0 and g.evaluate("getComputedStyle(document.body).position") == "fixed" and g.evaluate("document.activeElement.id") == "dn"
         g.mouse.move(5, 5); g.mouse.wheel(0, 500); g.wait_for_timeout(150); assert g.evaluate("scrollY") == 0; g.click("#ce"); g.wait_for_function("!document.querySelector('#d').open && !document.body.style.position"); g.wait_for_timeout(100); assert abs(g.evaluate("scrollY") - y) < 2
         g.fill("#q", ""); g.select_option("#fs", "salud"); n = g.locator("tbody tr").count(); assert n == sum(m["sector"] == "salud" for m in ms)
@@ -1014,3 +1014,23 @@ def test_el_precio_lleva_su_hora(abre):
     e("()=>{for(const t of['SAN.MC','IWDA.AS'])V.p[t]=[fila(t).cierre,'2099-01-04','10:15'];V.p['0P0001CLDK.F']=[14,'2099-01-04',''];vista='ops';pf=null;vO='pos';pinta()}"); t = g.locator("#m .gps").text_content()
     assert t.count("04/01/2099, 10:15") == 2 and t.count("04/01/2099") == 3; e("detalle('IWDA.AS')"); assert "Precio del 04/01/2099, 10:15 (Madrid)" in g.inner_text("#d"); e("detalle('0P0001CLDK.F')"); assert "Valor del 04/01/2099." in g.inner_text("#d"); e("$('d').close()")
     e("delete V.p['SAN.MC'];pinta()"); assert "cierre del " in g.locator("#m .gps").text_content()
+
+
+def test_cruces_en_radar(nav, web):
+    import numpy as np, feed_precios as F
+    ds = [str(x.date()) for x in vigia.pd.bdate_range(end="2026-12-30", periods=500)]; v = np.r_[np.linspace(10, 14, 250), np.linspace(14, 9, 120), np.linspace(9, 15, 130)]
+    hi = dict(d=ds, c=[round(float(x), 3) for x in v]); o = dict(v=1, hora="2026-12-31T11:00+01:00", fx={"€": 1}, p={"SAN.MC": [15, "2026-12-31", "10:45"], "0P0001CLDK.F": [15, "2026-12-31", ""]}, a={"SAN.MC": [15, "2026-12-30"]}, b={}, i={}, raros=[])
+    c = nav.new_context(viewport=dict(width=320, height=844)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
+    g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=F.fichas() if "catalogo" in r.request.url else hi if "historico" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
+    g.goto(web[0] + "precios.html#SAN.MC"); g.wait_for_selector("#czd"); g.click("[data-p='24']"); assert g.locator("#gr .cz").count() == 2 and "muerte" in g.locator("#gr svg").text_content()
+    import cruces; e = cruces.cruces(vigia.pd.Series(v.round(3))); assert g.evaluate("cruz(HI['SAN.MC'].map(p=>p[1]))") == [[i, t] for i, t in e]          # la página y el análisis cuentan igual
+    t = g.inner_text("#d"); assert "Cruz dorada, desde el" in t; g.locator("#czd summary").click(); t = g.inner_text("#czd"); assert "Tras cruz de la muerte" in t and "Un día cualquiera" in t and "acciones a la vez" in t
+    g.click("[data-c1=cru]"); assert g.locator("#gr .cz").count() == 0; assert g.evaluate("$('d').scrollWidth<=$('d').clientWidth+1") and g.evaluate("$('czd').open")
+    g.goto(web[0] + "precios.html?2#0P0001CLDK.F"); g.wait_for_selector("#czd"); g.wait_for_timeout(200); g.locator("#czd summary").click(); assert "solo hay cruces de los dos últimos años" in g.inner_text("#czd") and mal == []; c.close()
+
+
+def test_instrumentos_no_se_sale_de_radar(nav, web):
+    m = json.loads((web[1] / "precios.webmanifest").read_text()); assert m["scope"] == "./"
+    c = nav.new_context(); g = c.new_page(); g.goto(web[0] + "instrumentos.html?1#AAPL"); g.wait_for_url("**/precios.html-instrumentos.html?1#AAPL")      # enlaces antiguos
+    g.goto(web[0] + "precios.html"); h = g.locator(".pes a").last.get_attribute("href"); assert h.startswith("precios.html")      # las instaladas antes tienen por zona precios.html
+    assert g.locator('main > a[href="./"]').is_visible(); g.evaluate("sessionStorage.setItem('radar:sola','1')"); g.reload(); assert g.locator('main > a[href="./"]').is_hidden(); c.close()

@@ -55,6 +55,7 @@ jobs:
           curl -fsS --retry 3 "${APP_URL}datos.json?t=$(date +%s)" -o sitio/datos.json || rm -f sitio/datos.json
           curl -fsS --retry 3 "${APP_URL}lab.json?t=$(date +%s)" -o sitio/lab.json || rm -f sitio/lab.json
           curl -fsS --retry 3 "${APP_URL}max.json?t=$(date +%s)" -o sitio/max.json || rm -f sitio/max.json
+          curl -fsS --retry 3 "${APP_URL}cruces.json?t=$(date +%s)" -o sitio/cruces.json || rm -f sitio/cruces.json
           curl -fsS --retry 3 "${APP_URL}caidas.json?t=$(date +%s)" -o sitio/caidas.json || rm -f sitio/caidas.json
           python vigia.py --toca
         env:

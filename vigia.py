@@ -12,6 +12,7 @@ import caidas
 from cuentas import DIVID, apunta_div, dividendos, evaluar, fscore, objetivo, proximo_div, resultados
 import feed_precios
 import macro
+import cruces
 import montar
 import numpy as np
 import pandas as pd
@@ -1135,12 +1136,14 @@ def main():
     idx, prev = {}, json.loads((DIR / "macro.json").read_text(encoding="utf-8"))
     filas, rec, dss, mer = [], [], {}, {m: {} for m in (*MERCADOS, "nq")}
     criptos, fallos = monedas(valores)
+    sueltos = {}        # cierres sin descontar dividendos, para los cruces de medias
     for i, v in enumerate(valores):
         t, nombre, m = v["ticker"].strip(), v["nombre"].strip(), v["mercado"].strip()
         if v["grupo"].strip() == "Cripto":
             continue
         try:
             df = inventar(i) if DEMO else descargar(t, False, m)
+            sueltos[t] = cruces.reales(df.Close, DIVID[t][0] if t in DIVID and not DEMO else None)
             if t.startswith("^"):
                 m = "nq" if t == "^NDX" else m
                 if t in PRINCIPAL:
@@ -1232,6 +1235,7 @@ def main():
             c = x["cierre"] * np.exp(np.append(np.cumsum(r.normal(0, .0015, n))[::-1], 0))
             P[t], ses[t] = [x["cierre"], x["fecha"], "17:30"], ["09:00", [round(float(y), 3) for y in c]]
         datos["lab"] = escribe_lab(dss, idx)
+        datos["cruces"] = cruces.todos(sueltos)
         datos["max"] = escribe_max([x["ticker"] for x in filas + criptos] + [en_dolares(k["ticker"]) for k in criptos] + [i["t"] for i in indices(mer)])
         for x in filas + criptos + [dict(k["usd"], ticker=en_dolares(k["ticker"])) for k in criptos if "usd" in k] + [i | {"ticker": i["t"]} for i in indices(mer)]:      # que el dato inventado acabe en el precio de hoy
             z = datos["max"][x["ticker"]]
@@ -1252,6 +1256,12 @@ def main():
             print("LAB segundos", round(time.time() - t0))
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Probar reglas: {type(e).__name__} {e}")
+        try:
+            z = cruces.todos(sueltos)
+            (DIR / "sitio/cruces.json").write_text(json.dumps(z, separators=(",", ":")), encoding="utf-8")
+            print("CRUCES", len(z), "KB", (DIR / "sitio/cruces.json").stat().st_size // 1024, z.get("_"))
+        except Exception as e:      # Radar sigue con los anteriores
+            print(f"::warning::Cruces: {type(e).__name__} {e}")
         try:
             escribe_max([i["t"] for i in indices(mer)] + [x["ticker"] for x in filas] + [z for k in criptos for z in (k["ticker"], en_dolares(k["ticker"]))])
         except Exception as e:      # la app sigue con la prueba anterior
