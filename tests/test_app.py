@@ -1038,7 +1038,7 @@ def test_instrumentos_no_se_sale_de_radar(nav, web):
 
 def test_los_mercados_van_en_un_solo_carrusel(abre):
     g = abre(VIEJA); e = g.evaluate; e("S.mer='es';S.per=null;mvista='bolsa';vista='hoy';pinta()"); on = g.locator("#car > .on")
-    assert g.locator(".pt .rd").count() == 0 and g.locator(".pt.dts button").count() == e("mks().length") and on.count() == 1; t = on.inner_text(); assert "España · IBEX 35" in t and "Último año" not in t and "Gráfico: 1 año" in t
+    assert g.locator(".pt .rd").count() == 0 and g.locator(".pt.dts button").count() == e("mks().length") and on.count() == 1; t = on.inner_text(); assert "IBEX 35" in t and "España" not in t and "Último año" not in t and "Gráfico: 1 año" in t
     g.locator(".pt [data-ir=nq]").tap(); g.wait_for_function("()=>merc()=='nq'&&/Nasdaq 100/.test(document.querySelector('#car>.on')?.innerText)"); assert "Nasdaq" in g.inner_text("#hb h2"); e("S.per='1A';pinta()"); assert "Gráfico:" not in on.inner_text()
     # Sin mercado principal: se abre en el último que se miró, y en el Perfil solo quedan los horarios
     e("vista='perfil';pf=null;pinta()"); t = g.inner_text("#m"); assert "Mercado principal" not in t and "Horarios de las bolsas" in t; e("S.ops=[];guarda()"); g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("merc()") == "nq"
