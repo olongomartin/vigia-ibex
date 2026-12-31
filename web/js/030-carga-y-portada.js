@@ -95,16 +95,16 @@ function pinta(){ponLetra();
  if(ESPRU)h+=`<div class="av"><b>${L("VERSIÓN DE PRUEBAS.","TEST VERSION.")}</b> ${L("Usa una copia de tu cartera: lo que cambies aquí no toca la de verdad.","It uses a copy of your portfolio: changes here don't touch the real one.")}<br><button data-a="pruC">${L("Copiar otra vez mi cartera","Copy my portfolio again")}</button></div>`;
  if(aviso)h+=`<div class="av">${esc(aviso)}</div>`;
  $("m").innerHTML=h+segura({hoy:vHoy,hot:vHot,not:vNot,ops:vOps,guia:vGuia,perfil:vPerfil}[vista]);if(vista=="ops"){asoma();pintaExc()}
- if(vista=="hoy"){if(mvista=="cripto"){if(coin())pieCripto()}else if(mvista=="bolsa")lista();carril()}}
+ if(vista=="hoy"){if(mvista=="cripto"){if(coin())pieCripto()}else if(mvista=="bolsa")lista();carril();ponUn()}}
 // Carrusel: al parar en una tarjeta se cambia de mercado o de moneda, y solo se repinta lo de debajo
 const claves=()=>mvista=="cripto"?D.criptos.map(k=>k.ticker):mks(),actual=()=>mvista=="cripto"?coin().ticker:merc();
-function elige(k){if(k==actual())return;if(mvista=="cripto"){csel=k;$("hb").innerHTML=criptoB();pieCripto()}else{S.mer=k;guarda();$("hb").innerHTML=bolsaB();lista()}puntos()}
+function elige(k){if(k==actual())return;if(mvista=="cripto"){csel=k;$("hb").innerHTML=criptoB();pieCripto()}else{S.mer=k;guarda();$("hb").innerHTML=bolsaB();lista();ponUn()}puntos()}
 const bucle=xs=>xs.length>1?[xs.at(-1),...xs,xs[0]]:xs;
 const puntos=(k=actual())=>{document.querySelectorAll("#car>.c").forEach(h=>h.classList.toggle("on",h.dataset.k==k&&!h.hasAttribute("aria-hidden")));document.querySelectorAll(".pt button").forEach(b=>{const v=b.dataset.ir==k;if(v!=(b.getAttribute("aria-pressed")=="true"))b.setAttribute("aria-pressed",v);if(v){const p=b.parentNode;if(p.scrollWidth>p.clientWidth+2)p.scrollLeft=b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2}})};
 const sitio=(c,i)=>{const h=c.children[i];return h.offsetLeft-c.offsetLeft-(c.clientWidth-h.offsetWidth)/2},cerca=c=>{const x=c.scrollLeft;let m=0,d=1e9;[...c.children].forEach((h,i)=>{const z=Math.abs(sitio(c,i)-x);if(z<d){d=z;m=i}});return[m,d]};
 // Coloca el carrusel en una tarjeta sin animación
 function pon(c,i){c.style.scrollSnapType="none";c.scrollLeft=sitio(c,i);c.offsetWidth;c.style.scrollSnapType=""}
-function irA(k){if(enPC())return elige(k);const c=$("car"),ks=claves(),i=ks.indexOf(k)+(ks.length>1?1:0);puntos(k);if(matchMedia("(prefers-reduced-motion:reduce)").matches){pon(c,i);elige(k)}else c.scrollTo({left:sitio(c,i),behavior:"smooth"})}
+function irA(k){if(enPC()||!$("car"))return elige(k);const c=$("car"),ks=claves(),i=ks.indexOf(k)+(ks.length>1?1:0);puntos(k);if(matchMedia("(prefers-reduced-motion:reduce)").matches){pon(c,i);elige(k)}else c.scrollTo({left:sitio(c,i),behavior:"smooth"})}
 function carril(){const c=$("car");if(!c)return;const ks=claves(),n=ks.length,b=n>1?1:0;
  [...c.children].forEach((h,z)=>{const i=(z-b+n)%n,o=mvista=="cripto"?D.criptos[i]:D.mer[ks[i]].indice,el=h.querySelector(".g");h.dataset.k=ks[i];if(b&&(z==0||z==n+1)){h.setAttribute("aria-hidden","true");h.inert=true}else if(enPC()&&mvista!="cripto"){h.tabIndex=0;h.setAttribute("aria-label",nomM(ks[i]))}if(!o||!el)return;grafI(el,serie(o,perG()),o.nombre)});
  pon(c,ks.indexOf(actual())+b);puntos();let t,t2,ult=actual();
@@ -168,6 +168,11 @@ const cabF=x=>`<div class="cab cf"><button data-a="cerrar" aria-label="${L("Volv
 function tarjetaM(m){const ix=D.mer[m].indice,xs=[...deM(m),...(m=="nq"?D.rec:[])],su=xs.filter(x=>varP(x)>0).length,ba=xs.filter(x=>varP(x)<0).length,nm=`<span><b>${MK()[m][0]}</b>`,ab=ix&&`<button class="per" data-ix="${m}" style="font-size:var(--l4)"><b style="color:var(--t)">${MK()[m][0]}</b> · ${esc(ix.nombre)} ›</button>`;if(!ix)return`<div class="c no fm f-${m}">${nm}</span><p class="n">${L("Hoy sin datos del índice.","No index data today.")}</p></div>`;
  const{p:ip,d:id}=idx(m);
  return`<div class="c no fm f-${m}" data-ix="${m}"><div class="x">${ab}${estM(m)}</div><div class="x" style="align-items:end"><span class="gr">${nf(ip,0)}</span>${botP(id)}</div><div class="g"></div><div class="x n"><span>${L("Último año","Last year")} <b class="${col(varP(ix,"1A"))}">${pc(varP(ix,"1A"))}</b></span><span><span class="up">▲ ${su}</span> · <span class="dn">▼ ${ba}</span></span></div></div>`}
+// En el móvil, las banderas eligen y debajo va solo el índice elegido, sin repetir bandera ni nombre. Deslizar pasa al siguiente
+function tarjeta1(m){const ix=ixD(m);if(!ix)return`<p class="n">${L("Hoy sin datos del índice.","No index data today.")}</p>`;const{p,d}=idx(m),xs=[...deM(m),...(m=="nq"?D.rec:[])],su=xs.filter(x=>varP(x)>0).length,ba=xs.filter(x=>varP(x)<0).length;
+ return`<div class="x"><button class="per" data-ix="${m}" style="font-size:var(--l4)"><b style="color:var(--t)">${esc(ix.nombre)}</b> ›</button>${estM(m)}</div><div class="x" style="align-items:end"><span class="gr">${nf(p,0)}</span>${botP(d)}</div><div class="g"></div><div class="x n" style="margin:0"><span><span class="up">▲ ${su} ${L("suben","up")}</span> · <span class="dn">▼ ${ba} ${L("bajan","down")}</span></span>${per()=="1D"?`<span>${L("Gráfico: 1 año","Chart: 1 year")}</span>`:""}</div>`}
+function ponUn(){const u=$("un");if(!u)return;const m=merc(),ix=ixD(m);u.dataset.ix=m;u.innerHTML=tarjeta1(m);if(ix)grafI(u.querySelector(".g"),serie(ix,perG()),ix.nombre,76);if(u.dataset.l)return;u.dataset.l=1;let x0=null,y0;
+ u.addEventListener("touchstart",e=>{const t=e.touches[0];x0=e.touches.length==1&&t.clientX>24?t.clientX:null;y0=t.clientY},{passive:true});u.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,ks=mks();x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(t.clientY-y0))return;elige(ks[(ks.indexOf(merc())+(dx<0?1:-1)+ks.length)%ks.length])},{passive:true})}
 // Pie de cada ficha: de cuándo es cada dato. En naranja lo que lleva más tiempo del normal
 const COMI="2026-12-25";    // última revisión a mano de comisiones de fondos y ETFs
 const haceD=d=>{const n=Math.round((Date.parse(hoyISO())-Date.parse(d))/864e5);return n<=0?L("hoy","today"):n==1?L("ayer","yesterday"):L(`hace ${n} días`,`${n} days ago`)};

@@ -1034,3 +1034,13 @@ def test_instrumentos_no_se_sale_de_radar(nav, web):
     c = nav.new_context(); g = c.new_page(); g.goto(web[0] + "instrumentos.html?1#AAPL"); g.wait_for_url("**/precios.html-instrumentos.html?1#AAPL")      # enlaces antiguos
     g.goto(web[0] + "precios.html"); h = g.locator(".pes a").last.get_attribute("href"); assert h.startswith("precios.html")      # las instaladas antes tienen por zona precios.html
     assert g.locator('main > a[href="./"]').is_visible(); g.evaluate("sessionStorage.setItem('radar:sola','1')"); g.reload(); assert g.locator('main > a[href="./"]').is_hidden(); c.close()
+
+
+def test_un_solo_indice_bajo_las_banderas(abre):
+    g = abre(VIEJA); e = g.evaluate; e("S.mer='es';mvista='bolsa';vista='hoy';pinta()"); u = g.locator("#un")
+    assert g.locator("#car").count() == 0 and u.count() == 1 and u.locator("svg").count() >= 1; t = u.inner_text(); assert "IBEX 35" in t and "España" not in t and "Último año" not in t and "suben" in t
+    assert "Gráfico: 1 año" in t; e("S.per='1A';pinta()"); assert "Gráfico:" not in u.inner_text()
+    g.locator(".pt [data-ir=nq]").tap(); assert "Nasdaq 100" in u.inner_text() and e("S.mer") == "nq" and "Nasdaq" in g.inner_text("#hb h2") and g.locator(".pt [data-ir=nq]").get_attribute("aria-pressed") == "true"
+    des = "([a,b])=>{const u=$('un'),t=x=>new Touch({identifier:1,target:u,clientX:x,clientY:300});u.dispatchEvent(new TouchEvent('touchstart',{touches:[t(a)]}));u.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[t(b)]}))}"
+    ks = e("mks()"); e(des, [300, 100]); assert e("merc()") == ks[(ks.index("nq") + 1) % len(ks)]; e(des, [100, 300]); assert e("merc()") == "nq"; e(des, [200, 170]); assert e("merc()") == "nq"
+    u.locator("[data-ix]").tap(); g.wait_for_selector("#ix"); assert "Nasdaq 100" in g.inner_text("#d h1"); e("$('d').close();mvista='cripto';pinta()"); assert g.locator("#car").count() == 1 and g.locator("#un").count() == 0

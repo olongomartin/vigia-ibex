@@ -129,3 +129,4 @@ html{overscroll-behavior-y:contain}#ptr{height:0;overflow:hidden;display:flex;al
 #bsl a.p{display:block;text-align:center;text-decoration:none;margin:14px 0 8px;background:var(--cta);color:var(--ctat,#fff);font-weight:600;border-radius:18px;padding:15px 16px}
 .mi{font-size:.86em}
 .nt1{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--l);padding-left:10px;margin:8px 0}
+#un{padding:14px 20px 16px;margin:8px 0 0;touch-action:pan-y}
