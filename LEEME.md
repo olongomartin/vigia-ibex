@@ -37,7 +37,7 @@ La app publicada es la rama `estable`; cada versión tiene su etiqueta. Un cambi
 - **Fondos y ETFs:** `productos.csv` (separado por `|`), con ISIN, comisión e índice. Las comisiones se ponen a mano: revísalas de vez en cuando.
 - **Histórico alternativo:** si Yahoo trae mal el histórico de un producto, pon en `historico` (última columna de `productos.csv`) otras cotizaciones suyas, separadas por espacios. El precio actual sigue siendo el del ticker.
 - **Riesgo:** 1R es lo que arriesgabas al comprar y se guarda en la operación. El tope de cartera (6 % por defecto) se cambia en Perfil.
-- **Mercado principal:** se elige en Perfil. Las horas de las señales (`senalD` en `web/js/`) deben coincidir con los `cron` de `diario.yml`.
+- **Horarios:** Perfil > Horarios de las bolsas. La app se abre en el último mercado que se miró; `S.reg` ya no se usa. Las horas de las señales (`senalD` en `web/js/`) deben coincidir con los `cron` de `diario.yml`.
 - **Previsiones macro:** `macro.json`, a mano y con sus fuentes. El tipo oficial y la inflación se leen solos (`macro.py`); si el tipo cambia, la app avisa de que las previsiones pueden estar anticuadas.
 - **Probar en el ordenador:** `pip install -r requirements.txt` y `python vigia.py --demo` crea `demo.html` con precios inventados.
 

@@ -182,8 +182,8 @@ def test_bienvenida(abre):
     assert "Bienvenido" in g.inner_text("#d")
     g.click("#d [data-a=bvI]"); g.click("#d [data-a=bvI][data-k='2']")
     assert "bróker" in g.inner_text("#er")
-    g.click("#d [data-a=bvK][data-k=ing]"); g.click("#d [data-a=bvG][data-k=us]"); g.click("#d [data-a=bvI][data-k='2']"); g.click("#d [data-k=ver]")
-    assert g.evaluate("[S.mod,S.reg,S.plat,S.brk.join()]") == ["sencillo", "us", "ing", "ing"]
+    g.click("#d [data-a=bvK][data-k=ing]"); g.click("#d [data-a=bvI][data-k='2']"); g.click("#d [data-k=ver]")
+    assert g.evaluate("[S.mod,S.plat,S.brk.join()]") == ["sencillo", "ing", "ing"] and g.locator("[data-a=bvG]").count() == 0
     assert g.locator('nav button[data-v="hot"]').is_hidden()
     g.reload(); g.wait_for_selector("nav:not([hidden])")
     assert not g.evaluate("$('d').open")
@@ -1036,11 +1036,10 @@ def test_instrumentos_no_se_sale_de_radar(nav, web):
     assert g.locator('main > a[href="./"]').is_visible(); g.evaluate("sessionStorage.setItem('radar:sola','1')"); g.reload(); assert g.locator('main > a[href="./"]').is_hidden(); c.close()
 
 
-def test_un_solo_indice_bajo_las_banderas(abre):
-    g = abre(VIEJA); e = g.evaluate; e("S.mer='es';mvista='bolsa';vista='hoy';pinta()"); u = g.locator("#un")
-    assert g.locator("#car").count() == 0 and u.count() == 1 and u.locator("svg").count() >= 1; t = u.inner_text(); assert "IBEX 35" in t and "España" not in t and "Último año" not in t and "suben" in t
-    assert "Gráfico: 1 año" in t; e("S.per='1A';pinta()"); assert "Gráfico:" not in u.inner_text()
-    g.locator(".pt [data-ir=nq]").tap(); assert "Nasdaq 100" in u.inner_text() and e("S.mer") == "nq" and "Nasdaq" in g.inner_text("#hb h2") and g.locator(".pt [data-ir=nq]").get_attribute("aria-pressed") == "true"
-    des = "([a,b])=>{const u=$('un'),t=x=>new Touch({identifier:1,target:u,clientX:x,clientY:300});u.dispatchEvent(new TouchEvent('touchstart',{touches:[t(a)]}));u.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[t(b)]}))}"
-    ks = e("mks()"); e(des, [300, 100]); assert e("merc()") == ks[(ks.index("nq") + 1) % len(ks)]; e(des, [100, 300]); assert e("merc()") == "nq"; e(des, [200, 170]); assert e("merc()") == "nq"
-    u.locator("[data-ix]").tap(); g.wait_for_selector("#ix"); assert "Nasdaq 100" in g.inner_text("#d h1"); e("$('d').close();mvista='cripto';pinta()"); assert g.locator("#car").count() == 1 and g.locator("#un").count() == 0
+def test_los_mercados_van_en_un_solo_carrusel(abre):
+    g = abre(VIEJA); e = g.evaluate; e("S.mer='es';S.per=null;mvista='bolsa';vista='hoy';pinta()"); on = g.locator("#car > .on")
+    assert g.locator(".pt .rd").count() == 0 and g.locator(".pt.dts button").count() == e("mks().length") and on.count() == 1; t = on.inner_text(); assert "España · IBEX 35" in t and "Último año" not in t and "Gráfico: 1 año" in t
+    g.locator(".pt [data-ir=nq]").tap(); g.wait_for_function("()=>merc()=='nq'&&/Nasdaq 100/.test(document.querySelector('#car>.on')?.innerText)"); assert "Nasdaq" in g.inner_text("#hb h2"); e("S.per='1A';pinta()"); assert "Gráfico:" not in on.inner_text()
+    # Sin mercado principal: se abre en el último que se miró, y en el Perfil solo quedan los horarios
+    e("vista='perfil';pf=null;pinta()"); t = g.inner_text("#m"); assert "Mercado principal" not in t and "Horarios de las bolsas" in t; e("S.ops=[];guarda()"); g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("merc()") == "nq"
+    e("abreReg()"); t = g.inner_text("#d"); assert all(x in t for x in ("España", "EE. UU.", "R. Unido", "Alemania")) and g.locator("#d [data-reg]").count() == 0; e("$('d').close()"); assert not e("$('yo').className")
