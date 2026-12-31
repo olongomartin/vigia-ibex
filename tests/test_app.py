@@ -1043,3 +1043,11 @@ def test_los_mercados_van_en_un_solo_carrusel(abre):
     # Sin mercado principal: se abre en el último que se miró, y en el Perfil solo quedan los horarios
     e("vista='perfil';pf=null;pinta()"); t = g.inner_text("#m"); assert "Mercado principal" not in t and "Horarios de las bolsas" in t; e("S.ops=[];guarda()"); g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("merc()") == "nq"
     e("abreReg()"); t = g.inner_text("#d"); assert all(x in t for x in ("España", "EE. UU.", "R. Unido", "Alemania")) and g.locator("#d [data-reg]").count() == 0; e("$('d').close()"); assert not e("$('yo').className")
+
+
+def test_las_dos_pestanas_de_radar_tienen_la_misma_cabecera(abre, web):
+    g = abre(VIEJA); r = []
+    for p in ("precios.html", "precios.html-instrumentos.html"):
+        g.goto(web[0] + p); g.wait_for_function("()=>!/Cargando/.test(document.getElementById('es').textContent)")
+        r.append(g.evaluate("[...document.querySelectorAll('.vlv,.ra1,.ra1 img,.pes,.pes a')].map(x=>{const b=x.getBoundingClientRect();return[x.tagName,b.x,b.y,b.width,b.height]}).concat([document.getElementById('e').getBoundingClientRect().y])"))
+    assert len(r[0]) == 7 and r[0] == r[1], r
