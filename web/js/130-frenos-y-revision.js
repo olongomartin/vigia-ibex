@@ -7,7 +7,7 @@ function frenos(tipo=tipoF(),t){const F=S.fr,ya=Date.parse(hoyISO()),hace=d=>(ya
  if(S.man)r.push(...manFr(tipo));
  return r}
 const vFrenos=(tipo,t)=>frenos(tipo,t).map(z=>`<p class="av">${z}</p>`).join("");
-const pintaFren=()=>{if($("fren"))$("fren").innerHTML=edita?.id?"":vFrenos($("o_tipo").value,edita?.t)+avCorto();if($("o_rvd"))$("o_rvd").hidden=$("o_tipo").value!="real";pintaMan()};
+const pintaFren=()=>{if($("fren"))$("fren").innerHTML=edita?.id?"":vFrenos($("o_tipo").value,edita?.t)+avCorto();if($("o_rvd"))$("o_rvd").hidden=$("o_tipo").value!="real";pintaEst();pintaMan()};
 const frTxt=()=>{const F=S.fr,x=[F.n&&L(`${F.n} ${F.n==1?"stop":"stops"} en 30 días`,`${F.n} stop${F.n==1?"":"s"} in 30 days`),F.p&&L(`${pp(F.p,F.p%1?1:0)} al mes`,`${pp(F.p,F.p%1?1:0)} a month`),F.d&&L(`${F.d} días para reentrar`,`${F.d} days to re-enter`)].filter(Boolean);return x.join(" · ")||L("Apagados","Off")};
 // ---------- Revisión semanal ----------
 const tocaRev=()=>{const ab=abiertas();if(!ab.length)return false;return Date.now()-(S.rev||Math.min(...ab.map(o=>Date.parse(o.fecha))))>7*864e5};

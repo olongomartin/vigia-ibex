@@ -806,3 +806,28 @@ def test_festivos_y_medias_sesiones(abre):
     e("abreReg()"); assert "Festivos y sesiones cortas" in g.inner_text("#d")
     from datetime import date
     assert (date.fromisoformat(e("CALF")) - date.today()).days > 60, "Añade el calendario del año siguiente en 027-calendario.js"
+
+
+def test_orden_enviada_no_cuenta_hasta_ejecutarse(abre):
+    g = abre(VIEJA); e = g.evaluate; g.on("dialog", lambda d: d.accept())
+    n, val, ia = e("S.ops.length"), e("abiertas().reduce((z,o)=>z+vale(o),0)"), e("JSON.stringify(iaCar())")
+    # Desde el plan: real y enviada de entrada
+    f = "formOp({cla:'accion',t:'SAN.MC',nombre:'Santander',mer:'es',mon:'€',fx:1,ent:5,n:30,stop:4.5,obj:null,plat:'tr',hor:'medio',est:'env'})"
+    e(f); assert g.input_value("#o_tipo") == "real" and e("esEnv()") and "Fecha de envío" in g.inner_text("#d") and g.locator("#o_puesto").is_hidden()
+    g.select_option("#o_tipo", "simulada"); assert g.locator("#o_ess").is_hidden() and not e("esEnv()"); g.select_option("#o_tipo", "real")
+    g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open")
+    assert e("[S.ops.length,S.pend.length]") == [n, 1] and e("abiertas().reduce((z,o)=>z+vale(o),0)") == val and e("JSON.stringify(iaCar())") == ia
+    t = g.inner_text("#pend"); assert "Órdenes enviadas (1)" in t and "Santander" in t and "Trade Republic" in t
+    # Sigue ahí al recargar y en la copia; una copia antigua, sin órdenes, también se lee
+    g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("S.pend.length") == 1 and e("sanear(JSON.parse(JSON.stringify(S))).pend[0].ent") == 5 and e("(o=>{delete o.pend;return sanear(o).pend})(JSON.parse(JSON.stringify(S)))") == []
+    # Editarla no la ejecuta
+    g.evaluate("vista='ops';vO='pos';pinta()"); g.locator("[data-a=penM]").tap(); assert "Editar orden enviada" in g.inner_text("#d"); g.fill("#o_ent", "5,1"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open")
+    assert e("[S.ops.length,S.pend.length,S.pend[0].ent]") == [n, 1, 5.1]
+    # Ejecutada: pide los datos reales y entra en la cartera
+    g.locator("[data-a=penE]").tap(); assert "Orden ejecutada" in g.inner_text("#d") and not e("esEnv()") and g.input_value("#o_fecha") == e("hoyISO()"); g.fill("#o_ent", "5,05"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open")
+    assert e("[S.ops.length,S.pend.length,S.ops.at(-1).ent,S.ops.at(-1).tipo,S.ops.at(-1).cierre]") == [n + 1, 0, 5.05, "real", None]; g.wait_for_function("()=>!document.querySelector('#pend')")
+    # Fondo, por importe; y cancelada
+    e("formOp({cla:'etf',t:D.prods.find(p=>p.clase=='etf').ticker,nombre:'ETF',mer:'es',mon:'€',fx:1,ent:10,n:5,stop:null,obj:null,plat:'tr',hor:'largo',est:'env'})"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open")
+    assert e("[S.ops.length,S.pend.length,S.pend[0].n]") == [n + 1, 1, 5]; g.locator("[data-a=penX]").tap(); assert e("S.pend.length") == 0
+    # Registrar algo ya comprado sigue entrando directo
+    e(f.replace("est:'env'", "x:1")); assert not e("esEnv()"); g.locator("[data-a=guardaOp]").tap(); g.wait_for_function("()=>!$('d').open"); assert e("[S.ops.length,S.pend.length]") == [n + 2, 0]

@@ -1,6 +1,6 @@
 // ---------- Datos personales: cuatro cajones en el dispositivo, separados de la app y de los datos de mercado ----------
 // S es la suma de todos en memoria. Lo que no esté en una lista va a «ajustes». Nada de esto sale del dispositivo
-const CAJ={operaciones:["ops","com","cash"],objetivo:["plan","meta","man","vol","cap","capA","pct","tope","fr"],fuera:["fuera","gen"]},CAJN=()=>({operaciones:[L("Operaciones","Trades"),L("Compras, ventas, comisiones y efectivo","Purchases, sales, fees and cash")],objetivo:[L("Objetivo y límites","Goal and limits"),L("Reparto, tamaño, reglas y frenos","Split, size, rules and brakes")],fuera:[L("Tu situación general","Your overall situation"),L("Lo que tienes fuera y tus números al mes","What you hold elsewhere and your monthly figures")],ajustes:[L("Ajustes","Settings"),L("Favoritos, brókers, idioma y aspecto","Favourites, brokers, language and appearance")]});
+const CAJ={operaciones:["ops","pend","com","cash"],objetivo:["plan","meta","man","vol","cap","capA","pct","tope","fr"],fuera:["fuera","gen"]},CAJN=()=>({operaciones:[L("Operaciones","Trades"),L("Compras, ventas, comisiones y efectivo","Purchases, sales, fees and cash")],objetivo:[L("Objetivo y límites","Goal and limits"),L("Reparto, tamaño, reglas y frenos","Split, size, rules and brakes")],fuera:[L("Tu situación general","Your overall situation"),L("Lo que tienes fuera y tus números al mes","What you hold elsewhere and your monthly figures")],ajustes:[L("Ajustes","Settings"),L("Favoritos, brókers, idioma y aspecto","Favourites, brokers, language and appearance")]});
 const cajDe=k=>Object.keys(CAJ).find(c=>CAJ[c].includes(k))||"ajustes",parte=(o,c)=>Object.fromEntries(Object.entries(o).filter(([k])=>k!="v"&&k!="cj"&&cajDe(k)==c));
 // Se guardan primero los cajones que cambian y después la copia entera, en el formato de siempre: sirve de respaldo y para volver a una versión anterior.
 // «cj» dice que los cajones están al día. Si falta (la escribió una versión antigua, o un cajón no cupo), manda la copia entera
@@ -46,7 +46,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="17.1",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="17.2",HUELLA="__HUELLA__";
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};
 const px=x=>vivo(cl(x),x.fecha)?.[0]??x.cierre,dia=x=>{const z=vivo(cl(x),x.fecha);return z?(z[0]/(z[3]??x.cierre)-1)*100:x.dia},fp=x=>vivo(cl(x),x.fecha)?.[1]??x.fecha;
 // Un solo periodo para toda la app. Sin elegir: variación del día y gráficos de un año
