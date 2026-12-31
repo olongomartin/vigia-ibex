@@ -949,11 +949,10 @@ def test_indice_nasdaq_y_buscador(abre):
 def test_expandir_y_colapsar_todo(abre):
     ops = [OP, dict(OP, id="x2", t="BBVA.MC", nombre="BBVA"), dict(OP, id="x3", cla="fondo", t="0P0001CLDK.F", nombre="Fidelity MSCI World", stop=None)]
     g = abre(dict(VIEJA, ops=ops)); g.evaluate("vista='ops';pf=null;vO='pos';cv='todo';pinta()"); ex, co = g.locator(".exc button").first, g.locator(".exc button").last; n = lambda: g.locator("#m .pos.ab").count(); gr = lambda: g.locator("#m .gb:not([hidden])").count()
-    assert n() == 0 and gr() == 2 and ex.is_enabled() and co.is_enabled()
-    ex.tap(); assert n() == 3 and gr() == 2 and ex.is_disabled() and g.evaluate("abP.size") == 3
-    g.evaluate("pinta()"); assert n() == 3 and ex.is_disabled()          # se conserva al repintar
-    co.tap(); assert n() == 0 and gr() == 0 and co.is_disabled() and g.evaluate("cG.size") == 2
-    ex.tap(); g.locator("#m .ph").first.tap(); assert n() == 2 and ex.is_enabled() and co.is_enabled()
+    assert n() == 0 and gr() == 2 and ex.is_disabled() and co.is_enabled()
+    g.locator("#m .ph").first.tap(); assert n() == 1; co.tap(); assert n() == 0 and gr() == 0 and co.is_disabled() and g.evaluate("[cG.size,abP.size]") == [2, 0]
+    g.evaluate("pinta()"); assert gr() == 0 and co.is_disabled()          # se conserva al repintar
+    ex.tap(); assert gr() == 2 and n() == 0 and ex.is_disabled() and co.is_enabled() and not g.locator("#m .pd:not([inert])").count()      # la lista, sin el detalle de cada una
 
 
 NAS = "S.mer='nq';mvista='bolsa';vista='hoy';pinta()"
