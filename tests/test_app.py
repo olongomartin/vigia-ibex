@@ -855,31 +855,35 @@ def test_avisos_en_la_campana_y_sin_stop(abre):
     # En el plan de compra
     e("S.man=null;detalle('BBVA.MC');verTab('com')"); g.locator("[data-rk='s:no']").tap(); t = g.inner_text("#rr"); assert "sin stop" in t and "Si cae un 20 %" in t and g.locator("#st").is_disabled() and g.locator("[data-rk='m:p']").count() == 0
     g.locator("[data-a=nueva]").tap(); assert g.locator("#o_sst").is_checked() and e("esEnv()"); guarda(); assert e("[S.pend[0].stop,S.pend[0].sst]") == [None, True]
-    e("detalle('BBVA.MC');verTab('com')"); g.locator("[data-rk='s:no']").tap(); g.locator("[data-rk='s:2']").tap(); assert not g.locator("#st").is_disabled() and float(g.input_value("#st").replace(",", ".")) > 0
+    e("detalle('BBVA.MC');verTab('com')"); g.locator("[data-rk='s:no']").tap(); g.locator("[data-rk='h:medio']").tap(); assert not g.locator("#st").is_disabled() and float(g.input_value("#st").replace(",", ".")) > 0
 
 
 def test_revisar_el_stop(abre):
     g = abre(VIEJA); e = g.evaluate
     # Compró hace meses y ha subido: el sugerido sale del cierre más alto desde la compra
     e("""()=>{const x=fila('SAN.MC'),A=(x.cierre-x.stop)/C.atr_stop,p=px(x);S.copia=Date.now();S.cambios=0;x.c=x.c.map((c,i)=>i<x.c.length-40?p*3:p*.8);x.c[x.c.length-5]=p+A;
-      S.ops=[{id:'s1',cla:'accion',t:'SAN.MC',nombre:'Santander',mer:'es',mon:'€',fx:1,ent:p*.8,n:10,stop:+(p*.8-4*A).toFixed(3),r0:20,obj:null,plat:'tr',hor:'medio',tipo:'real',puesto:true,fecha:x.f[x.f.length-30],cierre:null}];vista='ops';pf=null;vO='pos';pinta()}""")
-    s = e("(()=>{const x=fila('SAN.MC'),A=(x.cierre-x.stop)/C.atr_stop;return[stSug(S.ops),stDe(px(x)+A-C.atr_stop*A),px(x)]})()"); assert s[0]["e"] == "sube" and s[0]["s"] == s[1]
-    assert e("avVis().some(z=>/revisar el stop/.test(z.ti))"); e("abreAv()"); g.locator("#d [data-a=verSt]").tap(); t = g.inner_text("#d"); assert "Sugerido hoy" in t and "Si salta" in t
-    v = lambda: float(g.input_value("#st_v").replace(",", ".")); assert v() == s[1]; g.locator("[data-a=stM][data-k='6']").tap(); assert v() < s[1]; g.locator("[data-a=stM][data-k='4']").tap()
+      S.ops=[{id:'s1',cla:'accion',t:'SAN.MC',nombre:'Santander',mer:'es',mon:'€',fx:1,ent:p*.8,n:10,stop:+(p*.8-8*A).toFixed(3),r0:20,obj:null,plat:'tr',hor:'medio',tipo:'real',puesto:true,fecha:x.f[x.f.length-30],cierre:null}];vista='ops';pf=null;vO='pos';pinta()}""")
+    s = e("(()=>{const x=fila('SAN.MC'),A=(x.cierre-x.stop)/C.atr_stop;return[stSug(S.ops),stDe(px(x)+A-8*A),px(x)]})()"); assert s[0]["e"] == "sube" and s[0]["s"] == s[1]
+    e("abreOps(clP(S.ops[0]))"); g.locator("#d [data-a=verSt]").tap(); t = g.inner_text("#d"); assert "Sugerido hoy" in t and "Si salta" in t
+    v = lambda: float(g.input_value("#st_v").replace(",", ".")); assert v() == s[1]; g.locator("[data-a=stM][data-k='12']").tap(); assert v() < s[1]; g.locator("[data-a=stM][data-k='8']").tap(); assert "36 de cada 100" in g.inner_text("#d")
     # No deja ponerlo por encima del precio, y avisa si lo bajas
     g.fill("#st_v", "9999"); g.locator("[data-a=stG]").tap(); assert "por debajo del precio" in g.inner_text("#er"); g.fill("#st_v", "0,01"); assert "arriesgas más" in g.inner_text("#st_r")
     g.fill("#st_v", str(s[1])); g.locator("[data-a=stG]").tap(); g.wait_for_function("()=>!$('d').open")
-    assert e("[S.ops[0].stop,S.ops[0].r0,S.ops[0].puesto,S.ops[0].stf==hoyISO()]") == [s[1], 20, False, True] and not e("avVis().some(z=>/revisar el stop/.test(z.ti))") and e("avisosDe(S.ops[0]).some(z=>/falta poner el stop/.test(z[1]))")
+    assert e("[S.ops[0].stop,S.ops[0].r0,S.ops[0].puesto,S.ops[0].stf==hoyISO()]") == [s[1], 20, False, True] and e("avisosDe(S.ops[0]).some(z=>/falta poner el stop/.test(z[1]))")
     # Con el tuyo ya más alto, no propone bajarlo; si ha caído más que el margen, lo dice
     e("S.ops[0].stop=px(fila('SAN.MC'))*.999;abreSt(clP(S.ops[0]))"); assert "No hace falta tocarlo" in g.inner_text("#d")
     e("(()=>{const x=fila('SAN.MC');x.c[x.c.length-5]=px(x)*2;abreSt(clP(S.ops[0]))})()"); assert "saltaría ya" in g.inner_text("#d") and "Sugerido hoy" not in g.inner_text("#d")
     g.locator("[data-a=stX]").tap(); assert e("[S.ops[0].stop,S.ops[0].sst]") == [None, True]
-    # Recién comprada con margen amplio y sin subir: no propone moverlo; si sube, respeta ese margen
+    # Recién comprada y sin subir: no propone subirlo, pero dice si va corto para su plazo; más alejado solo si se pide
     e("""()=>{const x=fila('SAN.MC'),A=(x.cierre-x.stop)/C.atr_stop,p=px(x);S.ops=[{...S.ops[0],sst:undefined,stf:undefined,stm:undefined,ent:p*1.005,stop:p*1.005-6*A,fecha:fp(x)}];pinta()}""")
-    assert e("stSug(S.ops).e") == "quieto" and e("stSug(S.ops).m") == 6 and "Sugerido" not in e("stFila(clP(S.ops[0]))"); e("abreSt(clP(S.ops[0]))")
-    assert "no hay motivo para mover" in g.inner_text("#d") and g.locator("[data-a=stM][data-k='6']").get_attribute("aria-pressed") == "true"; g.locator("[data-a=stM][data-k='4']").tap(); assert "Sugerido hoy" in g.inner_text("#d")
-    e("S.ops[0].ent*=.9;S.ops[0].stop*=.9"); assert e("stSug(S.ops).e") == "sube" and e("stSug(S.ops).m") in (4, 6)
-    g.locator("[data-a=stG]").tap(); g.wait_for_function("()=>!$('d').open"); assert e("sanear(JSON.parse(JSON.stringify(S))).ops[0].stm") == 4; e("S.ops[0].stop=null;S.ops[0].sst=true")
+    assert e("[stSug(S.ops).e,stSug(S.ops).m]") == ["quieto", 8] and "Sugerido" not in e("stFila(clP(S.ops[0]))"); e("abreSt(clP(S.ops[0]))"); t = g.inner_text("#d"); assert "no hay motivo para subir" in t and "dejar más espacio" in t; v0 = v()
+    g.locator("[data-a=stM][data-k='8']").tap(); assert "más alejado que el tuyo" in g.inner_text("#d") and v() < v0; g.locator("[data-a=stM][data-k='12']").tap(); g.locator("[data-a=stG]").tap(); g.wait_for_function("()=>!$('d').open")
+    assert e("sanear(JSON.parse(JSON.stringify(S))).ops[0].stm") == 12 and e("stMg(S.ops)") == 12; e("S.ops[0].hor='corto'"); assert e("stMg(S.ops)") == 5      # al cambiar de plazo, manda el nuevo
+    e("Object.assign(S.ops[0],{hor:'largo',stop:null,sst:undefined});pinta()"); assert "Sugerido" not in e("stFila(clP(S.ops[0]))") and not e("avisosDe(S.ops[0]).some(z=>/stop/.test(z[1]))"); e("S.ops[0].hor='medio';S.ops[0].sst=true")
+    # Al planificar, el plazo mueve el margen y se guarda en la operación
+    e("detalle('BBVA.MC');verTab('com')"); d = {}
+    for h in ("corto", "medio"): g.locator(f"[data-rk='h:{h}']").tap(); d[h] = float(g.input_value("#st").replace(",", ".")); assert g.locator("#cs [aria-pressed=true]").inner_text() == "Normal"
+    assert d["medio"] < d["corto"] and "36 de cada 100" in g.inner_text("#sn"); g.locator("[data-rk='h:largo']").tap(); assert g.locator("#st").is_disabled() and e("[plan.hor,plan.sst]") == ["largo", True]; e("$('d').close()")
     # En la tarjeta, abierta, y en Operaciones; un bróker cada vez
     e("S.ops.push({...S.ops[0],id:'s2',plat:'ing',stop:1,sst:undefined});S=sanear(JSON.parse(JSON.stringify(S)));pinta();abreOps(clP(S.ops[0]))"); assert "en 2 brókeres" in g.locator("#d .stf").inner_text(); g.locator("#d .stf").tap()
     g.locator("[data-a=stB][data-k='1']").tap(); assert g.locator("[data-a=stB][data-k='1']").get_attribute("aria-pressed") == "true"
