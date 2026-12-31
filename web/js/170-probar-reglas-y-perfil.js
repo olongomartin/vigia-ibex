@@ -183,7 +183,7 @@ const A={
   const co=leeCo("o_co");if(co!==null&&!(co>=0))return er("Revisa la comisión.","Check the fee.");o.co=co;
   if(o.obj&&o.obj<=o.stop)return er("El objetivo debe estar por encima del stop.","The target must be above the stop.");
   Object.assign(o,{tipo:$("o_tipo").value,plat:$("o_plat").value,puesto:!!o.stop&&$("o_puesto").checked,sst:!o.stop&&!!$("o_sst")?.checked,hor:$("o_hor").value,...rvtL(),nota:notaL($("o_nota").value)});{const q=manL(o.stop,o.fecha);if(q.e)return er(...q.e);Object.assign(o,q.o)}
-  {const v=edita.id?S.ops.find(z=>z.id==edita.id):null;if(!o.stop)o.r0=null;else if(!v||v.n!=o.n||v.ent!=o.ent||(v.co??null)!=o.co||!v.r0)o.r0=Math.max(0,-neto({...edita,...o},o.stop))||null}
+  {const v=edita.id?S.ops.find(z=>z.id==edita.id):null;if(v&&v.stop!=o.stop)o.stf=hoyISO();if(!o.stop)o.r0=null;else if(!v||v.n!=o.n||v.ent!=o.ent||(v.co??null)!=o.co||!v.r0)o.r0=Math.max(0,-neto({...edita,...o},o.stop))||null}
   if(edita.id)Object.assign(S.ops.find(z=>z.id==edita.id),o);else if(anotaOp({t:edita.t,nombre:edita.nombre,cla:"accion",mer:edita.mer,mon:edita.mon,cierre:null,...o}))aviso2(L("Orden enviada, apuntada","Sent order saved"));
   usaBrk(o.plat);ctipo=o.tipo;cv=ch="todo";vO="pos";guarda(1);vista="ops";$("d").close();scrollTo(0,0)},
  borraOp:()=>{if(confirm(L(`¿Borrar la operación de ${edita.nombre}? No se puede deshacer.`,`Delete the ${edita.nombre} trade? This can't be undone.`))){S.ops=S.ops.filter(o=>o.id!=edita.id);guarda(1);$("d").close()}},
@@ -201,6 +201,7 @@ const A={
  txs:()=>{volO=null;eligeTx()},txMer:()=>{$("d").close();vista="hoy";pinta();scrollTo(0,0)},
  hz:b=>{const v=b.dataset.ids.split(","),h=b.dataset.h,g=b.parentNode;if(b.getAttribute("aria-pressed")=="true")return;S.ops.filter(o=>v.includes(o.id)).forEach(o=>o.hor=h);guarda(1);g.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z==b));g.previousElementSibling.textContent=hzTx(h);aviso2(L("Plazo guardado","Horizon saved"));if(ch!="todo"||!b.closest(".pd")){const y=scrollY;pinta();scrollTo(0,y)}},
  irDat:()=>{try{sessionStorage.setItem("vigia:vuelta","mercado")}catch(e){}location.href="precios.html"},avs:()=>abreAv(),avO:b=>{S.avx[b.dataset.k]=hoyISO();guarda();pinta();abreAv()},avT:()=>{S.avx={};guarda();pinta();abreAv()},
+ verSt:b=>abreSt(b.dataset.k),stB:b=>abreSt(stE.k,+b.dataset.k,stE.m),stM:b=>abreSt(stE.k,stE.i,+b.dataset.k),stG:()=>guardaSt(),stX:()=>guardaSt(true),
  avF:b=>{const q=b.dataset.ids.split(","),f=b.dataset.f;S.ops.forEach(o=>{if(q.includes(o.id))o[f]=f=="puesto"||f=="sst"?true:hoyISO()});guarda(1);pinta();abreAv()},irCop:()=>{if($("d").open)$("d").close();vista="perfil";pf="copia";pinta();scrollTo(0,0)},
  copiar:async()=>{const c={...S,cambios:0,copia:Date.now()};if(await baja(`vigia-copia-${hoyISO()}.json`,JSON.stringify(c,null,1),"application/json")){S.copia=c.copia;S.cambios=0;guarda();pinta()}},
  restaurar:()=>$("fi").click(),
