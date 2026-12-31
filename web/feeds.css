@@ -1,4 +1,4 @@
-/* Lo común de las páginas de datos: Catalejo, con precios.html (precios y gráficos) e instrumentos.html (fichas) */
+/* Lo común de las páginas de datos: Radar, con precios.html (precios y gráficos) e instrumentos.html (fichas) */
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(letra/barlow-400.woff2) format("woff2")}@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(letra/barlow-600.woff2) format("woff2")}
 :root{color-scheme:light dark;--s:#fff;--p:#edf1f6;--t:#0c1c33;--t2:#53637a;--l:#dce3ec;--a:#1c5fd4;--av:#fff0d2;--avt:#7a4300;--su:#0b7a3e;--ba:#c0262d;--c2:#b4530a;--m5:#0d8a7f}
 @media(prefers-color-scheme:dark){:root{--s:#181b23;--p:#02050f;--t:#fff;--t2:#b0b5c0;--l:#2a2e39;--a:#5b9dff;--av:#33270f;--avt:#ffcf8a;--su:#4ed08a;--ba:#ff8a85;--c2:#ffa45c;--m5:#35d0c0}}
@@ -34,3 +34,4 @@ summary{cursor:pointer;list-style:none;padding:8px 0;min-height:44px}summary::-w
 .cps{display:flex;gap:6px;overflow-x:auto;margin:8px -16px;padding:2px 16px;scrollbar-width:none}.cps::-webkit-scrollbar{display:none}.cps button{flex:none;border-radius:20px;color:var(--t2)}.cps [aria-pressed=true]{border-color:var(--a);color:var(--t);font-weight:600;background:var(--p)}
 #pn{width:100%;font-size:16px}.lc{white-space:nowrap}.lc:before{content:"";display:inline-block;width:12px;border-top:2px solid var(--k);vertical-align:middle;margin-right:4px}#gl{min-height:36px}
 #d h3{font-size:15px;margin:18px 0 4px}#d .lec tr,#d .ver tr{cursor:default}.ver thead{position:static;width:auto;height:auto;clip-path:none}.ver th{font-weight:400;color:var(--t2);font-size:12px;text-align:right;padding:4px 0 4px 8px}.ver th:first-child{text-align:left;padding-left:0}.reg{border-top:1px solid var(--l);margin-top:12px}.reg summary{font-weight:600}
+.ra1{display:flex;align-items:center;gap:10px}.ra1 img{border-radius:9px}

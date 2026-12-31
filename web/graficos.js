@@ -1,4 +1,4 @@
-// El gráfico avanzado de Catalejo. Lo usa precios.html, con sus datos (filas, HI, O). Todo se calcula aquí con los cierres guardados
+// El gráfico avanzado de Radar. Lo usa precios.html, con sus datos (filas, HI, O). Todo se calcula aquí con los cierres guardados
 const GA=(()=>{const b={velas:0,m50:1,m200:1,bb:0,niv:1,vol:0,log:0,pan:""};try{const g=JSON.parse(localStorage.getItem("precios:grafico"));if(g&&typeof g=="object")for(const k in b)if(typeof g[k]==typeof b[k])b[k]=g[k]}catch(e){}if(!["","rsi","macd","caida"].includes(b.pan))b.pan="";return b})();
 const guardaG=()=>{try{localStorage.setItem("precios:grafico",JSON.stringify(GA))}catch(e){}};
 const CAPAS=[["velas","Velas"],["m50","Media 50"],["m200","Media 200"],["bb","Bandas"],["niv","Soporte y resistencia"],["vol","Volumen"],["log","Escala log"]];

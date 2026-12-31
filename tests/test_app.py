@@ -889,7 +889,7 @@ def test_revisar_el_stop(abre):
     g.locator("[data-a=stB][data-k='1']").tap(); assert g.locator("[data-a=stB][data-k='1']").get_attribute("aria-pressed") == "true"
 
 
-def test_grafico_avanzado_en_catalejo(abre, nav, web):
+def test_grafico_avanzado_en_radar(abre, nav, web):
     import feed_precios as F
     ds = [str(x.date()) for x in vigia.pd.bdate_range(end="2026-12-30", periods=300)]
     hi = dict(d=ds, c=[10 + i / 100 + (i % 7) / 50 for i in range(300)]); hi.update(o=[v - .02 for v in hi["c"]], h=[v + .05 for v in hi["c"]], l=[v - .05 for v in hi["c"]], v=[None] + [1000 + i for i in range(299)])
@@ -900,7 +900,7 @@ def test_grafico_avanzado_en_catalejo(abre, nav, web):
     for w in (320, 1200):
         c = nav.new_context(viewport=dict(width=w, height=844)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e))); g.route("https://raw.githubusercontent.com/**", ruta)
         g.goto(web[0] + "precios.html#SAN.MC"); g.wait_for_selector("#hc"); g.wait_for_selector("text=Frente al IBEX 35"); g.click("[data-p='6']"); t = g.inner_text("#d")
-        assert g.title().startswith("Catalejo") and "Media de 200 sesiones" in t and "RSI de 14 días" in t and "Cómo le fue a la regla" in t and g.locator("#gr path").count() == 2 and g.locator("#gr polyline").count() == 1
+        assert g.title().startswith("Radar") and "Media de 200 sesiones" in t and "RSI de 14 días" in t and "Cómo le fue a la regla" in t and g.locator("#gr path").count() == 2 and g.locator("#gr polyline").count() == 1
         # Velas, volumen, bandas e indicador de debajo; se recuerda al recargar
         g.click("[data-c1=velas]"); assert g.locator("#gr polyline").count() == 0 and g.locator("#gr g rect").count() > 100
         g.click("[data-c1=vol]"); g.click("[data-c1=bb]"); assert g.locator("#gr path").count() == 4
@@ -926,7 +926,7 @@ def test_una_sola_grafica_y_vuelta_a_la_misma_ficha(abre):
     e("detalle('BTC-EUR')"); assert g.locator("#m .gav").count() == 1
 
 
-def test_cerrar_catalejo_vuelve_a_vigia(abre, web):
+def test_cerrar_radar_vuelve_a_vigia(abre, web):
     import feed_precios as F
     g = abre(VIEJA); o = dict(v=1, hora="2026-12-31T11:00+01:00", fx={"€": 1}, p={"SAN.MC": [13.1, "2026-12-31", "10:45"]}, a={}, b={}, i={}, raros=[])
     (web[1] / "precios.json").rename(web[1] / "p0.json"); (web[1] / "precios.json").write_text(json.dumps(o))
