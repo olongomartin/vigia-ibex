@@ -1007,3 +1007,11 @@ def test_lo_que_tengo_es_del_mercado_que_se_ve(abre):
     ops = [OP, dict(OP, id="u1", t="AAPL", nombre="Apple", mer="us", mon="$", fx=1.1), dict(OP, id="u2", t="MSFT", nombre="Microsoft", mer="us", mon="$", fx=1.1)]
     g = abre(dict(VIEJA, ops=ops)); ver = lambda m: g.evaluate("m=>{vista='hoy';mvista='bolsa';S.mer=m;pinta();return [...document.querySelectorAll('#hb [data-cv]')].map(b=>b.innerText).join('|')}", m)
     assert "Tengo 1 en España" in ver("es") and "Tengo 2 en EE. UU." in ver("us") and ver("uk") == "" and ver("de") == "" and "Tengo 2 en Nasdaq" in ver("nq")
+
+
+def test_el_precio_lleva_su_hora(abre):
+    ops = [OP, dict(OP, id="e1", cla="etf", t="IWDA.AS", nombre="IWDA", stop=None), dict(OP, id="f1", cla="fondo", t="0P0001CLDK.F", nombre="Fidelity MSCI World", stop=None)]
+    g = abre(dict(VIEJA, ops=ops)); e = g.evaluate
+    e("()=>{for(const t of['SAN.MC','IWDA.AS'])V.p[t]=[fila(t).cierre,'2099-01-04','10:15'];V.p['0P0001CLDK.F']=[14,'2099-01-04',''];vista='ops';pf=null;vO='pos';pinta()}"); t = g.locator("#m .gps").text_content()
+    assert t.count("04/01/2099, 10:15") == 2 and t.count("04/01/2099") == 3; e("detalle('IWDA.AS')"); assert "Precio del 04/01/2099, 10:15 (Madrid)" in g.inner_text("#d"); e("detalle('0P0001CLDK.F')"); assert "Valor del 04/01/2099." in g.inner_text("#d"); e("$('d').close()")
+    e("delete V.p['SAN.MC'];pinta()"); assert "cierre del " in g.locator("#m .gps").text_content()
