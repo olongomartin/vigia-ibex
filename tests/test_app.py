@@ -790,3 +790,19 @@ def test_pagina_de_instrumentos(nav, web):
         g.mouse.move(5, 5); g.mouse.wheel(0, 500); g.wait_for_timeout(150); assert g.evaluate("scrollY") == 0; g.click("#ce"); g.wait_for_function("!document.querySelector('#d').open && !document.body.style.position"); g.wait_for_timeout(100); assert abs(g.evaluate("scrollY") - y) < 2
         g.fill("#q", ""); g.select_option("#fs", "salud"); n = g.locator("tbody tr").count(); assert n == sum(m["sector"] == "salud" for m in ms)
         g.select_option("#fs", ""); g.select_option("#fr", "1"); assert g.locator("tbody tr").count() == sum("av" in x for x in o["i"].values()) and "Revisar" in g.inner_text("#l"); assert mal == []; g.close()
+
+
+def test_festivos_y_medias_sesiones(abre):
+    g = abre(VIEJA); e = g.evaluate
+    ses = lambda m, d: e(f"sesB('{m}','{d}')")
+    assert ses("es", "2026-12-31") == [540, 840] and ses("de", "2026-12-31") is None and ses("us", "2026-12-31") == [570, 960] and ses("uk", "2026-12-31") == [480, 750]
+    assert all(ses(m, "2027-01-01") is None and ses(m, "2027-01-04") and ses(m, "2027-01-02") is None for m in ("es", "de", "uk", "us")) and ses("de", "2026-12-30") == [540, 840]
+    ci = lambda m, h: e(f"cierreT('{m}',new Date('{h}'))[1]")
+    assert "14:00" in ci("es", "2026-12-31T09:00Z") and "festivo" in ci("de", "2026-12-31T09:00Z") and "4 ene" in ci("es", "2026-12-31T15:00Z") and "si no es festivo" not in ci("es", "2026-12-31T15:00Z")
+    assert "si no es festivo" in ci("es", "2027-12-31T15:00Z")
+    li = lambda h: e(f"linCal(new Date('{h}'))")
+    e("S.brk=['xtb']"); t = li("2026-12-31T09:00Z"); assert "Hoy no abre la bolsa de Alemania" in t and "España, hasta las" in t and "Trade Republic" not in t and li("2026-12-29T09:00Z") == ""
+    e("S.brk=['xtb','tr']"); assert "Trade Republic" in li("2026-12-31T09:00Z") and "Precio Directo" in li("2026-12-31T09:00Z") and "14:00" in li("2026-12-30T09:00Z") and "todas las bolsas" in li("2027-01-01T09:00Z") and "Trade Republic" not in li("2027-01-01T09:00Z")
+    e("abreReg()"); assert "Festivos y sesiones cortas" in g.inner_text("#d")
+    from datetime import date
+    assert (date.fromisoformat(e("CALF")) - date.today()).days > 60, "Añade el calendario del año siguiente en 027-calendario.js"
