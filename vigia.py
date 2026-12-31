@@ -821,6 +821,8 @@ def sella(sitio=DIR / "sitio"):
     guarda("datos2.json", empaca(d))
     guarda("analisis.json", empaca(ana))
     guarda("activos.json", info)
+    # Lo del análisis que enseña la página de gráficos: niveles y cómo le fue a la regla. Aparte, para no bajar el análisis entero
+    guarda("graficos.json", {x["ticker"]: {k: x[k] for k in ("niv", "bt", "n_ops", "acierto") if x.get(k) is not None} for x in d.get("filas") or []})
     f = sitio / "version.json"
     v = json.loads(f.read_text(encoding="utf-8"))
     v.update({k: hashlib.sha256((sitio / a).read_bytes()).hexdigest()[:12] for k, a in (("g", "datos.json"), ("i", "activos.json"))})

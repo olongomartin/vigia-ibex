@@ -1,19 +1,19 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Instrument Data</title><link rel="icon" href="faro-180.png"><link rel="apple-touch-icon" href="faro-180.png">
-<link rel="stylesheet" href="feeds.css?v=2"><style>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Instrumentos · Catalejo</title><link rel="icon" href="faro-180.png"><link rel="apple-touch-icon" href="faro-180.png">
+<link rel="stylesheet" href="feeds.css?v=3"><style>
 dl{display:grid;grid-template-columns:auto 1fr;margin:0}dd{padding-left:14px!important}dt,dd{padding:6px 0;border-top:1px solid var(--l);margin:0}dt{color:var(--t2);font-size:13px}dd{text-align:right;overflow-wrap:anywhere;min-width:0;font-variant-numeric:tabular-nums}dl dt:first-of-type,dl dd:first-of-type{border-top:0}
 dialog h3{font-size:15px;margin:18px 0 2px}.av{background:var(--av);color:var(--avt);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
 .ba2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;margin-top:6px}.ba2 span:nth-child(3n+2){text-align:right;font-variant-numeric:tabular-nums}.ba2 span:nth-child(3n+1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ba2 div{grid-column:1/-1;height:4px;border-radius:4px;background:var(--l);margin-bottom:5px}.ba2 div i{display:block;height:4px;padding:0;border-radius:4px;background:var(--a)}
 td+td{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 </style><script>/* la app no repite la animación al volver */try{sessionStorage.getItem("vigia:vuelta")||sessionStorage.setItem("vigia:vuelta","1")}catch(e){}</script></head><body><main>
-<a href="./">‹ Vigía</a><h1>Instrument Data</h1>
-<nav class="pes" aria-label="Datos"><a href="precios.html">Precios</a><a href="instrumentos.html" aria-current="page">Instrumentos</a></nav>
+<a href="./">‹ Vigía</a><h1>Catalejo</h1>
+<nav class="pes" aria-label="Datos"><a href="precios.html">Precios y gráficos</a><a href="instrumentos.html" aria-current="page">Instrumentos</a></nav>
 <details class="c" id="e"><summary role="status" id="es">Cargando…</summary><div id="ed"></div></details>
 <div class="g"><button id="r">Actualizar</button><a class="b" id="j" href="#">JSON</a><a class="b" id="v" href="#">CSV</a><button id="x">Contraer todo</button></div>
 <div class="g"><select id="fs" aria-label="Sector"><option value="">Todos los sectores</option></select><select id="fr" aria-label="Revisar"><option value="">Todos</option><option value="1">Por revisar</option></select></div>
 <input id="q" type="search" placeholder="Busca por nombre, ticker, ISIN o país" aria-label="Buscar" autocomplete="off">
 <div id="l"></div><dialog id="d" aria-labelledby="dn"></dialog>
 <p class="n">Qué es cada instrumento de Vigía. Se actualiza una vez al día. Toca uno para ver su ficha.</p>
-<h2 class="f">De dónde salen los datos</h2><div class="c"><p><b>Maestro de Vigía</b><br><span class="n">Identificador, nombre, tipo, mercado, moneda, ISIN, sector, índice, comisión y descripción. Se revisa a mano y manda sobre la fuente.</span></p><p><b>Yahoo Finance</b><br><span class="n">País, empleados, web, cuentas, dividendos, fecha de resultados y precio objetivo. En fondos y ETF, gestora, fecha de inicio y mayores posiciones.</span></p><p><b>Market Data</b><br><span class="n">El precio con el que se calculan al momento el PER, la rentabilidad por dividendo y el valor en bolsa.</span></p></div>
+<h2 class="f">De dónde salen los datos</h2><div class="c"><p><b>Maestro de Vigía</b><br><span class="n">Identificador, nombre, tipo, mercado, moneda, ISIN, sector, índice, comisión y descripción. Se revisa a mano y manda sobre la fuente.</span></p><p><b>Yahoo Finance</b><br><span class="n">País, empleados, web, cuentas, dividendos, fecha de resultados y precio objetivo. En fondos y ETF, gestora, fecha de inicio y mayores posiciones.</span></p><p><b>Precios y gráficos</b><br><span class="n">El precio con el que se calculan al momento el PER, la rentabilidad por dividendo y el valor en bolsa.</span></p></div>
 </main><script>
 const RAMA="https://raw.githubusercontent.com/olongomartin/vigia-ibex/",$=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const GR=[["Índices",x=>x.tipo=="indice"],["Fondos",x=>x.tipo=="fondo"],["ETF",x=>x.tipo=="etf"&&!["metales","materias"].includes(x.grupo)],["Oro, metales y materias primas",x=>x.tipo=="etf"],["Acciones de España",x=>x.mercado=="es"],["Acciones de EE. UU.",x=>x.mercado=="us"],["Acciones de Reino Unido",x=>x.mercado=="uk"],["Acciones de Alemania",x=>x.mercado=="de"],["Criptomonedas",x=>x.tipo=="cripto"],["Otros",()=>true]];

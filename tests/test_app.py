@@ -887,3 +887,49 @@ def test_revisar_el_stop(abre):
     # En la tarjeta, abierta, y en Operaciones; un bróker cada vez
     e("S.ops.push({...S.ops[0],id:'s2',plat:'ing',stop:1,sst:undefined});S=sanear(JSON.parse(JSON.stringify(S)));pinta();abreOps(clP(S.ops[0]))"); assert "en 2 brókeres" in g.locator("#d .stf").inner_text(); g.locator("#d .stf").tap()
     g.locator("[data-a=stB][data-k='1']").tap(); assert g.locator("[data-a=stB][data-k='1']").get_attribute("aria-pressed") == "true"
+
+
+def test_grafico_avanzado_en_catalejo(abre, nav, web):
+    import feed_precios as F
+    ds = [str(x.date()) for x in vigia.pd.bdate_range(end="2026-12-30", periods=300)]
+    hi = dict(d=ds, c=[10 + i / 100 + (i % 7) / 50 for i in range(300)]); hi.update(o=[v - .02 for v in hi["c"]], h=[v + .05 for v in hi["c"]], l=[v - .05 for v in hi["c"]], v=[None] + [1000 + i for i in range(299)])
+    o = dict(v=1, hora="2026-12-31T11:00+01:00", fx={"€": 1}, p={"SAN.MC": [13.1, "2026-12-31", "10:45"], "^IBEX": [13.1, "2026-12-31", "10:45"], "0P0001CLDK.F": [13.1, "2026-12-31", ""]}, a={"SAN.MC": [13, "2026-12-30"]}, b={}, i={}, raros=[])
+    def ruta(r):
+        u = r.request.url; j = F.fichas() if "catalogo" in u else ({k: hi[k] for k in "dc"} if "CLDK" in u else hi) if "historico" in u else o
+        r.fulfill(json=j, headers={"Access-Control-Allow-Origin": "*"})
+    for w in (320, 1200):
+        c = nav.new_context(viewport=dict(width=w, height=844)); g = c.new_page(); mal = []; g.on("pageerror", lambda e: mal.append(str(e))); g.route("https://raw.githubusercontent.com/**", ruta)
+        g.goto(web[0] + "precios.html#SAN.MC"); g.wait_for_selector("#hc"); g.wait_for_selector("text=Frente al IBEX 35"); g.click("[data-p='6']"); t = g.inner_text("#d")
+        assert g.title().startswith("Catalejo") and "Media de 200 sesiones" in t and "RSI de 14 días" in t and "Cómo le fue a la regla" in t and g.locator("#gr path").count() == 2 and g.locator("#gr polyline").count() == 1
+        # Velas, volumen, bandas e indicador de debajo; se recuerda al recargar
+        g.click("[data-c1=velas]"); assert g.locator("#gr polyline").count() == 0 and g.locator("#gr g rect").count() > 100
+        g.click("[data-c1=vol]"); g.click("[data-c1=bb]"); assert g.locator("#gr path").count() == 4
+        for k in ("rsi", "macd", "caida"): g.select_option("#pn", k); assert {"rsi": "RSI", "macd": "MACD", "caida": "Caída"}[k] in g.locator("#gr svg").text_content()
+        g.click("[data-c1=log]"); g.locator("#gr").hover(position=dict(x=100, y=80)); assert "ap. " in g.inner_text("#gl") and "acc." in g.inner_text("#gl")
+        assert g.evaluate("document.documentElement.scrollWidth") <= w and g.evaluate("$('d').scrollWidth<=$('d').clientWidth+1")
+        g.reload(); g.wait_for_selector("#hc"); g.click("[data-p='12']"); assert g.locator("[data-c1=velas]").get_attribute("aria-pressed") == "true" and g.input_value("#pn") == "caida"
+        # Las cuentas: media, RSI de una subida continua y caída
+        assert g.evaluate("[media([1,2,3,4],2),rsi(Array.from({length:20},(_,i)=>i+1)).at(-1),caida([2,4,3])]") == [[None, 1.5, 2.5, 3.5], 100, [0, 0, -25]]
+        assert g.evaluate("(()=>{const c=Array.from({length:60},(_,i)=>10+Math.sin(i));const m=macd(c);return m.m.slice(0,25).every(v=>v==null)&&m.s[32]==null&&m.s[33]!=null&&m.m.length==60})()")
+        # Un fondo no tiene velas ni volumen
+        g.goto(web[0] + "precios.html?2#0P0001CLDK.F"); g.wait_for_selector("#hc"); assert g.locator("[data-c1=velas]").count() == 0 and g.locator("[data-c1=m50]").count() == 1 and mal == []; c.close()
+
+
+def test_una_sola_grafica_y_vuelta_a_la_misma_ficha(abre):
+    g = abre(VIEJA); e = g.evaluate
+    for t in ("SAN.MC", "0P0001CLDK.F"):
+        e("t=>detalle(t)", t); assert g.locator("#d .gav").count() == 1 and g.locator("#d #g1").count() == 0 and g.locator("#d #gh").count() == 1 and g.locator("[data-tb=gra]").count() == 0
+    e("vista='hoy';pinta();detalle('SAN.MC')"); g.locator("#d .gav").tap(); g.wait_for_url("**/precios.html?de=vigia#SAN.MC"); g.wait_for_selector("tbody", state="attached")
+    g.goto(g.url.split("precios.html")[0]); g.wait_for_selector("#d[open] .gav"); assert e("[vista,$('re').dataset.t,!!document.getElementById('in')]") == ["hoy", "SAN.MC", False]
+    e("$('d').close();abreIndice('es')"); g.locator("#d .gav").tap(); g.wait_for_url("**/precios.html?de=vigia#%5EIBEX"); g.goto(g.url.split("precios.html")[0]); g.wait_for_selector("#ix"); e("$('d').close()")
+    e("detalle('BTC-EUR')"); assert g.locator("#m .gav").count() == 1
+
+
+def test_cerrar_catalejo_vuelve_a_vigia(abre, web):
+    import feed_precios as F
+    g = abre(VIEJA); o = dict(v=1, hora="2026-12-31T11:00+01:00", fx={"€": 1}, p={"SAN.MC": [13.1, "2026-12-31", "10:45"]}, a={}, b={}, i={}, raros=[])
+    (web[1] / "precios.json").rename(web[1] / "p0.json"); (web[1] / "precios.json").write_text(json.dumps(o))
+    try:
+        g.evaluate("detalle('SAN.MC')"); g.locator("#d .gav").tap(); g.wait_for_selector("#d[open] .vv"); assert "Vigía" in g.inner_text("#ce"); g.locator("#ce").tap(); g.wait_for_selector("nav:not([hidden])", state="attached"); g.wait_for_selector("#d[open] .gav"); assert "precios.html" not in g.url
+    finally:
+        (web[1] / "p0.json").replace(web[1] / "precios.json")

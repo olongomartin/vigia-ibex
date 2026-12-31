@@ -176,3 +176,12 @@ def test_bases_de_cada_plazo():
     assert F.bases(h, "2026-12-30") == [5.0, 4.0, 3.0, 2.0]
     assert F.bases({"2026-01-02": 9.0, "2026-05-01": 8.0}, "2026-12-30") == [None] * 4                       # ni inventa ni coge uno lejano
     assert F.bases({"2026-02-27": 7.0}, "2026-03-31")[0] == 7.0
+
+
+def test_velas_en_proporcion_al_cierre():
+    import pandas as pd
+    i = pd.to_datetime(["2026-12-28", "2026-12-29", "2026-12-30"]); n = float("nan")
+    F.VELA.clear(); F.guarda_velas("A.L", pd.DataFrame(dict(Open=[100, 102., 50], High=[103, 104., 40], Low=[99, 101., 30], Close=[102, 103., 45], Volume=[5, n, 1]), index=i))
+    r = F.velas("A.L", {"2026-12-24": 1.0, "2026-12-28": 1.02, "2026-12-29": 1.03, "2026-12-30": .45})       # en peniques la fuente, en libras lo guardado; la última vela es imposible
+    assert r == dict(t="A.L", d=["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], c=[1.0, 1.02, 1.03, .45], o=[None, 1.0, 1.02, None], h=[None, 1.03, 1.04, None], l=[None, .99, 1.01, None], v=[None, 5, None, None])
+    F.guarda_velas("F", pd.DataFrame(dict(Open=[1.], High=[1.], Low=[1.], Close=[1.], Volume=[0]), index=i[:1])); assert F.velas("F", {"2026-12-28": 1.0}) == dict(t="F", d=["2026-12-28"], c=[1.0]); F.VELA.clear()

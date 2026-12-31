@@ -9,6 +9,7 @@ Los fondos no tienen hora y llevan dos datos más, el valor anterior y su día, 
 «a» lleva, de lo que cotiza, el cierre de la sesión anterior y su día: con él se calcula la variación del día.
 «b» lleva los cierres de hace 1 mes, 6 meses, fin del año pasado y 1 año, para calcular la variación de cada plazo; null si no hay.
 Aparte, historico/<ticker>.json guarda dos años de cierres diarios {"t", "d": [días], "c": [cierres]}. Se renueva cada seis horas.
+Lo que cotiza lleva además «o», «h» y «l» (apertura, máximo y mínimo) y, si lo hay, «v» (volumen); null los días que faltan.
 precios.csv es lo mismo en formato español (punto y coma, coma decimal), para leerlo desde Google Sheets o Excel.
 «pas» son las pasadas de las últimas 24 horas, en minutos desde 1970, y «falta», lo que no llegó en la última.
 Cada valor conserva su último precio bueno con su fecha: si la fuente falla en uno, no se pierde ni se disfraza de nuevo."""
@@ -148,6 +149,31 @@ def trae_fondos(tks):
         return {t: z for t, z in ex.map(uno, tks) if z}
 
 
+VELA = {}                                           # {ticker: {día: (apertura, máximo y mínimo entre el cierre, y volumen)}} de la última descarga
+
+
+def guarda_velas(t, f):
+    """Apunta apertura, máximo y mínimo en proporción al cierre: así valen aunque luego se corrija la escala. Los fondos no tienen."""
+    r = {}
+    for i, o, h, l, c, v in zip(f.index, f["Open"], f["High"], f["Low"], f["Close"], f["Volume"]):
+        if c > 0 and l > 0 and l <= min(o, c) * 1.001 and h >= max(o, c) * .999:
+            r[str(i.date())] = (o / c, max(h, o, c) / c, min(l, o, c) / c, int(v) if v > 0 else 0)
+    if any(h > l for _, h, l, _ in r.values()):
+        VELA[t] = r
+
+
+def velas(t, x):
+    """Las series de historico/<ticker>.json, con las velas de los días que se tienen."""
+    k, r = VELA.get(t), dict(t=t, d=list(x), c=list(x.values()))
+    if k:
+        red = lambda v: round(v, 5 if v < 10 else 3)
+        for j, n in enumerate("ohl"):
+            r[n] = [red(k[f][j] * c) if f in k else None for f, c in x.items()]
+        if any(z[3] for z in k.values()):
+            r["v"] = [k[f][3] or None if f in k else None for f in x]
+    return r
+
+
 def trae_historia(tks):
     """{ticker: {día: cierre}} de los dos últimos años, como los da la fuente: con las divisiones de acciones descontadas y sin los dividendos."""
     import yfinance as yf
@@ -157,7 +183,12 @@ def trae_historia(tks):
         print(f"::warning::Histórico: {type(e).__name__}")
         return {}
     r = {}
+    VELA.clear()
     for t in tks:
+        try:
+            guarda_velas(t, df[t].dropna(subset=["Open", "High", "Low", "Close"]))
+        except (KeyError, TypeError, ValueError) as e:       # sin velas, el cierre sigue valiendo
+            print(f"::warning::Velas de {t}: {type(e).__name__}")
         try:
             r[t] = {str(i.date()): float(v) / (100 if t.endswith(".L") and t not in SIN_PENIQUES else 1) for i, v in df[t]["Close"].dropna().items() if v > 0}
         except KeyError:
@@ -303,7 +334,7 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
     """Añade a la pasada la variación del día y, si toca, devuelve el histórico renovado: {ticker: {día: cierre}}; si no, None."""
     ahora, lee = ahora or datetime.now(MADRID), lee or lee_hist
     h, hist = None, (antes or {}).get("hist")
-    if edad({"hora": hist}, ahora) >= RENUEVA or not (antes or {}).get("b"):
+    if edad({"hora": hist}, ahora) >= RENUEVA or not (antes or {}).get("b") or not antes.get("vel"):      # vel: el histórico ya lleva velas
         n = trae(list(o["p"]))
         if len(n) >= len(o["p"]) * .7:
             h = {t: {f: v for f, v in une(n.get(t) or {}, lee(t), z[0], f"{ahora:%Y-%m-%d}").items() if f >= DESDE.get(t, "")} for t, z in o["p"].items()}
@@ -312,6 +343,7 @@ def con_historia(o, antes, ahora=None, trae=trae_historia, lee=None):
         else:
             print(f"::warning::Histórico: solo {len(n)} de {len(o['p'])}, sigue el que había")
     o["b"] = {t: bases(x, f"{ahora:%Y-%m-%d}") for t, x in h.items() if x} if h else (antes or {}).get("b") or {}
+    o["vel"] = 1 if h else (antes or {}).get("vel") or 0
     o["a"], o["hist"] = anteriores(o, antes, h.get if h else lee, bool(h)), hist
     return h
 
@@ -359,7 +391,7 @@ def publica(o, h=None):
     """La rama tiene siempre un solo commit: es un canal, no un historial de versiones. Sin histórico nuevo (h), se lleva tal cual el que había."""
     arbol = lambda fs: "".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=x if isinstance(x, str) else json.dumps(x, ensure_ascii=False, separators=(',', ':')))}\t{n}\n" for n, x in fs.items())
     try:
-        sub = git("mktree", entra=arbol({f"{t}.json": dict(t=t, d=list(x), c=list(x.values())) for t, x in h.items() if x})) if h else git("rev-parse", "--verify", "-q", f"origin/{RAMA}:{HIST}")
+        sub = git("mktree", entra=arbol({f"{t}.json": velas(t, x) for t, x in h.items() if x})) if h else git("rev-parse", "--verify", "-q", f"origin/{RAMA}:{HIST}")
     except subprocess.CalledProcessError:
         sub = ""
     fi = fichas()
