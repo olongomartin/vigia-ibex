@@ -39,11 +39,18 @@ def lee_productos():
         return list(csv.DictReader(fh, delimiter="|", quoting=csv.QUOTE_NONE))
 
 
+def lee_radar():
+    """Lo que está en Radar y no en Vigía: las bolsas de París y Milán."""
+    with open(DIR / "radar.csv", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
 def isines():
     """{ticker: ISIN} de acciones y ETFs."""
     with open(DIR / "isin.csv", encoding="utf-8", newline="") as fh:
         r = {x["ticker"]: x["isin"] for x in csv.DictReader(fh)}
     r.update({p["ticker"]: p["isin"] for p in lee_productos() if p["clase"] == "etf" and p["isin"]})
+    r.update({x["ticker"]: x["isin"] for x in lee_radar() if x["isin"]})
     return r
 
 
@@ -53,7 +60,7 @@ def catalogo():
         t = [v["ticker"].strip() for v in csv.DictReader(fh)]
     ps = lee_productos()
     t += [p["ticker"] for p in ps if p["clase"] == "etf"]
-    return t + [x[:-4] + "-USD" for x in t if x.endswith("-EUR")], [p["ticker"] for p in ps if p["clase"] == "fondo"]
+    return t + [x[:-4] + "-USD" for x in t if x.endswith("-EUR")] + [x["ticker"] for x in lee_radar()], [p["ticker"] for p in ps if p["clase"] == "fondo"]
 
 
 def fichas():
@@ -70,6 +77,8 @@ def fichas():
                 r[t[:-4] + "-USD"] = [v["nombre"], "cripto", "", "", "USD"]
     for p in lee_productos():
         r[p["ticker"]] = [p["nombre"], p["clase"], p["grupo"], p["isin"], mon(p["ticker"])]
+    for x in lee_radar():
+        r[x["ticker"]] = [x["nombre"], x["tipo"], "" if x["tipo"] == "indice" else x["mercado"], x["isin"], x["moneda"] or "puntos"]
     return r
 
 
@@ -244,7 +253,7 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
     """Una vuelta completa. None si ha llegado demasiado poco: entonces sigue valiendo lo publicado, con su hora."""
     ahora = ahora or datetime.now(MADRID)
     hoy, (tks, fs) = f"{ahora:%Y-%m-%d}", catalogo()
-    cierres = cierres or {t: z[0] for t, z in ((antes or {}).get("p") or {}).items()}
+    cierres = {**{t: z[0] for t, z in ((antes or {}).get("p") or {}).items() if not cierres or t not in cierres}, **(cierres or {})}      # lo que no está en Vigía se compara con la pasada anterior
     p, ses = bolsa(tks)
     n = len(p)
     peniques(p, ses, cierres)

@@ -622,6 +622,24 @@ def por_meses(c, salto=None):
     return dict(d=str(c.index[0]), c=[float(f"{x:.4g}") if x < 1000 else round(float(x), 1) for x in c])
 
 
+def cierres_radar():
+    """{ticker: cierres sin descontar dividendos} de lo que solo está en Radar, para sus cruces de medias."""
+    import yfinance as yf
+    tks = [x["ticker"] for x in feed_precios.lee_radar()]
+    df = yf.download(tks, period=f"{CFG['anios_datos']}y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+    hoy, r = pd.Timestamp(datetime.now(MADRID).date()), {}
+    for t in tks:
+        try:
+            c = df[t]["Close"].dropna()
+            c = c[(c > 0) & (c.index.tz_localize(None) < hoy)]        # el de hoy puede no ser el cierre
+            if len(c):
+                r[t] = sin_picos(c)
+        except KeyError:
+            pass
+    print("RADAR", len(r), "de", len(tks))
+    return r
+
+
 def escribe_max(tickers):
     """Cotización desde que hay datos, para el botón MÁX. Se renueva cada semana y la app la pide solo si se usa."""
     f, t0, hoy = DIR / "sitio/max.json", time.time(), datetime.now(MADRID).date()
@@ -1257,13 +1275,18 @@ def main():
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Probar reglas: {type(e).__name__} {e}")
         try:
-            z = cruces.todos(sueltos)
+            try:
+                radar = cierres_radar()
+            except Exception as e:
+                radar = {}
+                print(f"::warning::Radar: {type(e).__name__} {e}")
+            z = cruces.todos({**sueltos, **radar}, radar)
             (DIR / "sitio/cruces.json").write_text(json.dumps(z, separators=(",", ":")), encoding="utf-8")
             print("CRUCES", len(z), "KB", (DIR / "sitio/cruces.json").stat().st_size // 1024, z.get("_"))
         except Exception as e:      # Radar sigue con los anteriores
             print(f"::warning::Cruces: {type(e).__name__} {e}")
         try:
-            escribe_max([i["t"] for i in indices(mer)] + [x["ticker"] for x in filas] + [z for k in criptos for z in (k["ticker"], en_dolares(k["ticker"]))])
+            escribe_max([i["t"] for i in indices(mer)] + [x["ticker"] for x in filas] + [z for k in criptos for z in (k["ticker"], en_dolares(k["ticker"]))] + [x["ticker"] for x in feed_precios.lee_radar()])
         except Exception as e:      # la app sigue con la prueba anterior
             print(f"::warning::Histórico largo: {type(e).__name__} {e}")
     if DEMO:

@@ -117,7 +117,7 @@ def test_valor_anterior_si_la_fuente_se_salta_un_dia():
 def test_fichas_cubren_todo_el_feed():
     tks, fs = F.catalogo(); c = F.fichas()
     assert set(tks) | set(fs) == set(c) and all(len(x) == 5 and x[0] and x[1] in ("accion", "etf", "fondo", "cripto", "indice") and x[4] in ("EUR", "USD", "GBP", "puntos") for x in c.values())
-    assert sorted(t for t in c if c[t][1] == "indice") == sorted(t for t in tks if t[0] == "^") and c["^IBEX"][4] == "puntos"
+    assert sorted(t for t in c if c[t][1] == "indice") == sorted([t for t in tks if t[0] == "^"] + ["FTSEMIB.MI"]) and c["^IBEX"][4] == "puntos"
     assert c["0P0001CLDK.F"][3] == "IE00BYX5NX33" and [c[t][4] for t in ("SAN.MC", "HSBA.L", "IHG.L", "AAPL", "BTC-USD")] == ["EUR", "GBP", "USD", "USD", "USD"]
 
 
@@ -191,3 +191,16 @@ def test_un_activo_nuevo_pide_su_historico():
     ah = datetime(2026, 12, 30, 10, tzinfo=F.MADRID); p = lambda *t: dict(hora=ah.isoformat(), p={x: [10.5, "2026-12-30", "10:00"] for x in t}); tr = lambda ts: {t: {"2026-12-29": 10.0} for t in ts}
     a = p("^A"); F.con_historia(a, None, ah, tr, lambda t: {}); b = p("^A"); assert F.con_historia(b, a, ah, lambda t: 1 / 0, lambda t: {}) is None
     c = p("^A", "^B"); assert "^B" in F.con_historia(c, b, ah, tr, lambda t: {}) and c["a"]["^B"] == [10.0, "2026-12-29"]
+
+
+def test_paris_y_milan_solo_en_radar(monkeypatch):
+    import csv
+    import vigia
+    c, tks = F.fichas(), F.catalogo()[0]; ra = [x["ticker"] for x in F.lee_radar()]
+    assert [sum(v[1] == "accion" and v[2] == m for v in c.values()) for m in ("fr", "it")] == [40, 40] and set(ra) <= set(tks) and len(tks) == len(set(tks))
+    assert c["MC.PA"] == ["LVMH", "accion", "fr", "FR0000121014", "EUR"] and c["^FCHI"][1:3] == ["indice", ""] and c["FTSEMIB.MI"][4] == "puntos" and F.isines()["ENI.MI"] == "IT0003132476"
+    with open(F.DIR / "valores.csv", encoding="utf-8-sig", newline="") as fh: assert not set(ra) & {x["ticker"] for x in csv.DictReader(fh)}          # Vigía no las ve
+    # Un salto imposible se marca aunque el análisis de Vigía no tenga su cierre
+    monkeypatch.delenv("SPARCERO_KEY", raising=False); a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX)
+    b = lambda ts: (lambda p, s: ({**p, "MC.PA": [99.0, *p["MC.PA"][1:]]}, s))(*bolsa()(ts))
+    assert F.pasada(a, {"ITX.MC": a["p"]["ITX.MC"][0]}, AH.replace(hour=14), b, lambda x: {}, FX)["raros"] == ["MC.PA"]

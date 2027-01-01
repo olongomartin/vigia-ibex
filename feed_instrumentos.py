@@ -7,7 +7,7 @@ Aquí no va nada que dependa del precio: el PER, la rentabilidad por dividendo y
 
      python feed_instrumentos.py            lo que toque hoy, y publica
      python feed_instrumentos.py --ver      lo mismo, sin publicar
-     python feed_instrumentos.py --listas   vuelve a escribir valores.csv, isin.csv, descripciones.csv y productos.csv, que salen del maestro
+     python feed_instrumentos.py --listas   vuelve a escribir valores.csv, isin.csv, descripciones.csv, productos.csv y radar.csv, que salen del maestro
 """
 import csv, io, json, re, sys, time
 from datetime import datetime, timedelta
@@ -21,6 +21,7 @@ MAESTRO, RAMA, FICHERO, TABLA = "instrumentos/maestro.csv", "instrumentos", "ins
 CAMPOS = "id ticker nombre tipo mercado moneda isin sector grupo ter indice historico es en".split()
 TIPOS = {"accion", "fondo", "etf", "indice", "cripto"}
 HACEN_FALTA = {"accion": "mercado moneda isin sector es en", "fondo": "moneda isin grupo indice es en", "etf": "moneda isin grupo indice es en", "indice": "mercado", "cripto": "moneda"}
+SOLO_RADAR = {"fr", "it"}                            # mercados que están en Radar y no en Vigía: van aparte, en radar.csv
 SOLO = ("nombre", "tipo", "mercado", "moneda", "isin", "sector", "grupo", "ter", "indice", "es", "en")
 CUENTAS_DIAS, CUENTAS_MAX, TOPE = 20, 80, 1200      # días entre revisiones de las cuentas anuales, cuántas por pasada y segundos de pasada
 VIEJO = 4                                           # días sin respuesta de la fuente para avisar
@@ -64,17 +65,19 @@ def controla(ms):
 
 
 def listas(ms):
-    """Las cuatro listas de siempre, que aún leen Vigía y Market Data. Salen del maestro: no se tocan a mano."""
+    """Las listas que aún leen Vigía y Market Data. Salen del maestro: no se tocan a mano. radar.csv es lo que Vigía no usa."""
     def hoja(sep, cab, filas):
         s = io.StringIO()
         w = csv.writer(s, delimiter=sep, lineterminator="\n", quoting=csv.QUOTE_NONE if sep == "|" else csv.QUOTE_MINIMAL)
         w.writerows([cab, *filas])
         return s.getvalue()
+    rad, ms = [m for m in ms if m["mercado"] in SOLO_RADAR], [m for m in ms if m["mercado"] not in SOLO_RADAR]
     val, pro = [m for m in ms if m["tipo"] not in ("fondo", "etf")], [m for m in ms if m["tipo"] in ("fondo", "etf")]
     p = "ticker nombre clase grupo isin ter indice es en historico".split()
     return {"valores.csv": hoja(",", v := "ticker nombre grupo sector mercado".split(), [[m[k] for k in v] for m in val]),
             "isin.csv": hoja(",", ["ticker", "isin"], [[m["ticker"], m["isin"]] for m in val if m["isin"]]),
             "descripciones.csv": hoja("|", ["ticker", "es", "en"], [[m["ticker"], m["es"], m["en"]] for m in val if m["es"]]),
+            "radar.csv": hoja(",", x := "ticker nombre tipo mercado moneda isin".split(), [[m[k] for k in x] for m in rad]),
             "productos.csv": hoja("|", p, [[m["tipo" if k == "clase" else k] for k in p] for m in pro])}
 
 

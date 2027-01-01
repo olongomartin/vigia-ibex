@@ -1,0 +1,83 @@
+ticker,nombre,tipo,mercado,moneda,isin
+^FCHI,CAC 40,indice,fr,,
+AC.PA,Accor,accion,fr,EUR,FR0000120404
+AI.PA,Air Liquide,accion,fr,EUR,FR0000120073
+AIR.PA,Airbus,accion,fr,EUR,NL0000235190
+MT.AS,ArcelorMittal,accion,fr,EUR,LU1598757687
+CS.PA,Axa,accion,fr,EUR,FR0000120628
+BNP.PA,BNP Paribas,accion,fr,EUR,FR0000131104
+EN.PA,Bouygues,accion,fr,EUR,FR0000120503
+BVI.PA,Bureau Veritas,accion,fr,EUR,FR0006174348
+CAP.PA,Capgemini,accion,fr,EUR,FR0000125338
+CA.PA,Carrefour,accion,fr,EUR,FR0000120172
+ACA.PA,Crédit Agricole,accion,fr,EUR,FR0000045072
+BN.PA,Danone,accion,fr,EUR,FR0000120644
+DSY.PA,Dassault Systèmes,accion,fr,EUR,FR0014003TT8
+FGR.PA,Eiffage,accion,fr,EUR,FR0000130452
+ENGI.PA,Engie,accion,fr,EUR,FR0010208488
+EL.PA,EssilorLuxottica,accion,fr,EUR,FR0000121667
+ERF.PA,Eurofins Scientific,accion,fr,EUR,FR0014000MR3
+ENX.PA,Euronext,accion,fr,EUR,NL0006294274
+RMS.PA,Hermès,accion,fr,EUR,FR0000052292
+KER.PA,Kering,accion,fr,EUR,FR0000121485
+OR.PA,L'Oréal,accion,fr,EUR,FR0000120321
+LR.PA,Legrand,accion,fr,EUR,FR0010307819
+MC.PA,LVMH,accion,fr,EUR,FR0000121014
+ML.PA,Michelin,accion,fr,EUR,FR001400AJ45
+ORA.PA,Orange,accion,fr,EUR,FR0000133308
+RI.PA,Pernod Ricard,accion,fr,EUR,FR0000120693
+PUB.PA,Publicis,accion,fr,EUR,FR0000130577
+RNO.PA,Renault,accion,fr,EUR,FR0000131906
+SAF.PA,Safran,accion,fr,EUR,FR0000073272
+SGO.PA,Saint-Gobain,accion,fr,EUR,FR0000125007
+SAN.PA,Sanofi,accion,fr,EUR,FR0000120578
+SU.PA,Schneider Electric,accion,fr,EUR,FR0000121972
+GLE.PA,Société Générale,accion,fr,EUR,FR0000130809
+STLAP.PA,Stellantis,accion,fr,EUR,NL00150001Q9
+STMPA.PA,STMicroelectronics,accion,fr,EUR,NL0000226223
+HO.PA,Thales,accion,fr,EUR,FR0000121329
+TTE.PA,TotalEnergies,accion,fr,EUR,FR0000120271
+URW.PA,Unibail-Rodamco-Westfield,accion,fr,EUR,FR0013326246
+VIE.PA,Veolia,accion,fr,EUR,FR0000124141
+DG.PA,Vinci,accion,fr,EUR,FR0000125486
+FTSEMIB.MI,FTSE MIB,indice,it,,
+A2A.MI,A2A,accion,it,EUR,IT0001233417
+AMP.MI,Amplifon,accion,it,EUR,IT0004056880
+AVIO.MI,Avio,accion,it,EUR,IT0005119810
+AZM.MI,Azimut,accion,it,EUR,IT0003261697
+BGN.MI,Banca Generali,accion,it,EUR,IT0001031084
+BMED.MI,Banca Mediolanum,accion,it,EUR,IT0004776628
+BMPS.MI,Monte dei Paschi,accion,it,EUR,IT0005508921
+BAMI.MI,Banco BPM,accion,it,EUR,IT0005218380
+BPE.MI,BPER Banca,accion,it,EUR,IT0000066123
+BC.MI,Brunello Cucinelli,accion,it,EUR,IT0004764699
+BZU.MI,Buzzi,accion,it,EUR,IT0001347308
+CPR.MI,Campari,accion,it,EUR,NL0015435975
+ENEL.MI,Enel,accion,it,EUR,IT0003128367
+ENI.MI,Eni,accion,it,EUR,IT0003132476
+RACE.MI,Ferrari,accion,it,EUR,NL0011585146
+FCT.MI,Fincantieri,accion,it,EUR,IT0005599938
+FBK.MI,FinecoBank,accion,it,EUR,IT0000072170
+G.MI,Generali,accion,it,EUR,IT0000062072
+HER.MI,Hera,accion,it,EUR,IT0001250932
+ISP.MI,Intesa Sanpaolo,accion,it,EUR,IT0000072618
+INW.MI,Inwit,accion,it,EUR,IT0005090300
+IG.MI,Italgas,accion,it,EUR,IT0005211237
+LDO.MI,Leonardo,accion,it,EUR,IT0003856405
+LTMC.MI,Lottomatica,accion,it,EUR,IT0005541336
+MB.MI,Mediobanca,accion,it,EUR,IT0000062957
+MONC.MI,Moncler,accion,it,EUR,IT0004965148
+NEXI.MI,Nexi,accion,it,EUR,IT0005366767
+PIRC.MI,Pirelli,accion,it,EUR,IT0005278236
+PST.MI,Poste Italiane,accion,it,EUR,IT0003796171
+PRY.MI,Prysmian,accion,it,EUR,IT0004176001
+SPM.MI,Saipem,accion,it,EUR,IT0005495657
+SRG.MI,Snam,accion,it,EUR,IT0003153415
+STLAM.MI,Stellantis,accion,it,EUR,NL00150001Q9
+STMMI.MI,STMicroelectronics,accion,it,EUR,NL0000226223
+TPRO.MI,Technoprobe,accion,it,EUR,IT0005482333
+TIT.MI,Telecom Italia,accion,it,EUR,IT0005712671
+TEN.MI,Tenaris,accion,it,EUR,LU2598331598
+TRN.MI,Terna,accion,it,EUR,IT0003242622
+UCG.MI,UniCredit,accion,it,EUR,IT0005239360
+UNI.MI,Unipol,accion,it,EUR,IT0004810054

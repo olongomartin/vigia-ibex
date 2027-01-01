@@ -501,7 +501,7 @@ def test_frente_al_mercado(abre, idioma):
     igual = g.evaluate("""()=>{const x=fila('IWDA.AS'),f='2026-06-01',p=mirA(x.f,x.c,f),o={...S.ops[0],n:10,ent:p,co:0,fecha:f};return['C','YTD','1A','3M'].map(q=>{const r=frenteM([o],q);return Math.abs(r.g-r.m)})}""")
     assert max(igual) < .01, igual
     # Con una venta por medio, también
-    assert g.evaluate("""()=>{const x=fila('IWDA.AS'),p=t=>mirA(x.f,x.c,t),o={...S.ops[0],n:10,ent:p('2026-03-02'),co:0,fecha:'2026-03-02',cierre:{fecha:'2026-09-01',precio:p('2026-09-01'),fx:1,co:0}};const r=frenteM([o],'YTD');return Math.abs(r.g-r.m)}""") < .01
+    assert g.evaluate("""()=>{const x=fila('IWDA.AS'),p=t=>mirA(x.f,x.c,t),h=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),a=h(250),b=h(100),o={...S.ops[0],n:10,ent:p(a),co:0,fecha:a,cierre:{fecha:b,precio:p(b),fx:1,co:0}};const r=frenteM([o],'1A');return Math.abs(r.g-r.m)}""") < .01
     assert g.evaluate("frenteM(S.ops,'C').fu.length") == 0                 # la compra de 2021 usa la serie semanal
     assert g.evaluate("frenteM(S.ops,'1D')") is None
     # La cifra propia es la misma que la de arriba
@@ -758,7 +758,7 @@ def test_pagina_de_precios(nav, web):
     g = nav.new_page(viewport=dict(width=390, height=800)); fi = F.fichas(); o["p"] = {t: [1.5, "2026-12-29", "11:00"] for t in sorted(fi)}; o["a"] = {"BTC-EUR": [1.4, "2026-12-28"], "ETH-EUR": [1.45, "2026-12-28"]}
     g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=fi if "catalogo" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
     g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); fo = g.locator("section", has_text="Fondos")
-    assert max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5 and fo.locator("tbody tr .a").first.inner_text() == "Fidelity MSCI World"
+    assert max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 7 and fo.locator("tbody tr .a").first.inner_text() == "Fidelity MSCI World"
     assert g.evaluate("TOP.filter(t => !C[t])") == []
     fo.locator(".m").click(); assert fo.locator("tbody tr").count() == sum(v[1] == "fondo" for v in fi.values()); fo.locator(".m").click(); assert fo.locator("tbody tr").count() == 5
     g.select_option("#o", "s"); assert "BTC-EUR" in g.locator("section", has_text="Criptomonedas").locator("tbody tr").first.inner_text(); g.close()
@@ -775,7 +775,7 @@ def test_pagina_de_instrumentos(nav, web):
         g = nav.new_page(viewport=dict(width=w, height=800)); mal = []; g.on("pageerror", lambda e: mal.append(str(e)))
         g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=o if "instrumentos.json" in r.request.url else pr, headers={"Access-Control-Allow-Origin": "*"}))
         g.goto(web[0] + "precios.html-instrumentos.html"); g.wait_for_selector("tbody"); ancho = lambda: g.evaluate("document.documentElement.scrollWidth") <= w
-        assert "Al día" in g.inner_text("#es") and f"{len(ms)} instrumentos" in g.inner_text("#es") and ancho() and max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 5
+        assert "Al día" in g.inner_text("#es") and f"{len(ms)} instrumentos" in g.inner_text("#es") and ancho() and max(g.locator("section").nth(k).locator("tbody tr").count() for k in range(g.locator("section").count())) == 7
         g.fill("#q", "ES0148396007"); assert g.locator("tbody tr").count() == 1; g.click("tbody tr"); g.wait_for_selector("#d[open]"); f = g.locator("#d"); t = f.inner_text()
         assert g.url.endswith("#ITX.MC") and all(x in t for x in ("I0019", "A Coruña, España", "66.440", "186.901 millones EUR", "25", "3 %", "8 de 9", "10/03/2027", "1,68 EUR", "63,6 EUR")), t
         assert ancho() and f.locator("a", has_text="Ver precio").get_attribute("href") == "precios.html#ITX.MC"; g.go_back(); g.wait_for_function("!document.querySelector('#d').open")
@@ -1051,3 +1051,15 @@ def test_las_dos_pestanas_de_radar_tienen_la_misma_cabecera(abre, web):
         g.goto(web[0] + p); g.wait_for_function("()=>!/Cargando/.test(document.getElementById('es').textContent)")
         r.append(g.evaluate("[...document.querySelectorAll('.vlv,.ra1,.ra1 img,.pes,.pes a')].map(x=>{const b=x.getBoundingClientRect();return[x.tagName,b.x,b.y,b.width,b.height]}).concat([document.getElementById('e').getBoundingClientRect().y])"))
     assert len(r[0]) == 7 and r[0] == r[1], r
+
+
+def test_radar_con_paris_y_milan(nav, web):
+    import feed_precios as F
+    fi = F.fichas(); d = ["2026-12-29", "2026-12-30"]; o = dict(v=1, hora="2026-12-30T12:00+01:00", fx={"€": 1, "$": 1.1, "£": .8}, i={}, raros=[], s2=None, falta=[], pas=[], b={}, hist="2026-12-30T12:00+01:00",
+        p={t: [10.0, "2026-12-30", "11:00"] for t in fi}, a={t: [10.0, "2026-12-29"] for t in fi}); o["a"] |= {t: [8.0, "2026-12-29"] for t in ("AIR.DE", "AIR.PA", "ENI.MI")}
+    g = nav.new_page(viewport=dict(width=390, height=844)); err = []; g.on("pageerror", lambda e: err.append(str(e)))
+    g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=fi if "catalogo" in r.request.url else dict(t="x", d=d, c=[9.0, 10.0]) if "historico" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
+    g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = re.sub(r"\s+", " ", g.inner_text("#l"))
+    assert "Acciones de París 40" in t and "Acciones de Milán 40" in t and "Otros" not in t and "CAC 40" in t and "FTSE MIB" in t and "LVMH" in t and "Ferrari" in t
+    assert g.inner_text(".mvs").count("Airbus") == 1                       # cotiza en París y en Fráncfort: una sola vez
+    g.evaluate("location.hash='ENI.MI'"); g.wait_for_selector("#d[open]"); assert "IT0003132476" in g.inner_text("#d") and "Comparar" in g.locator("#cm").get_attribute("aria-label") and not err; g.close()

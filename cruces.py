@@ -59,15 +59,15 @@ def activo(c):
                 m=cuenta([y for _, t, y in x if t < 0]), o=cuenta([y for _, t, y in x if t > 0]), q=cuenta(cual)), x, cual
 
 
-def todos(series):
-    """{ticker: cierres} → lo que se publica. En «_», la cuenta de todas las acciones juntas (los índices, aparte)."""
+def todos(series, aparte=()):
+    """{ticker: cierres} → lo que se publica. En «_», la cuenta de todas las acciones juntas (los índices y los de «aparte», no entran en ella)."""
     r, m, o, q, n = {}, [], [], [], 0
     for t, c in series.items():
         z = activo(c)
         if not z:
             continue
         r[t], x, cual = z
-        if not t.startswith("^"):
+        if not t.startswith("^") and t not in aparte:
             n += 1
             m += [y for _, k, y in x if k < 0]
             o += [y for _, k, y in x if k > 0]

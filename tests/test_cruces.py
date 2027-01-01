@@ -30,4 +30,5 @@ def test_encuentra_los_cruces_y_lo_que_vino_despues():
     i = x[0][0]; d = K.despues(c, i); assert d[0] == round((c.iloc[i + 63] / c.iloc[i] - 1) * 100, 1)
     assert K.despues(c, len(c) - 1) == [None] * 3
     r = K.todos({"A": c, "^I": c, "B": c.iloc[:100]}); assert set(r) == {"A", "^I", "_"} and r["_"]["n"] == 1 and r["A"]["m"][1][0] == 1 and len(r["A"]["u"]) == 2
+    r = K.todos({"A": c, "P.PA": c}, {"P.PA"}); assert set(r) == {"A", "P.PA", "_"} and r["_"]["n"] == 1
     assert K.cuenta([[1, -2, None], [3, -4, None]]) == [[2, 0, 2.0], [2, 100, -3.0], [0, None, None]]
