@@ -2,6 +2,7 @@
 Uso: python feed_precios.py             una pasada, y se publica en la rama «precios»
      python feed_precios.py --bucle     repite cada pocos minutos mientras haya bolsa (lo usa precios.yml)
      python feed_precios.py --ver       una pasada sin publicar
+     python feed_precios.py --largo     diez años de velas diarias, en la rama «largo» (lo usa largo.yml, una vez por semana)
      python feed_precios.py --vigila    solo mira si se ha parado y, si es así, avisa (lo usa vigila.yml)
 
 Qué publica (precios.json): hora de la pasada, cambio de divisas, y por cada valor [precio, día, hora].
@@ -30,6 +31,7 @@ DESDE = {"CPG.L": "2026-01-02"}                      # pasó de libras a dólare
 CADA, DURA = 12, 42                                 # minutos entre pasadas y lo que dura cada tanda
 AVISA = 120                                         # minutos sin una pasada buena para darlo por avería
 RENUEVA, GUARDA = 360, 731                          # minutos entre renovaciones del histórico y días que se guardan
+RAMA_LARGO, ANIOS = "largo", 10                     # velas diarias para la mesa de análisis de Radar
 CADUCA = 15                                         # días que se conserva el precio de un valor que ya no llega
 
 
@@ -184,11 +186,11 @@ def velas(t, x):
     return r
 
 
-def trae_historia(tks):
-    """{ticker: {día: cierre}} de los dos últimos años, como los da la fuente: con las divisiones de acciones descontadas y sin los dividendos."""
+def trae_historia(tks, anios=2):
+    """{ticker: {día: cierre}} de los últimos años, como los da la fuente: con las divisiones de acciones descontadas y sin los dividendos."""
     import yfinance as yf
     try:
-        df = yf.download(tks, period="2y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=4)
+        df = yf.download(tks, period=f"{anios}y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=4)
     except Exception as e:
         print(f"::warning::Histórico: {type(e).__name__}")
         return {}
@@ -289,7 +291,7 @@ def pasada(antes=None, cierres=None, ahora=None, bolsa=trae_bolsa, fondos=trae_f
 
 
 # ---------- histórico y variación del día ----------
-def une(nuevo, viejo, px, hoy):
+def une(nuevo, viejo, px, hoy, guarda=GUARDA):
     """Cierres hasta ayer. Manda lo recién traído; lo guardado rellena los días que la fuente se salta, si sigue en la misma escala."""
     d = {f: v for f, v in nuevo.items() if f < hoy}
     if px and d:                                             # peniques o libras: el precio de ahora dice en qué viene
@@ -302,7 +304,7 @@ def une(nuevo, viejo, px, hoy):
     for a, f, b in zip(fs, fs[1:], fs[2:]):                  # un pico de un solo día, tres veces mayor o menor que sus vecinos, es un error
         if min(d[f] / d[a], d[f] / d[b]) > 3 or max(d[f] / d[a], d[f] / d[b]) < 1 / 3:
             d.pop(f)
-    lim = f"{datetime.fromisoformat(hoy) - timedelta(days=GUARDA):%Y-%m-%d}"
+    lim = f"{datetime.fromisoformat(hoy) - timedelta(days=guarda):%Y-%m-%d}"
     return {f: round(d[f], 5 if d[f] < 10 else 3) for f in fs if f in d and f >= lim}
 
 
@@ -411,6 +413,27 @@ def publica(o, h=None):
     git("update-ref", f"refs/remotes/origin/{RAMA}", c)     # la siguiente vuelta de la tanda parte de aquí
 
 
+def largo(trae=trae_historia, publica=True):
+    """Diez años de velas de todo lo del feed, un fichero por activo con el formato de historico/. Radar le pega encima los dos últimos años."""
+    o, hoy, fs, n = publicado(), f"{datetime.now(MADRID):%Y-%m-%d}", {}, 0
+    tks = list(o["p"])
+    for i in range(0, len(tks), 80):
+        tanda = tks[i:i + 80]
+        for t, h in trae(tanda, ANIOS).items():
+            x = {f: v for f, v in une(h, {}, o["p"][t][0], hoy, ANIOS * 366).items() if f >= DESDE.get(t, "")}
+            if len(x) > 30:
+                fs[f"{t}.json"] = velas(t, x)
+                n += len(x)
+    print(f"Largo: {len(fs)}/{len(tks)} activos, {n} días")
+    if len(fs) < len(tks) * .8:
+        sys.exit("Han llegado pocos: sigue lo publicado")
+    if publica:
+        a = git("mktree", entra="".join(f"100644 blob {git('hash-object', '-w', '--stdin', entra=json.dumps(x, separators=(',', ':')))}\t{k}\n" for k, x in fs.items()))
+        c = git("-c", "user.name=vigia", "-c", "user.email=actions@users.noreply.github.com", "commit-tree", a, "-m", f"Largo {hoy}")
+        git("push", "-q", "-f", "origin", f"{c}:refs/heads/{RAMA_LARGO}")
+    return fs
+
+
 def cierres_web():
     """Últimos cierres del análisis publicado, para detectar saltos imposibles. Si no están, se compara con la pasada anterior."""
     try:
@@ -473,6 +496,8 @@ def vigila():
 def main():
     if "--vigila" in sys.argv:
         return vigila()
+    if "--largo" in sys.argv:
+        return largo()
     ver, bucle, t0 = "--ver" in sys.argv, "--bucle" in sys.argv, time.time()
     cie, antes, bien = cierres_web(), publicado(), False
     while True:

@@ -204,3 +204,14 @@ def test_paris_y_milan_solo_en_radar(monkeypatch):
     monkeypatch.delenv("SPARCERO_KEY", raising=False); a = F.pasada(None, None, AH, bolsa(), lambda x: {}, FX)
     b = lambda ts: (lambda p, s: ({**p, "MC.PA": [99.0, *p["MC.PA"][1:]]}, s))(*bolsa()(ts))
     assert F.pasada(a, {"ITX.MC": a["p"]["ITX.MC"][0]}, AH.replace(hour=14), b, lambda x: {}, FX)["raros"] == ["MC.PA"]
+
+
+def test_diez_anios_de_velas(monkeypatch):
+    import pytest
+    ds = [f"{y}-06-{d:02}" for y in range(2017, 2027) for d in range(1, 29)]; pide = []
+    monkeypatch.setattr(F, "publicado", lambda: dict(p={t: [10.0, "2026-12-30", "17:30"] for t in F.catalogo()[0]}))
+    def trae(tks, n): pide.append((len(tks), n)); return {t: {d: 10.0 for d in ds} for t in tks}
+    r = F.largo(trae, False)          # falta CPG.L, que cambió de moneda en 2026 y aún tiene pocos días
+    assert len(r) == len(F.catalogo()[0]) - 1 and {n for _, n in pide} == {10} and max(k for k, _ in pide) <= 80
+    assert r["ITX.MC.json"]["d"][0] >= "2017" and len(r["ITX.MC.json"]["c"]) == len(r["ITX.MC.json"]["d"]) > 200
+    with pytest.raises(SystemExit): F.largo(lambda tks, n: {}, False)

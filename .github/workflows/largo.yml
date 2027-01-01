@@ -1,0 +1,24 @@
+name: largo
+# Diez años de velas diarias para la mesa de análisis de Radar. Una vez por semana: lo de cada día ya lo trae el feed de precios
+on:
+  schedule:
+    - cron: "27 5 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: largo
+jobs:
+  largo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      # El programa sale de la rama estable
+      - run: |
+          git fetch --depth 1 origin estable
+          git cat-file -e FETCH_HEAD:feed_precios.py 2>/dev/null && git restore --source=FETCH_HEAD --worktree -- . || true
+      - run: python feed_precios.py --largo

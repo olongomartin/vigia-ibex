@@ -110,7 +110,7 @@ def test_la_copia_se_recuerda_con_un_icono(abre):
     g.evaluate("S.copia=Date.now();S.cambios=9;vista='hoy';pinta()"); assert not hay()
     g.evaluate("S.cambios=10;pinta()"); assert hay()
     # En Mercado, un icono lleva a los datos; en el resto no está
-    g.evaluate("vista='hoy';pinta()"); g.click("[data-a=irDat]"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a").count() == 2
+    g.evaluate("vista='hoy';pinta()"); g.click("[data-a=irDat]"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a:visible").count() == 2
     # Al volver: sin animación y en Mercado; al abrirla otra vez, como siempre
     g.click(".pes a:last-child"); g.wait_for_url("**/precios.html-instrumentos.html"); g.click("main > a"); g.wait_for_selector("nav:not([hidden])"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["hoy", False]
     g.reload(); g.wait_for_selector("nav:not([hidden])", state="attached"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["ops", True]
@@ -1050,7 +1050,7 @@ def test_las_dos_pestanas_de_radar_tienen_la_misma_cabecera(abre, web):
     for p in ("precios.html", "precios.html-instrumentos.html"):
         g.goto(web[0] + p); g.wait_for_function("()=>!/Cargando/.test(document.getElementById('es').textContent)")
         r.append(g.evaluate("[...document.querySelectorAll('.vlv,.ra1,.ra1 img,.pes,.pes a')].map(x=>{const b=x.getBoundingClientRect();return[x.tagName,b.x,b.y,b.width,b.height]}).concat([document.getElementById('e').getBoundingClientRect().y])"))
-    assert len(r[0]) == 7 and r[0] == r[1], r
+    assert len(r[0]) == 8 and r[0] == r[1], r
 
 
 def test_radar_con_paris_y_milan(nav, web):
@@ -1063,3 +1063,42 @@ def test_radar_con_paris_y_milan(nav, web):
     assert "Acciones de París 40" in t and "Acciones de Milán 40" in t and "Otros" not in t and "CAC 40" in t and "FTSE MIB" in t and "LVMH" in t and "Ferrari" in t
     assert g.inner_text(".mvs").count("Airbus") == 1                       # cotiza en París y en Fráncfort: una sola vez
     g.evaluate("location.hash='ENI.MI'"); g.wait_for_selector("#d[open]"); assert "IT0003132476" in g.inner_text("#d") and "Comparar" in g.locator("#cm").get_attribute("aria-label") and not err; g.close()
+
+
+def test_mesa_de_analisis(nav, web):
+    import datetime as dt
+    import feed_precios as F
+    fi = F.fichas(); ds = [str(d) for k in range(1, 900) if (d := dt.date(2026, 12, 30) - dt.timedelta(k)).weekday() < 5][::-1]; c = [round(50 + k * .02 + k % 40 * .3, 2) for k in range(len(ds))]
+    vela = lambda ds, c: dict(t="x", d=ds, c=c, o=[v - .1 for v in c], h=[v + .5 for v in c], l=[v - .6 for v in c], v=[1000 + k for k in range(len(c))])
+    o = dict(v=1, hora="2026-12-30T12:00+01:00", fx={"€": 1, "$": 1.1, "£": .8}, i={"ITX.MC": ["09:00", [60.0, 63.0, 59.0]]}, raros=[], s2=None, falta=[], pas=[], b={}, hist="", p={t: [61.0, "2026-12-30", "11:00"] for t in fi}, a={t: [60.0, "2026-12-29"] for t in fi})
+    def ruta(r):
+        u = r.request.url; j = fi if "catalogo" in u else vela(ds[:-100], [v / 2 for v in c[:-100]]) if "/largo/" in u else vela(ds[-400:], c[-400:]) if "historico" in u else o
+        r.fulfill(json=j, headers={"Access-Control-Allow-Origin": "*"})
+    cx = nav.new_context(viewport=dict(width=1400, height=850)); g = cx.new_page(); err = []; g.on("pageerror", lambda e: err.append(str(e))); g.route("https://raw.githubusercontent.com/**", ruta); e = g.evaluate
+    g.goto(web[0] + "precios.html-mesa.html#ITX.MC"); g.wait_for_function("()=>G[0]?.r?.length>500")
+    assert "Inditex" in g.inner_text(".gp header") and "Media 200" in g.inner_text(".ley") and "Dónde está el precio" in g.inner_text("#d")
+    # Lo antiguo se pega en la misma escala que lo reciente, y la vela de hoy sale de la línea de la sesión
+    assert e("HI['ITX.MC'].length") == len(ds) and abs(e("HI['ITX.MC'][0][1]") - c[0]) < .01 and e("G[0].r.at(-1)") == ["2026-12-30", 61.0, 60.0, 63.0, 59.0, None]
+    b = g.locator(".gz").bounding_box(); xy = lambda a, k: (b["x"] + b["width"] * a, b["y"] + b["height"] * k)
+    def arrastra(h, p, q): g.click(f"[data-h={h}]"); g.mouse.move(*xy(*p)); g.mouse.down(); g.mouse.move(*xy(*q), steps=4); g.mouse.up()
+    for k, h in enumerate(("tl", "ray", "r", "fib", "med")): arrastra(h, (.2 + k * .05, .3), (.4 + k * .05, .5))
+    assert e("DIB['ITX.MC'].map(d=>d.k).join()") == "tl,ray,r,fib,med" and e("her") == ""
+    g.click("[data-h=n]"); g.mouse.click(*xy(.75, .6)); g.wait_for_timeout(60); g.keyboard.type("Resultados"); assert e("DIB['ITX.MC'].at(-1).x") == "Resultados" and g.locator("#sel").is_visible()
+    # Se mueve entero sin deformarse, y Ctrl+Z lo devuelve. El gráfico no se desplaza a la vez
+    g.keyboard.press("Escape"); a0 = e("JSON.stringify(DIB['ITX.MC'][0])"); m = e("(()=>{const o=geo(0,DIB['ITX.MC'][0]);return[o.x+(o.X-o.x)*.25,o.y+(o.Y-o.y)*.25]})()"); v = e("JSON.stringify(G[0].ch.timeScale().getVisibleLogicalRange())")
+    g.mouse.move(b["x"] + m[0], b["y"] + m[1]); g.mouse.down(); g.mouse.move(b["x"] + m[0] + 60, b["y"] + m[1] + 30, steps=4); g.mouse.up(); a1 = e("JSON.stringify(DIB['ITX.MC'][0])")
+    assert a1 != a0 and e("JSON.stringify(G[0].ch.timeScale().getVisibleLogicalRange())") == v; g.keyboard.press("Control+z"); assert e("JSON.stringify(DIB['ITX.MC'][0])") == a0
+    e("cam(p=>{IND.forEach(([k])=>p.ind[k]=1);p.cmp=['SAN.MC']})"); g.wait_for_function("()=>/Santander/.test(G[0].ley.innerText)&&/Estoc/.test(G[0].ley.innerText)&&/Fuerza/.test(G[0].ley.innerText)")
+    for t in ("velas", "barras", "linea", "area", "ha"): e("t=>cam(p=>p.tipo=t)", t)
+    for t in "SMD": e("t=>ACC.iv(t)", t)
+    # Un punto: cómo estaba y qué hizo después
+    e("punto={i:0,t:'ITX.MC',d:'2026-03-04'};pes='pun';panel()"); t = g.inner_text("#d"); assert "04/03/2026" in t and "Qué hizo después" in t and "6 meses" in t and "IBEX 35" in t
+    # Con la gráfica fijada, la lista cambia la siguiente
+    g.click("[data-b=di][data-v='4']"); g.wait_for_function("()=>G.length==4&&G.every(h=>h.r.length>100)"); g.mouse.move(*[v + 120 for v in e("(()=>{const b=G[0].z.getBoundingClientRect();return[b.x,b.y]})()")]); g.wait_for_timeout(80); f = e("G.slice(0,3).map(h=>h.ley.querySelector('b').textContent)"); assert f[0] == f[1] == f[2] != "30/12/2026"; g.click("[data-fj='0']"); g.fill("#q", "iberdrola"); g.click("#li button"); assert e("[E.ps[0].t,E.ps[1].t,E.act]") == ["ITX.MC", "IBE.MC", 1]
+    g.fill("#q", ""); e("$('vn').value='Mía';ACC.vg()"); e("ACC.di('1')"); g.reload(); g.wait_for_function("()=>G[0]?.r?.length>500"); assert e("DIB['ITX.MC'].length") == 6
+    e("ACC.va('0')"); assert e("[E.dis,E.ps[1].t,E.ps[0].fijo]") == ["4", "IBE.MC", 1]
+    assert e("JSON.stringify(sanoD({A:[{k:'h',a:{t:'2026-01-02',p:-1}},{k:'x'},null,{k:'h',a:{t:'2026-01-02',p:5},c:99}],B:3}))") == '{"A":[{"k":"h","a":{"t":"2026-01-02","k":0,"p":5},"c":0}]}' and e("sano({dis:'9',ps:[{t:5,ms:[['s',1],['e',20]]}]}).ps[0].ms") == [["e", 20]]
+    assert not err, err; cx.close()
+    # En el móvil no se ofrece, y si se abre, lo dice
+    g = nav.new_page(viewport=dict(width=390, height=844)); g.route("https://raw.githubusercontent.com/**", ruta); g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert g.locator(".gra").first.is_hidden()
+    g.goto(web[0] + "precios.html-mesa.html"); assert "pantallas grandes" in g.inner_text("body") and g.locator("#mesa").is_hidden() and g.evaluate("document.documentElement.scrollWidth") <= 390; g.close()
