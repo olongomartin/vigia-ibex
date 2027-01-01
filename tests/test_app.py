@@ -406,7 +406,7 @@ def test_letra_grande_cabe_en_todas_las_pantallas(abre, letra, ancho):
 
 
 def test_el_tamaño_de_letra_se_guarda(abre):
-    g = abre(VIEJA); g.evaluate("vista='perfil';pf=null;pinta()"); g.click("[data-a=letra][data-k=enorme]"); carga(g)
+    g = abre(VIEJA); g.evaluate("vista='perfil';pf='aspecto';pinta()"); g.click("[data-a=letra][data-k=enorme]"); carga(g)
     assert g.evaluate("[S.let,document.documentElement.dataset.letra]") == ["enorme", "enorme"]
 
 
@@ -456,7 +456,7 @@ def test_importes_ocultos(abre):
     # con importes tapados, tocar uno dentro de una fila no abre nada
     g.evaluate("scrollTo(0,500)"); g.locator("#m button .ocu").first.click(); assert not tapado() and not g.evaluate("$('d').open")
     # el ajuste se guarda
-    g.evaluate("vista='perfil';pf=null;pinta()"); g.click('[data-a=ocuS][data-k="0"]'); g.reload(); g.wait_for_selector("nav:not([hidden])")
+    g.evaluate("vista='perfil';pf='privacidad';pinta()"); g.click('[data-a=ocuS][data-k="0"]'); g.reload(); g.wait_for_selector("nav:not([hidden])")
     assert not tapado() and g.evaluate("S.ocu") is False
 
 
@@ -570,7 +570,7 @@ def test_formato_de_los_numeros(abre):
     # Lo escrito se lee igual que se enseña, en los dos formatos
     ida = "[1234.5,5000,0.25,12345678.9].every(v=>[0,1].every(()=>num(nf(v,2),1)===v)&&num(inp(v))===v)"
     assert e(ida) and e("[num('1.250,50',1),num('5.000',1),num('3.748'),num('12,5')]") == [1250.5, 5000, 3.748, 12.5]
-    perfil(g, None); g.locator("[data-a=numF][data-k=us]").tap()
+    perfil(g, "aspecto"); g.locator("[data-a=numF][data-k=us]").tap()
     assert e(muestra) == ["7,431", "1,234,567.89", "-1,234.5", "999", "1,234.5"]
     assert e(ida) and e("[num('1,250.50',1),num('5,000',1),num('12,5')]") == [1250.5, 5000, 12.5]
     assert e("csv([[1234.5,'a,b']]).slice(1)") == '1234.5,"a,b"' and "Formato de los números" in texto(g)      # sigue en español
@@ -1148,3 +1148,17 @@ def test_feedback_y_enlace_para_un_amigo(abre, idioma):
     assert q["title"][0].startswith("Feedback: " + ("Fallo" if idioma == "es" else "Bug")) and "Ibex & Cía #1" in q["body"][0] and "Vigía " in q["body"][0] and not re.search(r"SAN\.MC|€|Santander", q["body"][0])
     g.uncheck("#fbd"); g.click("#d [data-a=fbG]"); assert parse_qs(urlparse(e("window.__u[0]")).query)["body"][0] == "No encuentro el Ibex & Cía #1"
     g.click("#d [data-a=fbC]"); g.wait_for_function("()=>__s.length==2"); assert "Ibex" in e("__s[1].text")
+
+
+@pytest.mark.parametrize("idioma", ["es", "en"])
+def test_perfil_agrupado_y_resetear(abre, idioma):
+    g = abre(dict(VIEJA, idioma=idioma)); e = g.evaluate; e("vista='perfil';pf=null;pinta()")
+    # El menú son filas que llevan a algo, sin repetir ninguna, y cada pantalla abre
+    fs = e("[...document.querySelectorAll('#m .lst button.c')].map(b=>b.dataset.pf||b.dataset.a||b.dataset.v)"); assert len(fs) == len(set(fs)) and g.locator("#m .lst .seg").count() == 0 and g.locator("#m h2").count() == 7
+    assert set(e("Object.keys(PF())")) - set(fs) == {"meta", "frenos"}
+    for k in ("idioma", "modo", "privacidad", "aspecto"): e("k=>{pf=k;pinta()}", k); assert g.locator("#m .seg, #m .tms").count() >= 1 and not re.search("undefined|NaN", texto(g)), k
+    e("localStorage.setItem('radar:dibujos','{}');localStorage.setItem('vigia-pruebas','x');pf=null;pinta()"); assert e("[...document.querySelectorAll('#m button')].at(-1).dataset.a") == "rst"
+    # No se borra nada hasta marcar la casilla
+    g.click("#m [data-a=rst]"); b = g.locator("#rsb"); assert b.is_disabled() and ("no se puede deshacer" if idioma == "es" else "can't be undone") in g.inner_text("#d"); e("A.rstS()"); assert e("leeTodo(localStorage.getItem(K)).ops.length") > 0
+    e("version('x')"); g.check("#rsk"); b.click(); g.wait_for_function("()=>typeof S!='undefined'&&S&&document.querySelector('#d[open] [data-a=bvI]')")
+    assert e("[S.ops.length,S.fav.length,S.plan]") == [0, 0, None] and e("Object.keys(localStorage).filter(k=>k=='vigia-versiones').length") == 0 and e("[localStorage.getItem('radar:dibujos'),localStorage.getItem('vigia-pruebas')]") == ["{}", "x"]
