@@ -1102,3 +1102,34 @@ def test_mesa_de_analisis(nav, web):
     # En el móvil no se ofrece, y si se abre, lo dice
     g = nav.new_page(viewport=dict(width=390, height=844)); g.route("https://raw.githubusercontent.com/**", ruta); g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert g.locator(".gra").first.is_hidden()
     g.goto(web[0] + "precios.html-mesa.html"); assert "pantallas grandes" in g.inner_text("body") and g.locator("#mesa").is_hidden() and g.evaluate("document.documentElement.scrollWidth") <= 390; g.close()
+
+
+def test_radar_en_ingles_y_con_banderas(nav, web):
+    import feed_precios as F, feed_instrumentos as I
+    fi = F.fichas(); ds = [f"{y}-{m:02}-{d:02}" for y in (2025, 2026) for m in range(1, 13) for d in range(1, 29)]; c = [10 + k % 60 * .1 + k * .002 for k in range(len(ds))]
+    o = dict(v=1, hora="2026-12-30T12:00+01:00", fx={"€": 1, "$": 1.1, "£": .8}, i={"ITX.MC": ["09:00", [10.0, 10.2, 10.1]]}, raros=["SAN.MC"], s2=None, falta=["BBVA.MC"], pas=[29376000, 29376015], b={t: [9.0, 8.0, 9.5, 7.0] for t in fi}, hist="2026-12-30T12:00+01:00",
+        p={t: [11.5, "2026-12-30", "11:00"] for t in fi}, a={t: [11.0, "2026-12-29"] for t in fi}); o["p"]["TEF.MC"] = [4.0, "2026-12-29", "17:00"]
+    y = dict(dia="2026-12-30", pais="Spain", ciudad="Corunna", empleados=1000, acciones=3e9, bpa=1.5, roe=30.0, margen=12.0, crece=5.0, deuda=10, fs=dict(p=7, n=9), res=["2027-03-10", 1], dv=dict(t=.5, a=[[2026, .5]]), pdi=["2027-04-01", .2], obj=[12, 9, 15, 20], trim="2026-10-31")
+    ins = dict(v=1, hora="2026-12-30T06:00+01:00", i={m["ticker"]: dict(id=m["id"], **{k: m[k] for k in I.SOLO if m[k]}, y=y if m["tipo"] == "accion" else dict(dia="2026-12-30", gestora="X", inicio="2020-01-02"), **({"av": ["Comisión: aquí 0,20 % y en la fuente 0,22 %"]} if m["tipo"] == "etf" else {})) for m in I.lee_maestro()})
+    def ruta(r):
+        u = r.request.url; r.fulfill(json=fi if "catalogo" in u else ins if "instrumentos" in u else dict(t="x", d=ds, c=c, o=c, h=[v + .2 for v in c], l=[v - .2 for v in c], v=[1000] * len(c)) if "historico" in u or "/largo/" in u else o, headers={"Access-Control-Allow-Origin": "*"})
+    nombres = {n for m in I.lee_maestro() for n in re.findall(r"\w+", m["nombre"] + " " + m["indice"])} | {"Vigía", "DE"}
+    def espanol(t): return sorted({w for w in re.findall(r"[^\W\d_]+", t) if (re.search("[áéíóúñ]", w) or w.lower() in {"de", "el", "los", "las", "por", "con", "sin", "desde", "hoy", "mes", "año", "ver", "cierre", "precio", "media", "del", "que", "una", "quitar", "fondo", "cada"}) and w not in nombres})
+    cx = nav.new_context(viewport=dict(width=1400, height=850)); g = cx.new_page(); err = []; g.on("pageerror", lambda e: err.append(str(e))); g.route("https://raw.githubusercontent.com/**", ruta); e = g.evaluate
+    todo = "[document.title,document.body.innerText,...[...document.querySelectorAll('[aria-label],[title],[placeholder]')].flatMap(x=>['aria-label','title','placeholder'].map(a=>x.getAttribute(a)||''))].join(' | ')"
+    g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert "Lo que más se mueve hoy" in g.inner_text("#l") and g.locator("tbody tr", has_text="LVMH").locator(".bn").get_attribute("aria-label") == "Francia"
+    assert g.locator("#l tbody tr").count() == g.locator("#l tbody .bn").count()
+    g.click("[data-idi=en]"); g.wait_for_selector("tbody"); assert e("IDI") == "en" and "Biggest moves today" in g.inner_text("#l") and "11.5" in g.inner_text("#l")
+    e("document.querySelectorAll('details').forEach(d=>d.open=true)"); assert espanol(e(todo)) == []
+    for t, p in (("ITX.MC", "12"), ("ITX.MC", "d"), ("^FCHI", "6"), ("BTC-EUR", "24")):
+        e("t=>{location.hash=t}", t); g.wait_for_selector("#d[open]"); e("p=>{PER=p;ficha(FI);document.querySelectorAll('details').forEach(d=>d.open=true)}", p); g.wait_for_timeout(150); assert espanol(g.inner_text("#d")) == [], t
+    g.goto(web[0] + "precios.html-instrumentos.html"); g.wait_for_selector("tbody"); e("document.querySelectorAll('details').forEach(d=>d.open=true)"); assert espanol(e(todo)) == []
+    for t in ("ITX.MC", "IWDA.AS", "^IBEX", "0P0001CLDK.F"): e("t=>{location.hash=t}", t); g.wait_for_selector("#d[open]"); assert espanol(g.inner_text("#d")) == [], t
+    g.goto(web[0] + "precios.html-mesa.html#ITX.MC"); g.wait_for_function("()=>G[0]?.r?.length>500"); e("ACC.di('2');cam(p=>{IND.forEach(([k])=>p.ind[k]=1);p.cmp=['MC.PA']})")
+    for pe in ("lec", "pun", "not"):
+        e("pe=>{punto={i:E.act,t:P().t,d:'2026-02-10'};DIB[P().t]=TD.map(k=>({k,a:{t:'2026-02-10',k:0,p:11},b:{t:'2026-03-10',k:0,p:12},c:0,x:''}));sel={t:P().t,n:7};pes=pe;barra();panel();document.querySelectorAll('details').forEach(d=>d.open=true)}", pe); g.wait_for_timeout(100); assert espanol(e(todo)) == [], pe
+    assert e("L('a','b')") == "b" and not err, err; cx.close()
+    # Lo escrito en las páginas tiene su traducción
+    for f in ("precios.html", "precios.html-instrumentos.html", "precios.html-mesa.html"):
+        h = (R / "web" / f).read_text(encoding="utf-8"); h = re.sub(r"<(script|style)\b.*?</\1>", "", h, flags=re.S); js = (R / "web/idioma.js").read_text(encoding="utf-8")
+        falta = [t for t in {x.strip() for x in re.findall(r">([^<>]+)<", h)} if re.search("[a-zñ]{4}", t) and f'"{t}":' not in js and t not in ("Radar", "Google Sheets", "Excel", "Yahoo Finance", "Kraken", "‹ Vigía", "Instrumentos · Radar", "Radar · Vigía", "Mesa de análisis · Radar")]; assert falta == [], (f, falta)
