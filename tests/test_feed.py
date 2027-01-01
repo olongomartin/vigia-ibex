@@ -215,3 +215,8 @@ def test_diez_anios_de_velas(monkeypatch):
     assert len(r) == len(F.catalogo()[0]) - 1 and {n for _, n in pide} == {10} and max(k for k, _ in pide) <= 80
     assert r["ITX.MC.json"]["d"][0] >= "2017" and len(r["ITX.MC.json"]["c"]) == len(r["ITX.MC.json"]["d"]) > 200
     with pytest.raises(SystemExit): F.largo(lambda tks, n: {}, False)
+
+
+def test_picos_salteados_no_rompen_el_historico():
+    v = {"2026-01-01": 10, "2026-01-02": 99, "2026-01-05": 10, "2026-01-06": 99, "2026-01-07": 10, "2026-01-08": 1, "2026-01-09": 99, "2026-01-12": 10, "2026-01-13": 10.5}
+    r = F.une(v, {}, 10.0, "2026-12-30"); assert [r[d] for d in ("2026-01-01", "2026-01-05", "2026-01-07", "2026-01-13")] == [10, 10, 10, 10.5] and "2026-01-02" not in r and "2026-01-06" not in r and F.une({}, {}, 10.0, "2026-12-30") == {}

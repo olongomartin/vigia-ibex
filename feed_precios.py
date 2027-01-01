@@ -301,9 +301,12 @@ def une(nuevo, viejo, px, hoy, guarda=GUARDA):
     if not d or com and com[len(com) // 2] <= .02:           # si no cuadran es que hubo una división de acciones: lo viejo no vale
         d = {**viejo, **d}
     fs = sorted(d)
-    for a, f, b in zip(fs, fs[1:], fs[2:]):                  # un pico de un solo día, tres veces mayor o menor que sus vecinos, es un error
+    a = fs[0] if fs else None
+    for f, b in zip(fs[1:], fs[2:]):                         # un pico de un solo día, tres veces mayor o menor que sus vecinos, es un error
         if min(d[f] / d[a], d[f] / d[b]) > 3 or max(d[f] / d[a], d[f] / d[b]) < 1 / 3:
             d.pop(f)
+        else:
+            a = f
     lim = f"{datetime.fromisoformat(hoy) - timedelta(days=guarda):%Y-%m-%d}"
     return {f: round(d[f], 5 if d[f] < 10 else 3) for f in fs if f in d and f >= lim}
 
