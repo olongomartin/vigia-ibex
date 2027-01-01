@@ -1094,7 +1094,7 @@ def test_mesa_de_analisis(nav, web):
     # Un punto: cómo estaba y qué hizo después
     e("punto={i:0,t:'ITX.MC',d:'2026-03-04'};pes='pun';panel()"); t = g.inner_text("#d"); assert "04/03/2026" in t and "Qué hizo después" in t and "6 meses" in t and "IBEX 35" in t
     # Con la gráfica fijada, la lista cambia la siguiente
-    g.click("[data-b=di][data-v='4']"); g.wait_for_function("()=>G.length==4&&G.every(h=>h.r.length>100)"); g.mouse.move(*[v + 120 for v in e("(()=>{const b=G[0].z.getBoundingClientRect();return[b.x,b.y]})()")]); g.wait_for_timeout(80); f = e("G.slice(0,3).map(h=>h.ley.querySelector('b').textContent)"); assert f[0] == f[1] == f[2] != "30/12/2026"; g.click("[data-fj='0']"); g.fill("#q", "iberdrola"); g.click("#li button"); assert e("[E.ps[0].t,E.ps[1].t,E.act]") == ["ITX.MC", "IBE.MC", 1]
+    g.click("[data-b=di][data-v='4']"); g.wait_for_function("()=>G.length==4&&G.every(h=>h.r.length>100)"); g.mouse.move(*[v + 120 for v in e("(()=>{const b=G[0].z.getBoundingClientRect();return[b.x,b.y]})()")]); g.wait_for_timeout(80); g.mouse.move(b["x"] + 190, b["y"] + 140); g.wait_for_function("()=>{const f=G.slice(0,3).map(h=>h.ley.querySelector('b').textContent);return f[0]==f[1]&&f[1]==f[2]&&f[0]!='30/12/2026'}"); g.click("[data-fj='0']"); g.fill("#q", "iberdrola"); g.click("#li button"); assert e("[E.ps[0].t,E.ps[1].t,E.act]") == ["ITX.MC", "IBE.MC", 1]
     g.fill("#q", ""); e("$('vn').value='Mía';ACC.vg()"); e("ACC.di('1')"); g.reload(); g.wait_for_function("()=>G[0]?.r?.length>500"); assert e("DIB['ITX.MC'].length") == 6
     e("ACC.va('0')"); assert e("[E.dis,E.ps[1].t,E.ps[0].fijo]") == ["4", "IBE.MC", 1]
     assert e("JSON.stringify(sanoD({A:[{k:'h',a:{t:'2026-01-02',p:-1}},{k:'x'},null,{k:'h',a:{t:'2026-01-02',p:5},c:99}],B:3}))") == '{"A":[{"k":"h","a":{"t":"2026-01-02","k":0,"p":5},"c":0}]}' and e("sano({dis:'9',ps:[{t:5,ms:[['s',1],['e',20]]}]}).ps[0].ms") == [["e", 20]]
@@ -1133,3 +1133,18 @@ def test_radar_en_ingles_y_con_banderas(nav, web):
     for f in ("precios.html", "precios.html-instrumentos.html", "precios.html-mesa.html"):
         h = (R / "web" / f).read_text(encoding="utf-8"); h = re.sub(r"<(script|style)\b.*?</\1>", "", h, flags=re.S); js = (R / "web/idioma.js").read_text(encoding="utf-8")
         falta = [t for t in {x.strip() for x in re.findall(r">([^<>]+)<", h)} if re.search("[a-zñ]{4}", t) and f'"{t}":' not in js and t not in ("Radar", "Google Sheets", "Excel", "Yahoo Finance", "Kraken", "‹ Vigía", "Instrumentos · Radar", "Radar · Vigía", "Mesa de análisis · Radar")]; assert falta == [], (f, falta)
+
+
+@pytest.mark.parametrize("idioma", ["es", "en"])
+def test_feedback_y_enlace_para_un_amigo(abre, idioma):
+    from urllib.parse import parse_qs, urlparse
+    g = abre(dict(VIEJA, idioma=idioma)); e = g.evaluate
+    e("window.__s=[];navigator.share=async o=>{__s.push(o)};window.open=(u,t,f)=>{window.__u=[u,t,f]};vista='perfil';pf=null;pinta()")
+    assert e("[...document.querySelectorAll('#m .lst')].at(-1).innerText").count("\n") >= 3 and e("[...document.querySelectorAll('#m button.c')].at(-1).dataset.a") == "fb"       # abajo del todo
+    g.click("#m [data-a=amigo]"); g.wait_for_function("()=>__s.length==1"); s = e("__s[0]"); assert s["url"].endswith("/vigia-ibex/") and "?" not in s["url"]
+    g.click("#m [data-a=fb]"); g.click("#d [data-a=fbG]"); assert g.inner_text("#er") and e("window.__u") is None           # vacío no se manda
+    g.fill("#fbt", "No encuentro el Ibex & Cía #1"); g.click("#d [data-a=fbQ][data-k=fallo]"); assert g.input_value("#fbt").startswith("No encuentro")
+    g.click("#d [data-a=fbG]"); u, t, f = e("window.__u"); q = parse_qs(urlparse(u).query); assert u.startswith("https://github.com/olongomartin/vigia-ibex/issues/new?") and (t, f) == ("_blank", "noopener")
+    assert q["title"][0].startswith("Feedback: " + ("Fallo" if idioma == "es" else "Bug")) and "Ibex & Cía #1" in q["body"][0] and "Vigía " in q["body"][0] and not re.search(r"SAN\.MC|€|Santander", q["body"][0])
+    g.uncheck("#fbd"); g.click("#d [data-a=fbG]"); assert parse_qs(urlparse(e("window.__u[0]")).query)["body"][0] == "No encuentro el Ibex & Cía #1"
+    g.click("#d [data-a=fbC]"); g.wait_for_function("()=>__s.length==2"); assert "Ibex" in e("__s[1].text")
