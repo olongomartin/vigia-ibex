@@ -1184,8 +1184,8 @@ def test_radar_abre_con_lo_guardado_y_filtra_por_grupo(nav, web):
     paro[0] = True; g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert "Actualizando" in g.inner_text("#es") and "Inditex" in g.inner_text("#l") and g.locator("tr[data-t='ITX.MC'] .mi.su").count() == 1
     # Un grupo: solo lo suyo, entero. El buscador mira en todos
     g.click("#gc button >> text=España"); n = sum(v[2] == "es" and v[1] == "accion" for v in fi.values()); assert g.locator("section").count() == 1 and g.locator("tbody tr").count() == n and g.locator("#x").is_hidden()
-    g.evaluate("scrollTo(0,900)"); g.wait_for_timeout(50); assert abs(g.evaluate("document.querySelector('.bus').getBoundingClientRect().top")) < 1; g.click("#gc button >> text=París"); g.wait_for_timeout(400)
-    assert "LVMH" in g.inner_text("#l") and g.evaluate("document.querySelector('section').getBoundingClientRect().top") >= 60; g.fill("#q", "inditex"); assert g.locator("tbody tr").count() == 1
+    g.evaluate("scrollTo(0,900)"); g.wait_for_timeout(50); assert g.evaluate("['.pf','.bus'].map(k=>Math.round(document.querySelector(k).getBoundingClientRect().top))") == [0, 53]; g.click("#gc button >> text=París"); g.wait_for_timeout(400)
+    assert "LVMH" in g.inner_text("#l") and g.evaluate("document.querySelector('section').getBoundingClientRect().top>=document.querySelector('.bus').getBoundingClientRect().bottom"); g.fill("#q", "inditex"); assert g.locator("tbody tr").count() == 1
     g.fill("#q", ""); g.click("#gc button[aria-label=Favoritos]"); assert "marca la estrella" in g.inner_text("#l"); g.click("#gc button >> text=Todo"); assert g.locator("section").count() > 8 and not err, err; cx.close()
 
 
