@@ -19,6 +19,8 @@ const BN={es:'<path fill="#c60b1e" d="M0 0h30v20H0z"/><path fill="#ffc400" d="M0
 const BNN={es:L("España","Spain"),de:L("Alemania","Germany"),fr:L("Francia","France"),it:L("Italia","Italy"),us:L("EE. UU.","US"),uk:L("Reino Unido","UK"),eu:L("Europa","Europe"),mu:L("Mundial","Global"),cr:L("Criptomoneda","Crypto")};
 const IXM={"^IBEX":"es","^GSPC":"us","^NDX":"us","^FTSE":"uk","^GDAXI":"de","^FCHI":"fr","FTSEMIB.MI":"it","LYXIB.MC":"es"};
 function bandera(t,tipo,zona){const k=IXM[t]||(tipo=="cripto"?"cr":tipo=="accion"&&BN[zona]?zona:{eeuu:"us",europa:"eu"}[zona]||"mu");return`<svg class="bn" role="img" aria-label="${BNN[k]}"><use href="#b-${k}"/></svg>`}
+// La de un mercado entero: va en su título y sus filas no la repiten
+const banderaM=k=>k?`<svg class="bn" aria-hidden="true"><use href="#b-${k}"/></svg>`:"";
 // Cada bandera se dibuja una vez y las filas solo la citan: con 470 activos, son miles de piezas menos
 const juegoB=()=>document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.keys(BN).map(k=>`<symbol id="b-${k}" viewBox="0 0 30 20">${BN[k]}</symbol>`).join("")}</svg>`);
 const uni=u=>u=="puntos"?L("puntos","points"):u;

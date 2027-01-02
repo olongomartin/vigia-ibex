@@ -37,7 +37,7 @@ summary{cursor:pointer;list-style:none;padding:8px 0;min-height:44px}summary::-w
 @media(max-width:899px){.gra{display:none!important}}.vlv{display:inline-block;padding:10px 0}.ra1{display:flex;align-items:center;gap:10px}.ra1 img{border-radius:9px}
 .sola .vlv{display:none!important}.ver td:first-child span{display:block;font-size:12px}
 .idi{display:flex;gap:2px;margin-left:auto}.idi button{min-height:36px;min-width:38px;padding:0 6px;font-size:13px;color:var(--t2);background:none;border-color:transparent}.idi [aria-pressed=true]{background:var(--sel);color:var(--a);font-weight:600}
-.bn{width:18px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;flex:none;box-shadow:0 0 0 .5px #8886}h2 .bn{width:21px;height:14px}.mv .bn{margin-right:0}.mv button b{flex:1}.gp header .bn{margin-right:0}
+.bn{width:18px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;flex:none;box-shadow:0 0 0 .5px #8886}h2 .bn{width:21px;height:14px}.k .bn{margin-right:0}.mv .bn{margin-right:0}.mv button b{flex:1}.gp header .bn{margin-right:0}
 /* Cabecera en una línea, estado con su botón y buscador que se queda arriba */
 .cab{display:flex;align-items:center;gap:12px;min-height:44px}.cab h1{margin:0}.vlv{text-decoration:none;white-space:nowrap}
 .est{display:flex;gap:6px;align-items:stretch}.est .c{flex:1;min-width:0}.est>button{flex:none;width:44px;padding:0;display:grid;place-items:center;border-color:transparent;height:auto}.est svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[data-act] .est svg{animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}

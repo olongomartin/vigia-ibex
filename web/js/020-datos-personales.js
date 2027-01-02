@@ -46,7 +46,7 @@ const usaBrk=p=>{if(!S.brk.includes(p))S.brk.push(p)};
 const plats=id=>`<div class="${mios().length>3?"f":"seg"}" id="${id}">${mios().map(p=>`<button data-p="${p}" aria-pressed="${p==S.plat}">${P[p].n}</button>`).join("")}</div>`;
 
 // Precio vivo solo si es de una sesión posterior al último cierre analizado
-let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="19.5.1",HUELLA="__HUELLA__";
+let V=null,NT=null,CA=null,cargado=0,nueva=false;const APP="19.5.2",HUELLA="__HUELLA__";
 // De cuándo es el precio: día y hora de Madrid si es de la sesión; si no, el cierre. Los fondos solo tienen día
 const cuaP=x=>{const z=vivo(cl(x),x.fecha);return z?`${fe(z[1])}${z[2]?`, ${z[2]}`:""}`:x.clase=="fondo"?fe(x.fecha):L(`cierre del ${fe(x.fecha)}`,`close of ${fe(x.fecha)}`)};
 const vivo=(t,f)=>{const z=V?.p?.[t];return z&&z[1]>f?z:null};

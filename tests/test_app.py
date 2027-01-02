@@ -847,7 +847,7 @@ def test_avisos_en_la_campana_y_sin_stop(abre):
     e("S.man=baseMan();S.plan=S.meta=null;pinta()"); e(f % ("IBE.MC", "Iberdrola", "IBE.MC", "null")); g.select_option("#o_blq", "tr"); g.locator("[data-a=guardaOp]").tap(); assert "Sin stop" in g.inner_text("#er")
     g.locator("#o_sst").check(); guarda(); assert e("[S.ops[3].blq,S.ops[3].sst]") == ["tr", True] and not e("avisosM(S.ops[3]).some(z=>/stop/.test(z[1]))")
     # Leído y no leído, uno a uno y todos; se conserva al recargar
-    e("S.ops[0].sf=true;pinta()"); abrir(); sin = g.locator("#d .avc:not(.lei)"); n = sin.count(); sin.first.locator("[data-a=avO]").tap(); assert sin.count() == n - 1 and "Leídos (1)" in g.inner_text("#d") and e("avVis().length") == n - 1
+    e("S.ops[0].sf=S.ops[1].sf=true;pinta()"); abrir(); sin = g.locator("#d .avc:not(.lei)"); n = sin.count(); sin.first.locator("[data-a=avO]").tap(); assert sin.count() == n - 1 and "Leídos (1)" in g.inner_text("#d") and e("avVis().length") == n - 1
     g.reload(); g.wait_for_selector("nav:not([hidden])"); assert e("Object.keys(S.avx).length") == 1
     abrir(); n = sin.count(); g.locator("#avl summary").tap(); g.locator("[data-a=avT]").tap(); assert e("S.avx") == {} and sin.count() == n + 1
     g.locator("[data-a=avO]:not([data-k])").tap(); assert sin.count() == 0 and "sin leer" in g.inner_text("#d") and g.locator(".bdg").count() == 0; e("S.avx={};pinta()")
@@ -1060,7 +1060,7 @@ def test_radar_con_paris_y_milan(nav, web):
     g = nav.new_page(viewport=dict(width=390, height=844)); err = []; g.on("pageerror", lambda e: err.append(str(e)))
     g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=fi if "catalogo" in r.request.url else dict(t="x", d=d, c=[9.0, 10.0]) if "historico" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"}))
     g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); t = re.sub(r"\s+", " ", g.inner_text("#l"))
-    assert "Acciones de París 40" in t and "Acciones de Milán 40" in t and "Otros" not in t and "CAC 40" in t and "FTSE MIB" in t and "LVMH" in t and "Ferrari" in t
+    assert "París 40" in t and "Milán 40" in t and "Otros" not in t and "CAC 40" in t and "FTSE MIB" in t and "LVMH" in t and "Ferrari" in t
     assert g.inner_text(".mvs").count("Airbus") == 1                       # cotiza en París y en Fráncfort: una sola vez
     g.evaluate("location.hash='ENI.MI'"); g.wait_for_selector("#d[open]"); assert "IT0003132476" in g.inner_text("#d") and "Comparar" in g.locator("#cm").get_attribute("aria-label") and not err; g.close()
 
@@ -1117,8 +1117,16 @@ def test_radar_en_ingles_y_con_banderas(nav, web):
     def espanol(t): return sorted({w for w in re.findall(r"[^\W\d_]+", t) if (re.search("[áéíóúñ]", w) or w.lower() in {"de", "el", "los", "las", "por", "con", "sin", "desde", "hoy", "mes", "año", "ver", "cierre", "precio", "media", "del", "que", "una", "quitar", "fondo", "cada"}) and w not in nombres})
     cx = nav.new_context(viewport=dict(width=1400, height=850)); g = cx.new_page(); err = []; g.on("pageerror", lambda e: err.append(str(e))); g.route("https://raw.githubusercontent.com/**", ruta); e = g.evaluate
     todo = "[document.title,document.body.innerText,...[...document.querySelectorAll('[aria-label],[title],[placeholder]')].flatMap(x=>['aria-label','title','placeholder'].map(a=>x.getAttribute(a)||''))].join(' | ')"
-    g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert "Lo que más se mueve hoy" in g.inner_text("#l") and g.locator("tbody tr", has_text="LVMH").locator(".bn").get_attribute("aria-label") == "Francia"
-    assert g.locator("#l tbody tr").count() == g.locator("#l tbody .bn").count()
+    g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert "Lo que más se mueve hoy" in g.inner_text("#l") and g.locator(".mv button").count() == g.locator(".mv .bn").count()
+    # Por mercado, la bandera va en el título y no en las filas; donde se mezclan, en cada fila. En la ficha, siempre
+    for pag in ("precios.html", "precios.html-instrumentos.html"):
+        g.goto(web[0] + pag); e("localStorage.setItem('precios:favoritos','[\"MC.PA\"]')"); g.reload(); g.wait_for_selector("tbody")
+        for s in g.locator("section:has(tbody)").all():
+            tt, nf, nb = s.locator("h2").inner_text(), s.locator("tbody tr").count(), s.locator("tbody .bn").count(); uno = any(z in tt for z in ("España", "EE. UU.", "Reino Unido", "Alemania", "París", "Milán", "Cripto"))
+            assert s.locator("h2 .bn").count() == uno and nb == (0 if uno else nf), (pag, tt)
+        assert g.locator("section").first.locator("tbody .bn").get_attribute("aria-label") == "Francia"; e("location.hash='MC.PA'"); g.wait_for_selector("#d[open]"); assert g.locator("#dn .bn").count() == 1
+    g.goto(web[0] + "precios.html-mesa.html"); g.wait_for_selector("#li button"); n = g.locator("#li .bn").count(); assert n == g.locator("#li button").count() and not g.locator("#fb .bn").count()
+    g.select_option("#fg", "París"); assert not g.locator("#li .bn").count() and g.locator("#fb .bn").count() == 1; g.fill("#q", "inditex"); assert g.locator("#li .bn").count() == 1; e("localStorage.clear()"); g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody")
     g.click("[data-idi=en]"); g.wait_for_selector("tbody"); assert e("IDI") == "en" and "Biggest moves today" in g.inner_text("#l") and "11.5" in g.inner_text("#l")
     e("document.querySelectorAll('details').forEach(d=>d.open=true)"); assert espanol(e(todo)) == []
     for t, p in (("ITX.MC", "12"), ("ITX.MC", "d"), ("^FCHI", "6"), ("BTC-EUR", "24")):
