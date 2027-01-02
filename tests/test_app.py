@@ -1179,3 +1179,19 @@ def test_radar_abre_con_lo_guardado_y_filtra_por_grupo(nav, web):
     g.evaluate("scrollTo(0,900)"); g.wait_for_timeout(50); assert abs(g.evaluate("document.querySelector('.bus').getBoundingClientRect().top")) < 1; g.click("#gc button >> text=París"); g.wait_for_timeout(400)
     assert "LVMH" in g.inner_text("#l") and g.evaluate("document.querySelector('section').getBoundingClientRect().top") >= 60; g.fill("#q", "inditex"); assert g.locator("tbody tr").count() == 1
     g.fill("#q", ""); g.click("#gc button[aria-label=Favoritos]"); assert "marca la estrella" in g.inner_text("#l"); g.click("#gc button >> text=Todo"); assert g.locator("section").count() > 8 and not err, err; cx.close()
+
+
+def test_radar_favoritos_son_los_mismos_en_las_dos_paginas(nav, web):
+    import feed_instrumentos as I, feed_precios as F
+    o, _, _ = I.pasada(I.lee_maestro(), None, I.datetime(2026, 12, 30, 6, tzinfo=I.MADRID), lambda m, h: dict(mon="EUR"), lambda m: None, lambda e, h: {}); fi = F.fichas()
+    pr = dict(v=1, hora="2026-12-30T12:00+01:00", fx={"€": 1}, i={}, raros=[], s2=None, falta=[], pas=[], b={}, hist="", p={t: [61.0, "2026-12-30", "11:00"] for t in fi}, a={t: [60.0, "2026-12-29"] for t in fi})
+    cx = nav.new_context(viewport=dict(width=390, height=844)); g = cx.new_page(); err = []; g.on("pageerror", lambda e: err.append(str(e)))
+    g.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(json=o if "instrumentos.json" in r.request.url else fi if "catalogo" in r.request.url else pr if "precios.json" in r.request.url else {}, headers={"Access-Control-Allow-Origin": "*"}))
+    g.goto(web[0] + "precios.html-instrumentos.html"); g.wait_for_selector("tbody"); tit = lambda: g.locator("section h2").first.inner_text()
+    assert "Favoritos" not in tit(); g.click("#gc button[aria-label=Favoritos]"); assert "marca la estrella" in g.inner_text("#l")
+    # Se marca en Instrumentos y sale en Precios
+    g.click("#gc button >> text=Todo"); g.evaluate("location.hash='ITX.MC'"); g.wait_for_selector("#d[open]"); g.click("#fv"); assert g.get_attribute("#fv", "aria-pressed") == "true" and g.evaluate("document.activeElement.id") == "fv"
+    g.click("#ce"); assert "Favoritos" in tit() and g.locator("section").first.locator("tbody tr").count() == 1
+    g.fill("#q", "inditex"); assert g.locator("tbody tr").count() == 1; g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert "Favoritos" in tit() and "Inditex" in g.locator("section").first.inner_text()
+    # Se quita en Precios y desaparece de Instrumentos
+    g.evaluate("location.hash='ITX.MC'"); g.wait_for_selector("#d[open]"); g.click("#fv"); g.goto(web[0] + "precios.html-instrumentos.html"); g.wait_for_selector("tbody"); assert "Favoritos" not in tit() and not err, err; cx.close()

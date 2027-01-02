@@ -23,6 +23,7 @@ let O=null,C={},filas=[];
 const vaT=(v,d=2)=>v==null?"":(v>0?"+":"")+v.toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−")+" %",vaH=v=>v==null?"":`<span class="${v>=.005?"su":v<=-.005?"ba":"ig"}">${Math.abs(v)<.005?vaT(0):vaT(v)}</span>`;
 // Favoritos: solo en este dispositivo
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem("precios:favoritos"))||[];if(!Array.isArray(FAV))FAV=[]}catch(e){}
+addEventListener("pageshow",e=>{if(!e.persisted)return;try{const f=JSON.parse(localStorage.getItem("precios:favoritos"));if(Array.isArray(f))FAV=f}catch(e){}if(O){lista();FI&&ficha(FI)}});
 let pidiendo=false;
 async function carga(){if(pidiendo)return;pidiendo=true;$("r").disabled=true;document.documentElement.dataset.act=1;let copia=false;const red=Promise.all([trae(RAMA+"precios.json",8e3).catch(()=>{copia=true;return trae("precios.json",8e3)}),trae(RAMA+"catalogo.json",8e3).catch(()=>null)]);red.catch(()=>{});
  // Al abrir, lo último que llegó sale al momento
