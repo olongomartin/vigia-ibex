@@ -1,0 +1,1266 @@
+{
+ "hora": "2027-01-02T18:01+01:00",
+ "mercados": {
+  "es": {
+   "indice": "IBEX 35",
+   "precio": 19522.1,
+   "sesion": "2026-12-31",
+   "hora_madrid": "cierre",
+   "dia": -0.24,
+   "semana": 0.3,
+   "mes": 0.3,
+   "3_meses": 2.3,
+   "este_año": 12.8,
+   "suben": 15,
+   "bajan": 27,
+   "sesion_valores": "2026-12-31",
+   "mejores": [
+    "Repsol +1.7 %",
+    "Gestamp +1.2 %",
+    "Rovi +0.7 %",
+    "PharmaMar +0.6 %"
+   ],
+   "peores": [
+    "Puig -1.1 %",
+    "Aena -1.1 %",
+    "Merlin Properties -0.9 %",
+    "IAG -0.8 %"
+   ],
+   "sentimiento_app": {
+    "n": 70,
+    "antes": 49,
+    "amp200": 70.2,
+    "amp50": 70.2,
+    "dist": 2.6,
+    "mom": 2.3,
+    "vol": 12.4
+   },
+   "macro": {
+    "pib": [
+     2.6,
+     2.2
+    ],
+    "previo": 2.2,
+    "ipc": [
+     3.8,
+     3.2
+    ],
+    "ipc_et": [
+     "2026",
+     "2027"
+    ],
+    "tipo": 2.75,
+    "dir": 1,
+    "banco": "BCE",
+    "favor": [
+     [
+      "Se espera que crezca un 2,2 % en 2027, más que la zona euro (1,4 %).",
+      "Growth of 2.2% is expected in 2027, above the euro area (1.4%)."
+     ],
+     [
+      "El Banco de España ha rebajado su previsión de inflación para 2027.",
+      "The Bank of Spain has cut its inflation forecast for 2027."
+     ]
+    ],
+    "contra": [
+     [
+      "El BCE ha subido tipos tres veces en 2026. Encarece hipotecas y deuda de empresas.",
+      "The ECB raised rates three times in 2026, making mortgages and company debt dearer."
+     ],
+     [
+      "El paro seguiría por encima del 10 % en 2027.",
+      "Unemployment is expected to stay above 10% in 2027."
+     ]
+    ],
+    "fuentes": [
+     [
+      "Banco de España, 18/12/2026",
+      "https://www.bde.es/f/webbe/SES/Secciones/Publicaciones/InformesBoletinesRevistas/BoletinEconomico/26/T4/Fich/be2604-it.pdf"
+     ],
+     [
+      "BCE, diciembre de 2026 (resumen)",
+      "https://eaccny.com/news/chapternews/ecb-raises-key-rates-by-25-basis-points-and-publishes-december-staff-projections/"
+     ]
+    ],
+    "fecha": "2026-12-25",
+    "hoy": {
+     "ipc": [
+      4.1,
+      "2026-11"
+     ],
+     "pib": [
+      2.7,
+      "2026-Q3"
+     ],
+     "tipo": [
+      2.75,
+      "2026-12-23"
+     ]
+    }
+   },
+   "proximos_resultados": [
+    [
+     "2027-01-21",
+     "Bankinter"
+    ],
+    [
+     "2027-02-02",
+     "Banco Sabadell"
+    ],
+    [
+     "2027-02-02",
+     "Unicaja"
+    ],
+    [
+     "2027-02-03",
+     "Santander"
+    ],
+    [
+     "2027-02-04",
+     "ArcelorMittal"
+    ],
+    [
+     "2027-02-04",
+     "BBVA"
+    ],
+    [
+     "2027-02-04",
+     "Logista"
+    ],
+    [
+     "2027-02-05",
+     "CaixaBank"
+    ]
+   ]
+  },
+  "us": {
+   "indice": "S&P 500",
+   "precio": 7265.6,
+   "sesion": "2026-12-31",
+   "hora_madrid": "cierre",
+   "dia": -0.9,
+   "semana": -1.5,
+   "mes": -1.9,
+   "3_meses": -5.2,
+   "este_año": 6.1,
+   "suben": 10,
+   "bajan": 52,
+   "sesion_valores": "2026-12-31",
+   "mejores": [
+    "Chevron +1.3 %",
+    "ExxonMobil +1.2 %",
+    "ConocoPhillips +0.7 %",
+    "Tesla +0.6 %"
+   ],
+   "peores": [
+    "GE Aerospace -3.0 %",
+    "Honeywell -2.5 %",
+    "Cisco -2.2 %",
+    "IBM -2.2 %"
+   ],
+   "sentimiento_app": {
+    "n": 36,
+    "antes": 40,
+    "amp200": 61.3,
+    "amp50": 41.9,
+    "dist": -1.9,
+    "mom": -5.2,
+    "vol": 86.8
+   },
+   "macro": {
+    "pib": [
+     2.9,
+     2.5
+    ],
+    "previo": 2.4,
+    "ipc": [
+     3.7,
+     2.4
+    ],
+    "ipc_et": [
+     "2026",
+     "2027"
+    ],
+    "tipo": 4.25,
+    "dir": 1,
+    "banco": "Fed",
+    "favor": [
+     [
+      "La Fed ha subido su previsión de crecimiento para 2026 y 2027.",
+      "The Fed raised its growth forecasts for 2026 and 2027."
+     ],
+     [
+      "Espera que la inflación baje al 2,4 % a finales de 2027.",
+      "It expects inflation to fall to 2.4% by the end of 2027."
+     ]
+    ],
+    "contra": [
+     [
+      "Subió tipos en diciembre y sus miembros ven un 4,6 % a finales de 2027: unas dos subidas más.",
+      "It raised rates in December and its members see 4.6% at the end of 2027: about two more hikes."
+     ],
+     [
+      "Sin energía ni alimentos, la inflación seguiría en el 2,7 %, y la previsión ha empeorado.",
+      "Excluding energy and food, inflation would still be 2.7%, a worse forecast than before."
+     ]
+    ],
+    "fuentes": [
+     [
+      "Fed, previsiones de diciembre de 2026",
+      "https://fred.stlouisfed.org/blog/2026/12/fomc-summary-of-economic-projections-december-2026"
+     ],
+     [
+      "TD Economics, reunión del 9/12/2026",
+      "https://economics.td.com/us-fomc-statement"
+     ]
+    ],
+    "fecha": "2026-12-25",
+    "hoy": {
+     "tipo": [
+      4.25,
+      "2026-12-30",
+      4.0
+     ],
+     "ipc": [
+      3.7,
+      "2026-11"
+     ]
+    }
+   },
+   "proximos_resultados": [
+    [
+     "2027-01-14",
+     "BlackRock"
+    ],
+    [
+     "2027-01-14",
+     "Citigroup"
+    ],
+    [
+     "2027-01-14",
+     "JPMorgan"
+    ],
+    [
+     "2027-01-14",
+     "Morgan Stanley"
+    ],
+    [
+     "2027-01-14",
+     "Wells Fargo"
+    ],
+    [
+     "2027-01-15",
+     "Bank of America"
+    ],
+    [
+     "2027-01-15",
+     "UnitedHealth"
+    ],
+    [
+     "2027-01-19",
+     "Goldman Sachs"
+    ]
+   ]
+  },
+  "de": {
+   "indice": "DAX",
+   "precio": 26585.1,
+   "sesion": "2026-12-30",
+   "hora_madrid": "cierre",
+   "dia": 0.35,
+   "semana": 3.1,
+   "mes": 4.5,
+   "3_meses": 5.5,
+   "este_año": 8.6,
+   "suben": 32,
+   "bajan": 7,
+   "sesion_valores": "2026-12-30",
+   "mejores": [
+    "SAP +1.2 %",
+    "Continental +0.9 %",
+    "Porsche SE +0.9 %",
+    "Adidas +0.8 %"
+   ],
+   "peores": [
+    "Airbus -0.5 %",
+    "Vonovia -0.4 %",
+    "RWE -0.3 %",
+    "GEA -0.3 %"
+   ],
+   "sentimiento_app": {
+    "n": 72,
+    "antes": 48,
+    "amp200": 67.5,
+    "amp50": 77.5,
+    "dist": 5.7,
+    "mom": 5.5,
+    "vol": 41.2
+   },
+   "macro": {
+    "pib": [
+     1.0,
+     1.1
+    ],
+    "previo": 0.8,
+    "ipc": [
+     2.7,
+     3.2
+    ],
+    "ipc_et": [
+     "2026",
+     "2027"
+    ],
+    "tipo": 2.75,
+    "dir": 1,
+    "banco": "BCE",
+    "favor": [
+     [
+      "El Bundesbank ha subido su previsión de crecimiento para 2026 y 2027.",
+      "The Bundesbank raised its growth forecasts for 2026 and 2027."
+     ],
+     [
+      "Espera que la recuperación siga hasta 2029.",
+      "It expects the recovery to last until 2029."
+     ]
+    ],
+    "contra": [
+     [
+      "La inflación subiría al 3,2 % en 2027.",
+      "Inflation is expected to rise to 3.2% in 2027."
+     ],
+     [
+      "El BCE está subiendo tipos y la economía tiene poco margen para crecer a largo plazo.",
+      "The ECB is raising rates and the economy has little room for long-term growth."
+     ]
+    ],
+    "fuentes": [
+     [
+      "Bundesbank, diciembre de 2026",
+      "https://publikationen.bundesbank.de/publikationen-de/berichte-studien/monatsberichte/monatsbericht-dezember-2026-1018626?article=deutschland-prognose-widerstandsfaehige-konjunktur-schwaches-potenzialwachstum-und-erhoehte-inflation-1018896"
+     ]
+    ],
+    "fecha": "2026-12-25",
+    "hoy": {
+     "ipc": [
+      2.7,
+      "2026-11"
+     ],
+     "pib": [
+      1.1,
+      "2026-Q3"
+     ],
+     "tipo": [
+      2.75,
+      "2026-12-23"
+     ]
+    }
+   },
+   "proximos_resultados": [
+    [
+     "2027-01-28",
+     "Deutsche Bank"
+    ],
+    [
+     "2027-01-28",
+     "SAP"
+    ],
+    [
+     "2027-02-03",
+     "Infineon"
+    ],
+    [
+     "2027-02-03",
+     "Qiagen"
+    ],
+    [
+     "2027-02-04",
+     "Siemens Healthineers"
+    ],
+    [
+     "2027-02-10",
+     "Deutsche Börse"
+    ],
+    [
+     "2027-02-11",
+     "Commerzbank"
+    ],
+    [
+     "2027-02-11",
+     "Siemens"
+    ]
+   ]
+  },
+  "uk": {
+   "indice": "FTSE 100",
+   "precio": 10960.3,
+   "sesion": "2026-12-31",
+   "hora_madrid": "cierre",
+   "dia": 0.11,
+   "semana": 1.5,
+   "mes": 2.5,
+   "3_meses": 5.1,
+   "este_año": 10.4,
+   "suben": 11,
+   "bajan": 31,
+   "sesion_valores": "2026-12-31",
+   "mejores": [
+    "Antofagasta +6.2 %",
+    "Glencore +5.4 %",
+    "Anglo American +4.8 %",
+    "Rio Tinto +1.5 %"
+   ],
+   "peores": [
+    "3i -1.4 %",
+    "Rolls-Royce -1.3 %",
+    "BT Group -1.3 %",
+    "Marks & Spencer -1.2 %"
+   ],
+   "sentimiento_app": {
+    "n": 65,
+    "antes": 49,
+    "amp200": 69.0,
+    "amp50": 66.7,
+    "dist": 3.4,
+    "mom": 5.1,
+    "vol": 51.2
+   },
+   "macro": {
+    "pib": [
+     1.2,
+     1.0
+    ],
+    "previo": 1.6,
+    "ipc": [
+     3.6,
+     4.0
+    ],
+    "ipc_et": [
+     "nov. 2026",
+     "pico 2027"
+    ],
+    "ipc_en": [
+     "Nov 2026",
+     "2027 peak"
+    ],
+    "tipo": 4.0,
+    "dir": 0,
+    "banco": "BoE",
+    "favor": [
+     [
+      "El Banco de Inglaterra espera ahora un pico de inflación del 4 %, no del 5 %.",
+      "The Bank of England now expects inflation to peak at 4%, not 5%."
+     ],
+     [
+      "El paro ha bajado al 4,7 %.",
+      "Unemployment has fallen to 4.7%."
+     ]
+    ],
+    "contra": [
+     [
+      "La oficina presupuestaria ha recortado el crecimiento de 2027 del 1,6 % al 1,0 %.",
+      "The budget office cut 2027 growth from 1.6% to 1.0%."
+     ],
+     [
+      "Los tipos siguen en el 4 %, y 4 de 9 miembros querían subirlos más.",
+      "Rates remain at 4%, and 4 of 9 members wanted another rise."
+     ]
+    ],
+    "fuentes": [
+     [
+      "Banco de Inglaterra, 17/12/2026",
+      "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"
+     ],
+     [
+      "Parlamento británico, presupuesto de 28/10/2026",
+      "https://researchbriefings.files.parliament.uk/documents/CBP-12252/CBP-12252.pdf"
+     ]
+    ],
+    "fecha": "2026-12-25",
+    "hoy": {
+     "tipo": [
+      4.0,
+      "2026-12-30"
+     ],
+     "ipc": [
+      3.6,
+      "2026-11"
+     ],
+     "pib": [
+      1.9,
+      "2026-Q3"
+     ]
+    }
+   },
+   "proximos_resultados": [
+    [
+     "2027-02-03",
+     "GSK"
+    ],
+    [
+     "2027-02-04",
+     "Lloyds"
+    ],
+    [
+     "2027-02-04",
+     "Shell"
+    ],
+    [
+     "2027-02-09",
+     "AstraZeneca"
+    ],
+    [
+     "2027-02-09",
+     "BP"
+    ],
+    [
+     "2027-02-09",
+     "Barclays"
+    ],
+    [
+     "2027-02-10",
+     "Diageo"
+    ],
+    [
+     "2027-02-11",
+     "British American Tobacco"
+    ]
+   ]
+  },
+  "nq": {
+   "indice": "Nasdaq 100",
+   "precio": 27264.4,
+   "sesion": "2026-12-31",
+   "hora_madrid": "cierre",
+   "dia": -1.06,
+   "semana": -2.2,
+   "mes": -0.9,
+   "3_meses": -10.6,
+   "este_año": 8.0,
+   "suben": 13,
+   "bajan": 83,
+   "sesion_valores": "2026-12-31",
+   "mejores": [
+    "Strategy +2.7 %",
+    "Autodesk +1.1 %",
+    "Mercado Libre +0.9 %",
+    "Copart +0.8 %"
+   ],
+   "peores": [
+    "Rocket Lab -2.8 %",
+    "Micron -2.6 %",
+    "Nebius -2.6 %",
+    "Honeywell -2.5 %"
+   ],
+   "sentimiento_app": {
+    "n": 29,
+    "antes": 33,
+    "amp200": 52.1,
+    "amp50": 37.5,
+    "dist": -3.9,
+    "mom": -10.6,
+    "vol": 77.6
+   },
+   "macro": {
+    "pib": [
+     2.9,
+     2.5
+    ],
+    "previo": 2.4,
+    "ipc": [
+     3.7,
+     2.4
+    ],
+    "ipc_et": [
+     "2026",
+     "2027"
+    ],
+    "tipo": 4.25,
+    "dir": 1,
+    "banco": "Fed",
+    "favor": [
+     [
+      "La Fed ha subido su previsión de crecimiento para 2026 y 2027.",
+      "The Fed raised its growth forecasts for 2026 and 2027."
+     ],
+     [
+      "Espera que la inflación baje al 2,4 % a finales de 2027.",
+      "It expects inflation to fall to 2.4% by the end of 2027."
+     ]
+    ],
+    "contra": [
+     [
+      "Subió tipos en diciembre y sus miembros ven un 4,6 % a finales de 2027: unas dos subidas más.",
+      "It raised rates in December and its members see 4.6% at the end of 2027: about two more hikes."
+     ],
+     [
+      "Sin energía ni alimentos, la inflación seguiría en el 2,7 %, y la previsión ha empeorado.",
+      "Excluding energy and food, inflation would still be 2.7%, a worse forecast than before."
+     ]
+    ],
+    "fuentes": [
+     [
+      "Fed, previsiones de diciembre de 2026",
+      "https://fred.stlouisfed.org/blog/2026/12/fomc-summary-of-economic-projections-december-2026"
+     ],
+     [
+      "TD Economics, reunión del 9/12/2026",
+      "https://economics.td.com/us-fomc-statement"
+     ]
+    ],
+    "fecha": "2026-12-25",
+    "hoy": {
+     "tipo": [
+      4.25,
+      "2026-12-30",
+      4.0
+     ],
+     "ipc": [
+      3.7,
+      "2026-11"
+     ]
+    }
+   },
+   "proximos_resultados": [
+    [
+     "2027-01-19",
+     "Fastenal"
+    ],
+    [
+     "2027-01-21",
+     "Intuitive Surgical"
+    ],
+    [
+     "2027-01-21",
+     "Netflix"
+    ],
+    [
+     "2027-01-26",
+     "Roper Technologies"
+    ],
+    [
+     "2027-01-26",
+     "Seagate"
+    ],
+    [
+     "2027-01-26",
+     "Texas Instruments"
+    ],
+    [
+     "2027-01-27",
+     "ADP"
+    ],
+    [
+     "2027-01-27",
+     "ASML"
+    ]
+   ]
+  }
+ },
+ "top": {
+  "sesion": "2026-12-31",
+  "suben": [
+   [
+    6.24,
+    "Antofagasta",
+    "uk"
+   ],
+   [
+    5.44,
+    "Glencore",
+    "uk"
+   ],
+   [
+    4.81,
+    "Anglo American",
+    "uk"
+   ],
+   [
+    2.69,
+    "Strategy",
+    "us"
+   ],
+   [
+    1.73,
+    "Repsol",
+    "es"
+   ]
+  ],
+  "bajan": [
+   [
+    -2.98,
+    "GE Aerospace",
+    "us"
+   ],
+   [
+    -2.82,
+    "Rocket Lab",
+    "us"
+   ],
+   [
+    -2.61,
+    "Micron",
+    "us"
+   ],
+   [
+    -2.56,
+    "Nebius",
+    "us"
+   ],
+   [
+    -2.55,
+    "Honeywell",
+    "us"
+   ]
+  ]
+ },
+ "criptos": [
+  {
+   "nombre": "Bitcoin",
+   "mon": "$",
+   "precio": 46774.621,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -0.93,
+   "semana": -4.5,
+   "mes": -1.7,
+   "3_meses": -39.6,
+   "este_año": -5.2
+  },
+  {
+   "nombre": "Ethereum",
+   "mon": "$",
+   "precio": 1492.99,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -3.24,
+   "semana": -5.1,
+   "mes": 2.4,
+   "3_meses": -33.7,
+   "este_año": -6.6
+  },
+  {
+   "nombre": "Solana",
+   "mon": "$",
+   "precio": 56.73,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -2.93,
+   "semana": -5.5,
+   "mes": -0.6,
+   "3_meses": -40.5,
+   "este_año": -5.1
+  },
+  {
+   "nombre": "XRP",
+   "mon": "$",
+   "precio": 0.7103,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -2.26,
+   "semana": -8.0,
+   "mes": -8.6,
+   "3_meses": -43.2,
+   "este_año": -3.9
+  },
+  {
+   "nombre": "Cardano",
+   "mon": "$",
+   "precio": 0.11736,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -3.88,
+   "semana": -4.8,
+   "mes": -4.9,
+   "3_meses": -39.1,
+   "este_año": -5.9
+  },
+  {
+   "nombre": "BNB",
+   "mon": "$",
+   "precio": 444.5,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -0.83,
+   "semana": -3.9,
+   "mes": -1.1,
+   "3_meses": -36.7,
+   "este_año": -4.0
+  },
+  {
+   "nombre": "Dogecoin",
+   "mon": "$",
+   "precio": 0.04314,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -1.42,
+   "semana": -9.1,
+   "mes": -9.2,
+   "3_meses": -42.9,
+   "este_año": -6.5
+  },
+  {
+   "nombre": "Chainlink",
+   "mon": "$",
+   "precio": 6.962,
+   "sesion": "2027-01-02",
+   "hora_madrid": "18:00",
+   "dia": -3.0,
+   "semana": -8.1,
+   "mes": -2.3,
+   "3_meses": -40.3,
+   "este_año": -5.9
+  }
+ ],
+ "materias": [
+  {
+   "nombre": "Petróleo Brent",
+   "mon": "$/barril",
+   "precio": 90.33,
+   "sesion": "2026-12-31",
+   "dia": 3.79,
+   "semana": -0.35
+  },
+  {
+   "nombre": "Gas europeo (TTF)",
+   "mon": "€/MWh",
+   "precio": 66.65,
+   "sesion": "2026-12-31",
+   "dia": 4.29,
+   "semana": 0.22
+  },
+  {
+   "nombre": "Oro",
+   "mon": "$/onza",
+   "precio": 3596.7,
+   "sesion": "2026-12-31",
+   "dia": 1.79,
+   "semana": -0.61
+  },
+  {
+   "nombre": "Plata",
+   "mon": "$/onza",
+   "precio": 42.44,
+   "sesion": "2026-12-31",
+   "dia": 5.38,
+   "semana": 2.37
+  },
+  {
+   "nombre": "Cobre",
+   "mon": "$/libra",
+   "precio": 5.98,
+   "sesion": "2026-12-31",
+   "dia": 10.11,
+   "semana": 10.54
+  }
+ ],
+ "titulares_es": [
+  {
+   "titular": "Las 100 mayores empresas del mundo: la caída de Nvidia devuelve a Apple a lo más alto",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-02T04:45+00:00",
+   "tema": "ia",
+   "enlace": "https://elpais.com/economia/2027-01-02/las-100-mayores-empresas-del-mundo-la-caida-de-nvidia-devuelve-a-apple-a-lo-mas-alto.html"
+  },
+  {
+   "titular": "Miedo a una nueva escalada del precio del petróleo: ¿Hasta dónde puede llegar tras los ataques de EEUU e Israel contra Irán?",
+   "medio": "Expansión",
+   "fecha": "2027-01-02T13:44+00:00",
+   "tema": "petroleo",
+   "enlace": "https://www.expansion.com/economia/politica/2027/01/02/miedo-nueva-escalada-precio-petroleo-llegar-ataques-eeuu-e-israel-iran.html"
+  },
+  {
+   "titular": "Diez valores duplican la subida del 12,8% del Ibex en 2026",
+   "medio": "Expansión",
+   "fecha": "2027-01-01T23:01+00:00",
+   "tema": "mercado",
+   "enlace": "https://www.expansion.com/mercados/2027/01/02/diez-valores-duplican-subida-12-8-ibex-2026.html"
+  },
+  {
+   "titular": "El año en que el ahorro perdió poder adquisitivo: el alza de los tipos no ha compensado la inflación",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-02T04:25+00:00",
+   "tema": "inflacion",
+   "enlace": "https://cincodias.elpais.com/mercados-financieros/2027-01-02/el-ano-en-que-el-ahorro-perdio-poder-adquisitivo-el-alza-de-los-tipos-no-ha-compensado-la-inflacion.html"
+  },
+  {
+   "titular": "Morgan Stanley prevé tres subidas de tipos de la Fed en 2027",
+   "medio": "Investing",
+   "fecha": "2026-12-31T11:38+00:00",
+   "tema": "tipos",
+   "enlace": "https://es.investing.com/news/economy-news/morgan-stanley-preve-tres-subidas-de-tipos-de-la-fed-en-2027-3976555"
+  },
+  {
+   "titular": "Las tres claves que marcarán la evolución del precio del petróleo en un incierto 2027",
+   "medio": "Expansión",
+   "fecha": "2027-01-01T22:16+00:00",
+   "tema": "petroleo",
+   "enlace": "https://www.expansion.com/economia/2027/01/01/tres-claves-marcaran-evolucion-precio-petroleo-incierto-2027.html"
+  },
+  {
+   "titular": "SMI, IVA para autónomos e impuesto a banca: las novedades fiscales de 2027",
+   "medio": "Expansión",
+   "fecha": "2027-01-01T16:05+00:00",
+   "tema": "banca_imp",
+   "enlace": "https://www.expansion.com/economia/2027/01/01/smi-iva-autonomos-e-impuesto-banca-novedades-fiscales-2027.html"
+  },
+  {
+   "titular": "Disney, HP, Apple, Pay Pal y BP abrieron nueva etapa",
+   "medio": "Expansión",
+   "fecha": "2027-01-01T23:00+00:00",
+   "tema": null,
+   "enlace": "https://www.expansion.com/empresas/2027/01/02/disney-hp-apple-pay-pal-bp-abrieron-nueva-etapa.html"
+  },
+  {
+   "titular": "Europa dice adiós a las importaciones de gas natural licuado procedentes de Rusia",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-01T12:42+00:00",
+   "tema": "luz",
+   "enlace": "https://cincodias.elpais.com/companias/2027-01-01/europa-dice-adios-a-las-importaciones-de-gas-natural-licuado-procedentes-de-rusia.html"
+  },
+  {
+   "titular": "Última hora del ataque de EE UU e Israel contra Irán, en directo | Trump promete continuar los ataques hasta cumplir “todos los objetivos militares” y lograr una “victoria total”",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-02T17:03+00:00",
+   "tema": "defensa",
+   "enlace": "https://elpais.com/internacional/2027-01-02/ultima-hora-del-ataque-de-ee-uu-e-israel-contra-iran-en-directo.html"
+  },
+  {
+   "titular": "El año del desencanto: bitcoin se enfrenta a su mayor crisis de confianza",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-02T04:30+00:00",
+   "tema": "cripto",
+   "enlace": "https://cincodias.elpais.com/criptoactivos/2027-01-02/el-ano-del-desencanto-bitcoin-se-enfrenta-a-su-mayor-crisis-de-confianza.html"
+  },
+  {
+   "titular": "Bankinter adquiere el Eurobuilding, el hotel que acoge a DiverXo",
+   "medio": "Cinco Días",
+   "fecha": "2026-12-30T12:42+00:00",
+   "tema": "opa",
+   "enlace": "https://cincodias.elpais.com/companias/2026-12-30/la-banca-privada-de-bankinter-adquiere-el-eurobuilding-el-hotel-que-acoge-a-diverxo.html"
+  },
+  {
+   "titular": "Trump impondrá un arancel del 35% a los autos importados de Canadá",
+   "medio": "Investing",
+   "fecha": "2026-12-31T23:08+00:00",
+   "tema": "aranceles",
+   "enlace": "https://es.investing.com/news/economy-news/trump-impondra-un-arancel-del-35-a-los-autos-importados-de-canada-3976874"
+  },
+  {
+   "titular": "El bum de los trasteros o la cara b de la crisis de la vivienda: pagar hasta 100 euros mensuales por cuatro metros cuadrados",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-02T04:30+00:00",
+   "tema": "vivienda",
+   "enlace": "https://elpais.com/economia/negocios/2027-01-02/el-bum-de-los-trasteros-o-la-cara-b-de-la-crisis-de-la-vivienda-pagar-hasta-100-euros-mensuales-por-cuatro-metros-cuadrados.html"
+  },
+  {
+   "titular": "Estrenos que llegan a Netflix, Movistar Plus+, Amazon Prime Video y más este fin de semana",
+   "medio": "Cinco Días",
+   "fecha": "2027-01-01T07:30+00:00",
+   "tema": null,
+   "enlace": "https://cincodias.elpais.com/smartlife/smart-tv/2027-01-01/estrenos-que-llegan-a-netflix-movistar-plus-amazon-prime-video-y-mas-este-fin-de-semana.html"
+  },
+  {
+   "titular": "El precio del petróleo repunta más de un 7% ante el temor de nuevos ataques de Estados Unidos sobre Irán",
+   "medio": "Cinco Días",
+   "fecha": "2026-12-31T21:01+00:00",
+   "tema": "petroleo",
+   "enlace": "https://cincodias.elpais.com/mercados-financieros/2026-12-31/las-bolsas-recortan-en-la-ultima-sesion-del-ano-lastradas-por-las-actas-de-la-fed.html"
+  },
+  {
+   "titular": "Galp ficha a Morgan Stanley para una fusión de su negocio renovable",
+   "medio": "Expansión",
+   "fecha": "2026-12-29T21:17+00:00",
+   "tema": "opa",
+   "enlace": "https://www.expansion.com/empresas/2026/12/29/galp-ficha-morgan-stanley-fusion-negocio-renovable.html"
+  },
+  {
+   "titular": "El Ibex cierra con una subida del 12,8% un año marcado por la crisis petrolera, la inflación y las dudas en la IA",
+   "medio": "Cinco Días",
+   "fecha": "2026-12-31T13:03+00:00",
+   "tema": "inflacion",
+   "enlace": "https://cincodias.elpais.com/mercados-financieros/2026-12-31/petroleo-inflacion-y-dudas-en-la-ia-las-bolsas-sortean-un-campo-de-minas-para-cerrar-2026-en-positivo.html"
+  },
+  {
+   "titular": "McDonald’s llega a 670 locales y más de 29.000 empleos en España",
+   "medio": "Expansión",
+   "fecha": "2026-12-30T23:06+00:00",
+   "tema": "pib",
+   "enlace": "https://www.expansion.com/empresas/distribucion/2026/12/31/mcdonald-s-llega-670-locales-29-000-empleos-espana.html"
+  },
+  {
+   "titular": "El petróleo se dispara ante una posible escalada entre EEUU e Irán",
+   "medio": "Expansión",
+   "fecha": "2026-12-31T09:02+00:00",
+   "tema": "petroleo",
+   "enlace": "https://www.expansion.com/mercados/2026/12/31/petroleo-dispara-posible-escalada-eeuu-e-iran.html"
+  },
+  {
+   "titular": "Halcones de la Fed, tensiones con Irán y aranceles al cobre: qué mueve los mercados",
+   "medio": "Investing",
+   "fecha": "2026-12-31T09:01+00:00",
+   "tema": "aranceles",
+   "enlace": "https://es.investing.com/news/economy-news/halcones-de-la-fed-tensiones-con-iran-y-aranceles-al-cobre-que-mueve-los-mercados-3976486"
+  },
+  {
+   "titular": "Casa 47 sólo logró alquilar 125 de las casi 1.600 viviendas que ofertó a precios asequibles en 2026",
+   "medio": "Europa Press",
+   "fecha": "2027-01-01T11:59+00:00",
+   "tema": "vivienda",
+   "enlace": "https://www.europapress.es/economia/noticia-casa-47-solo-logro-alquilar-125-casi-1600-viviendas-oferto-precios-asequibles-2026-20270101125948.html"
+  },
+  {
+   "titular": "El jefe de IA de Meta califica de “retrasados” a los humanos y vaticina que la tecnología terminará por suplantarlos",
+   "medio": "Cinco Días",
+   "fecha": "2026-12-30T11:45+00:00",
+   "tema": "ia",
+   "enlace": "https://elpais.com/us/2026-12-30/el-jefe-de-ia-de-meta-califica-de-retrasados-a-los-humanos-y-vaticina-que-la-tecnologia-terminara-por-suplantarlos.html"
+  },
+  {
+   "titular": "La Fed prevé nuevas subidas de tipos en el futuro, según las actas de su última reunión",
+   "medio": "Expansión",
+   "fecha": "2026-12-30T21:05+00:00",
+   "tema": "tipos",
+   "enlace": "https://www.expansion.com/mercados/2026/12/30/fed-preve-nuevas-subidas-tipos-futuro-actas-ultima-reunion.html"
+  },
+  {
+   "titular": "Las actas de la Reserva Federal revelan que la mayoría de gobernadores auguran más subidas de los tipos de interés en 2027",
+   "medio": "Cinco Días",
+   "fecha": "2026-12-30T19:30+00:00",
+   "tema": "tipos",
+   "enlace": "https://elpais.com/us/2026-12-30/las-actas-de-la-reserva-federal-revelan-que-la-mayoria-de-gobernadores-auguran-mas-subidas-de-los-tipos-de-interes-en-2027.html"
+  },
+  {
+   "titular": "Tesla resiste el empuje de BYD y retiene el trono del coche eléctrico en España",
+   "medio": "Expansión",
+   "fecha": "2026-12-31T00:11+00:00",
+   "tema": null,
+   "enlace": "https://www.expansion.com/empresas/motor/2026/12/31/tesla-resiste-empuje-byd-retiene-trono-coche-electrico-espana.html"
+  },
+  {
+   "titular": "Morgan Stanley cae por debajo del 5% en el capital de Grifols",
+   "medio": "Expansión",
+   "fecha": "2026-12-30T20:20+00:00",
+   "tema": null,
+   "enlace": "https://www.expansion.com/catalunya/2026/12/30/morgan-stanley-cae-debajo-5-capital-grifols.html"
+  },
+  {
+   "titular": "La inflación retrocede al 3,5% en diciembre por la bajada del precio de los carburantes",
+   "medio": "Cinco Días",
+   "fecha": "2026-12-30T08:44+00:00",
+   "tema": "inflacion",
+   "enlace": "https://elpais.com/economia/2026-12-30/la-inflacion-cae-al-35-en-diciembre-por-la-bajada-del-precio-de-los-carburantes.html"
+  },
+  {
+   "titular": "El año de la institucionalización de las criptomonedas",
+   "medio": "Expansión",
+   "fecha": "2026-12-31T00:11+00:00",
+   "tema": "cripto",
+   "enlace": "https://www.expansion.com/mercados/criptomonedas/2026/12/31/ano-institucionalizacion-criptomonedas.html"
+  },
+  {
+   "titular": "Tres detonantes de los tres meses fatídicos del bitcoin",
+   "medio": "Expansión",
+   "fecha": "2026-12-29T22:02+00:00",
+   "tema": "cripto",
+   "enlace": "https://www.expansion.com/mercados/criptomonedas/2026/12/29/tres-detonantes-tres-meses-fatidicos-bitcoin.html"
+  }
+ ],
+ "titulares_en": [
+  {
+   "titular": "Cisco best performing Dow 30 stock of 2026, while Nike is the worst",
+   "medio": "Investing",
+   "fecha": "2027-01-01T17:54+00:00",
+   "tema": "mercado",
+   "enlace": "https://www.investing.com/news/stock-market-news/cisco-best-performing-dow-30-stock-of-2026-while-nike-is-the-worst-5109708"
+  },
+  {
+   "titular": "Moderna easily the best S&P 500 stock performer of 2026, Fair Isaac tops losers",
+   "medio": "Investing",
+   "fecha": "2027-01-01T16:36+00:00",
+   "tema": "mercado",
+   "enlace": "https://www.investing.com/news/stock-market-news/moderna-easily-the-best-sp-500-stock-performer-of-2026-fair-isaac-tops-losers-5109706"
+  },
+  {
+   "titular": "Berkshire beats S&P 500 in 2026 by biggest margin in four years",
+   "medio": "CNBC",
+   "fecha": "2027-01-02T16:18+00:00",
+   "tema": "mercado",
+   "enlace": "https://www.cnbc.com/2027/01/02/berkshire-beats-sp-500-in-2026-by-biggest-margin-in-four-years.html"
+  },
+  {
+   "titular": "Surge in heating oil prices after strikes on Iran",
+   "medio": "BBC",
+   "fecha": "2027-01-02T14:39+00:00",
+   "tema": "petroleo",
+   "enlace": "https://www.bbc.co.uk/news/articles/cmqll2xvedgno?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "titular": "Rich countries holding up global treaty to tax oil and gas profits, Greenpeace says",
+   "medio": "The Guardian",
+   "fecha": "2027-01-02T08:00+00:00",
+   "tema": "petroleo",
+   "enlace": "https://www.theguardian.com/global-development/2027/jan/02/rich-countries-holding-up-global-treaty-to-tax-oil-and-gas-profits-greenpeace-says"
+  },
+  {
+   "titular": "Tesla outstrips delivery estimates as European recovery drives growth",
+   "medio": "Investing",
+   "fecha": "2027-01-02T16:12+00:00",
+   "tema": null,
+   "enlace": "https://www.investing.com/news/stock-market-news/tesla-beats-quarterly-delivery-estimates-5109759"
+  },
+  {
+   "titular": "Tesla reports deliveries of 511,000 for fourth quarter and 1.84 million for 2026",
+   "medio": "CNBC",
+   "fecha": "2027-01-02T14:44+00:00",
+   "tema": null,
+   "enlace": "https://www.cnbc.com/2027/01/02/tesla-tsla-q4-2026-vehicle-deliveries.html"
+  },
+  {
+   "titular": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1",
+   "medio": "CNBC",
+   "fecha": "2027-01-01T17:22+00:00",
+   "tema": "ia",
+   "enlace": "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html"
+  },
+  {
+   "titular": "Post-Quantum Crypto 101: What Every Holder Should Know Heading Into 2027",
+   "medio": "Decrypt",
+   "fecha": "2027-01-02T16:01+00:00",
+   "tema": "cripto",
+   "enlace": "https://decrypt.co/385851/post-quantum-crypto-101-what-every-holder-should-know-2027"
+  },
+  {
+   "titular": "Cardano Falls 10% In Selloff",
+   "medio": "Investing",
+   "fecha": "2027-01-02T15:36+00:00",
+   "tema": "cripto",
+   "enlace": "https://www.investing.com/news/cryptocurrency-news/cardano-falls-10-in-selloff-5109764"
+  },
+  {
+   "titular": "Here’s what happened in crypto today",
+   "medio": "Cointelegraph",
+   "fecha": "2027-01-02T13:53+00:00",
+   "tema": "cripto",
+   "enlace": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+  },
+  {
+   "titular": "December crypto hack losses fall 25% to $206M, PeckShield says",
+   "medio": "Cointelegraph",
+   "fecha": "2027-01-02T08:51+00:00",
+   "tema": "cripto",
+   "enlace": "https://cointelegraph.com/news/december-crypto-hack-losses-fall-25-to-206m-peckshield-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+  },
+  {
+   "titular": "Energy bills rise for millions as price cap jumps by 26%",
+   "medio": "BBC",
+   "fecha": "2027-01-01T10:43+00:00",
+   "tema": "regulacion",
+   "enlace": "https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "titular": "Energy bills shock and savings tax changes: the key dates for British households in early 2027",
+   "medio": "The Guardian",
+   "fecha": "2027-01-01T10:00+00:00",
+   "tema": "luz",
+   "enlace": "https://www.theguardian.com/money/2027/jan/01/energy-bills-shock-savings-tax-changes-uk-households-2027"
+  },
+  {
+   "titular": "Bitcoin drops below $47,000 as Iran war escalation, Fed rate hike fears rattle",
+   "medio": "Investing",
+   "fecha": "2027-01-02T05:52+00:00",
+   "tema": "cripto",
+   "enlace": "https://www.investing.com/news/cryptocurrency-news/bitcoin-pinned-below-50k-as-2027-heralds-more-rate-pain-5109642"
+  },
+  {
+   "titular": "US raises tariff on Canadian autos, intensifying trade war",
+   "medio": "Investing",
+   "fecha": "2027-01-01T09:48+00:00",
+   "tema": "aranceles",
+   "enlace": "https://www.investing.com/news/economy-news/us-raises-tariff-on-canadian-passenger-vehicles-to-35-from-25-5109303"
+  },
+  {
+   "titular": "Energy bills are soaring - here are four things you can do",
+   "medio": "BBC",
+   "fecha": "2027-01-01T09:15+00:00",
+   "tema": "luz",
+   "enlace": "https://www.bbc.co.uk/news/articles/crm4rygl4m3o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "titular": "Is AI Progress Actually Slowing Down? The Year's Biggest Tech Debate, Explained",
+   "medio": "Decrypt",
+   "fecha": "2027-01-02T14:01+00:00",
+   "tema": "ia",
+   "enlace": "https://decrypt.co/385849/ai-progress-slowing-down-biggest-tech-debate-explained"
+  },
+  {
+   "titular": "UK launches tariffs on high-carbon imports to level playing field for domestic firms",
+   "medio": "The Guardian",
+   "fecha": "2027-01-01T08:00+00:00",
+   "tema": "aranceles",
+   "enlace": "https://www.theguardian.com/environment/2027/jan/01/uk-launches-tariffs-on-high-carbon-imports"
+  },
+  {
+   "titular": "The human touch: AI backlash fuels trend for hand-crafted ‘love-worn’ look",
+   "medio": "The Guardian",
+   "fecha": "2027-01-02T13:00+00:00",
+   "tema": "ia",
+   "enlace": "https://www.theguardian.com/fashion/2027/jan/03/ai-backlash-fashion-trend-human"
+  },
+  {
+   "titular": "Middle East conflict could tip world closer to recession, economist warns",
+   "medio": "BBC",
+   "fecha": "2027-01-02T10:51+00:00",
+   "tema": "pib",
+   "enlace": "https://www.bbc.co.uk/news/articles/cmwyywkxe011o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "titular": "Anthropic to audit data practices, vendor ties after privacy incidents",
+   "medio": "Investing",
+   "fecha": "2027-01-01T14:12+00:00",
+   "tema": null,
+   "enlace": "https://www.investing.com/news/stock-market-news/anthropic-to-audit-data-practices-vendor-ties-after-privacy-incidents-5109633"
+  },
+  {
+   "titular": "Trump raises US auto tariffs on Canada in trade war escalation",
+   "medio": "BBC",
+   "fecha": "2027-01-01T04:10+00:00",
+   "tema": "aranceles",
+   "enlace": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "titular": "Google says cutting-edge AI code stolen in Christmas hack",
+   "medio": "BBC",
+   "fecha": "2026-12-30T10:47+00:00",
+   "tema": "ciber",
+   "enlace": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "titular": "How the Global Economy Powered Right Through a Historic Oil Shock",
+   "medio": "WSJ",
+   "fecha": "2027-01-01T02:00+00:00",
+   "tema": "petroleo",
+   "enlace": "https://www.wsj.com/business/energy-oil/how-the-global-economy-powered-right-through-a-historic-oil-shock-3108f10b?mod=rss_markets_main"
+  },
+  {
+   "titular": "China proposes AI law requiring companies to keep systems under control",
+   "medio": "Cointelegraph",
+   "fecha": "2027-01-02T07:31+00:00",
+   "tema": "ia",
+   "enlace": "https://cointelegraph.com/news/china-proposes-ai-law-requiring-companies-to-keep-systems-under-control?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+  },
+  {
+   "titular": "AI mob bosses and the first kill by a robot: 2027’s most troubling tech predictions",
+   "medio": "The Guardian",
+   "fecha": "2027-01-02T06:00+00:00",
+   "tema": "ia",
+   "enlace": "https://www.theguardian.com/news/2027/jan/02/ai-mob-bosses-first-kill-by-robot-technology-predictions-2027"
+  },
+  {
+   "titular": "Google says hacker stole code behind two of its Gemini AI models",
+   "medio": "Euronews",
+   "fecha": "2026-12-30T07:38+00:00",
+   "tema": "ciber",
+   "enlace": "https://www.euronews.com/2026/12/30/google-says-hacker-stole-code-behind-two-of-its-gemini-ai-models"
+  }
+ ]
+}
