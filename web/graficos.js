@@ -19,9 +19,9 @@ function cruz(c){const a=media(c,50),b=media(c,200),r=[];let u=0;c.forEach((_,i)
 const CRN=t=>t<0?L("Cruz de la muerte","Death cross"):L("Cruz dorada","Golden cross");
 // ---------- datos de apoyo: niveles y regla del análisis, e histórico largo por meses. Se piden una vez, al abrir la primera ficha
 let NIV=null,MXL=null,CRZ=null,pedido=false;
-function traeA(){if(pedido)return;pedido=true;const ya=()=>FI&&ficha(FI);trae("graficos.json").then(o=>{NIV=o&&typeof o=="object"?o:{}}).catch(()=>{NIV={}}).then(ya);trae("cruces.json").then(o=>{CRZ=o&&typeof o=="object"?o:{}}).catch(()=>{CRZ={}}).then(ya);trae("max.json").then(o=>{MXL=o&&typeof o=="object"?o:{}}).catch(()=>{MXL={}}).then(ya)}
+function traeA(){if(pedido)return;pedido=true;const ya=()=>FI&&(typeof pideF=="function"?pideF():ficha(FI)),b=o=>o&&typeof o=="object"?o:{};rapido("graficos.json",6,o=>{NIV=b(o);ya()});rapido("cruces.json",6,o=>{CRZ=b(o);ya()});rapido("max.json",12,o=>{MXL=b(o);ya()})}
 // Todos los cierres guardados, con el precio de ahora al final: [día, cierre, apertura, máximo, mínimo, volumen]
-function serieT(x){const r=(HI[x.t]||[]).filter(y=>y[0]<x.z[1]);if(!x.raro)r.push([x.z[1],x.z[0]]);return r}
+const SER=new WeakMap();function serieT(x){const h=HI[x.t]||[],k=x.z[1]+x.z[0]+!!x.raro,y=SER.get(h);if(y?.k==k)return y.r;const r=h.filter(y=>y[0]<x.z[1]);if(!x.raro)r.push([x.z[1],x.z[0]]);SER.set(h,{k,r});return r}
 function serieM(x){const q=MXL?.[x.t],r=[];if(!q?.c||!/^\d{4}-\d\d/.test(q.d))return r;let[a,m]=q.d.split("-").map(Number);const hoy=x.z[1].slice(0,7);for(const c of q.c){const k=`${a}-${String(m).padStart(2,"0")}`;if(k>=hoy)break;if(c>0)r.push([k+"-28",c]);if(++m>12){m=1;a++}}
  const u=r.at(-1)?.[0].slice(0,7)||"";const mes={};(HI[x.t]||[]).forEach(y=>{const k=y[0].slice(0,7);if(k>u&&k<hoy)mes[k]=y[1]});Object.keys(mes).sort().forEach(k=>r.push([k+"-28",mes[k]]));if(!x.raro)r.push([x.z[1],x.z[0]]);return r}
 const n2G=n=>n.toLocaleString(LOC,{maximumFractionDigits:Math.abs(n)<10?4:2,useGrouping:"always"}),n1G=(n,d=1)=>n.toLocaleString(LOC,{maximumFractionDigits:d,useGrouping:"always"}).replace("-","−");

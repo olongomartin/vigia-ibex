@@ -112,7 +112,7 @@ def test_la_copia_se_recuerda_con_un_icono(abre):
     # En Mercado, un icono lleva a los datos; en el resto no está
     g.evaluate("vista='hoy';pinta()"); g.click("[data-a=irDat]"); g.wait_for_url("**/precios.html"); assert g.locator(".pes a:visible").count() == 2
     # Al volver: sin animación y en Mercado; al abrirla otra vez, como siempre
-    g.click(".pes a:last-child"); g.wait_for_url("**/precios.html-instrumentos.html"); g.click("main > a"); g.wait_for_selector("nav:not([hidden])"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["hoy", False]
+    g.click(".pes a:last-child"); g.wait_for_url("**/precios.html-instrumentos.html"); g.click("a.vlv"); g.wait_for_selector("nav:not([hidden])"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["hoy", False]
     g.reload(); g.wait_for_selector("nav:not([hidden])", state="attached"); assert g.evaluate("[vista,!!document.getElementById('in')]") == ["ops", True]
 
 
@@ -655,7 +655,7 @@ def test_dos_bloques(abre):
     g.locator("[data-a=chf][data-hk=tr]").tap(); assert "BBVA" in texto(g) and "Santander" not in texto(g); e("ch='todo'")
     e(form % "null"); g.select_option("#o_blq", "tr"); g.locator("[data-a=guardaOp]").tap(); assert "stop" in g.locator("#er").inner_text(); e("$('d').close()")
     # Trading en pérdidas no pasa a inversión; vencido, toca actuar
-    e("S.ops.at(-1).ent*=1.05;S.ops.at(-1).stop*=.9;pinta()"); n = e("S.ops.at(-1).id")
+    e("S.ops.at(-1).fecha=fp(fila('BBVA.MC'));S.ops.at(-1).ent*=1.05;S.ops.at(-1).stop*=.9;pinta()"); n = e("S.ops.at(-1).id")
     e("id=>A.blq({dataset:{ids:id,k:'inv'}})", n); assert e("S.ops.at(-1).blq") == "tr"
     e("S.ops.at(-1).lim=S.ops.at(-1).fecha='2026-06-01'"); assert e("avisosDe(S.ops.at(-1)).some(z=>z[0]==2&&/fecha límite/.test(z[1]))")
     # A −20 % se revisa la tesis, y se calla al marcarla
@@ -1033,7 +1033,7 @@ def test_instrumentos_no_se_sale_de_radar(nav, web):
     m = json.loads((web[1] / "precios.webmanifest").read_text()); assert m["scope"] == "./"
     c = nav.new_context(); g = c.new_page(); g.goto(web[0] + "instrumentos.html?1#AAPL"); g.wait_for_url("**/precios.html-instrumentos.html?1#AAPL")      # enlaces antiguos
     g.goto(web[0] + "precios.html"); h = g.locator(".pes a").last.get_attribute("href"); assert h.startswith("precios.html")      # las instaladas antes tienen por zona precios.html
-    assert g.locator('main > a[href="./"]').is_visible(); g.evaluate("sessionStorage.setItem('radar:sola','1')"); g.reload(); assert g.locator('main > a[href="./"]').is_hidden(); c.close()
+    assert g.locator('a.vlv').is_visible(); g.evaluate("sessionStorage.setItem('radar:sola','1')"); g.reload(); assert g.locator('a.vlv').is_hidden(); c.close()
 
 
 def test_los_mercados_van_en_un_solo_carrusel(abre):
@@ -1162,3 +1162,20 @@ def test_perfil_agrupado_y_resetear(abre, idioma):
     g.click("#m [data-a=rst]"); b = g.locator("#rsb"); assert b.is_disabled() and ("no se puede deshacer" if idioma == "es" else "can't be undone") in g.inner_text("#d"); e("A.rstS()"); assert e("leeTodo(localStorage.getItem(K)).ops.length") > 0
     e("version('x')"); g.check("#rsk"); b.click(); g.wait_for_function("()=>typeof S!='undefined'&&S&&document.querySelector('#d[open] [data-a=bvI]')")
     assert e("[S.ops.length,S.fav.length,S.plan]") == [0, 0, None] and e("Object.keys(localStorage).filter(k=>k=='vigia-versiones').length") == 0 and e("[localStorage.getItem('radar:dibujos'),localStorage.getItem('vigia-pruebas')]") == ["{}", "x"]
+
+
+def test_radar_abre_con_lo_guardado_y_filtra_por_grupo(nav, web):
+    import feed_precios as F
+    fi = F.fichas(); o = dict(v=1, hora="2026-12-30T12:00+01:00", fx={"€": 1}, i={"ITX.MC": ["09:00", [60.0, 61.0, 62.0]]}, raros=[], s2=None, falta=[], pas=[], b={}, hist="", p={t: [61.0, "2026-12-30", "11:00"] for t in fi}, a={t: [60.0, "2026-12-29"] for t in fi})
+    cx = nav.new_context(viewport=dict(width=390, height=844)); g = cx.new_page(); err, paro = [], [False]; g.on("pageerror", lambda e: err.append(str(e)))
+    def ruta(r):
+        if not paro[0]: r.fulfill(json=fi if "catalogo" in r.request.url else dict(t="x", d=["2026-12-28", "2026-12-29"], c=[59.0, 60.0]) if "historico" in r.request.url else o, headers={"Access-Control-Allow-Origin": "*"})
+    g.route("https://raw.githubusercontent.com/**", ruta); g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); g.wait_for_function("async()=>!!(await guardado(RAMA+'catalogo.json'))&&!!(await guardado(RAMA+'precios.json'))&&!document.documentElement.dataset.act")
+    assert "Actualizando" not in g.inner_text("#es") and g.locator(".esq").count() == 0
+    # Con la red parada, la lista sale igual y dice que está actualizando
+    paro[0] = True; g.goto(web[0] + "precios.html"); g.wait_for_selector("tbody"); assert "Actualizando" in g.inner_text("#es") and "Inditex" in g.inner_text("#l") and g.locator("tr[data-t='ITX.MC'] .mi.su").count() == 1
+    # Un grupo: solo lo suyo, entero. El buscador mira en todos
+    g.click("#gc button >> text=España"); n = sum(v[2] == "es" and v[1] == "accion" for v in fi.values()); assert g.locator("section").count() == 1 and g.locator("tbody tr").count() == n and g.locator("#x").is_hidden()
+    g.evaluate("scrollTo(0,900)"); g.wait_for_timeout(50); assert abs(g.evaluate("document.querySelector('.bus').getBoundingClientRect().top")) < 1; g.click("#gc button >> text=París"); g.wait_for_timeout(400)
+    assert "LVMH" in g.inner_text("#l") and g.evaluate("document.querySelector('section').getBoundingClientRect().top") >= 60; g.fill("#q", "inditex"); assert g.locator("tbody tr").count() == 1
+    g.fill("#q", ""); g.click("#gc button[aria-label=Favoritos]"); assert "marca la estrella" in g.inner_text("#l"); g.click("#gc button >> text=Todo"); assert g.locator("section").count() > 8 and not err, err; cx.close()
