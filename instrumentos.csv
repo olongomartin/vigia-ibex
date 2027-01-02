@@ -1,0 +1,457 @@
+﻿id;ticker;nombre;tipo;mercado;moneda;isin;sector;grupo;indice;comision;pais;web;empleados;acciones;bpa_previsto;dividendo_12m;proximos_resultados;proximo_dividendo;gestora;actualizado
+I0001;ACS.MC;ACS;accion;es;EUR;ES0167050915;construccion;IBEX 35;;;Spain;https://www.grupoacs.com;167803;259824858;5,06565;2,323;2027-02-25;;;2027-01-02
+I0002;ACX.MC;Acerinox;accion;es;EUR;ES0132105018;industria;IBEX 35;;;Spain;https://www.acerinox.com;9151;249158756;1,54665;0,62;2027-02-26;;;2027-01-02
+I0003;AENA.MC;Aena;accion;es;EUR;ES0105046017;turismo;IBEX 35;;;Spain;https://www.aena.es;10238;1499999991;1,63714;1,09;2027-02-24;;;2027-01-02
+I0004;AMS.MC;Amadeus;accion;es;EUR;ES0109067019;tecnologia;IBEX 35;;;Spain;https://amadeus.com;20605;419991893;3,92339;1,54;2027-02-26;2027-01-13;;2027-01-02
+I0005;ANA.MC;Acciona;accion;es;EUR;ES0125220311;construccion;IBEX 35;;;Spain;https://www.acciona.com;69659;53204476;10,78;5,749;2027-02-25;;;2027-01-02
+I0006;BBVA.MC;BBVA;accion;es;EUR;ES0113211835;banca;IBEX 35;;;Spain;https://www.bbva.com;127216;5450212413;2,35521;0,97;2027-02-04;;;2027-01-02
+I0007;BKT.MC;Bankinter;accion;es;EUR;ES0113679I37;banca;IBEX 35;;;Spain;https://www.bankinter.com;6667;898696248;1,4481;0,6536;2027-01-21;;;2027-01-02
+I0008;CABK.MC;CaixaBank;accion;es;EUR;ES0140609019;banca;IBEX 35;;;Spain;https://www.caixabank.com;47747;6929631693;1,08144;0,5165;2027-02-05;;;2027-01-02
+I0009;CLNX.MC;Cellnex;accion;es;EUR;ES0105066007;tecnologia;IBEX 35;;;Spain;https://www.cellnex.com;2494;655298168;-0,06642;0,7479;2027-02-25;;;2027-01-02
+I0010;COL.MC;Colonial;accion;es;EUR;ES0139140174;inmobiliario;IBEX 35;;;Spain;https://www.inmocolonial.com;226;626091389;0,37689;0,32;2027-02-25;;;2027-01-02
+I0011;ELE.MC;Endesa;accion;es;EUR;ES0130670112;energia;IBEX 35;;;Spain;https://www.endesa.com;8886;1014334425;2,43428;1,584;2027-02-23;2027-01-08;;2027-01-02
+I0012;ENG.MC;Enagás;accion;es;EUR;ES0130960018;energia;IBEX 35;;;Spain;https://www.enagas.es/es/;1402;260298036;1,14275;1,0;2027-02-16;;;2027-01-02
+I0013;FDR.MC;Fluidra;accion;es;EUR;ES0137650018;industria;IBEX 35;;;Spain;https://www.fluidra.com;6579;187821590;1,5459;0,65;2027-02-25;;;2027-01-02
+I0014;FER.MC;Ferrovial;accion;es;EUR;NL0015001FS8;construccion;IBEX 35;;;Netherlands;https://www.ferrovial.com;22359;717052144;1,16965;1,393;2027-02-24;;;2027-01-02
+I0015;GRF.MC;Grifols;accion;es;EUR;ES0171996087;salud;IBEX 35;;;Spain;https://www.grifols.com;25000;680650867;1,07847;0,2324;2027-02-25;;;2027-01-02
+I0016;IAG.MC;IAG;accion;es;EUR;ES0177542018;turismo;IBEX 35;;;United Kingdom;https://www.iairgroup.com;54620;4297441964;0,72136;0,103;2027-02-26;;;2027-01-02
+I0017;IBE.MC;Iberdrola;accion;es;EUR;ES0144580Y14;energia;IBEX 35;;;Spain;https://www.iberdrola.com;45363;6638144199;1,12157;0,685;2027-02-24;2027-01-12;;2027-01-02
+I0018;IDR.MC;Indra;accion;es;EUR;ES0118594417;tecnologia;IBEX 35;;;Spain;https://www.indracompany.com;58975;174792197;3,35246;0,3;2027-02-24;;;2027-01-02
+I0019;ITX.MC;Inditex;accion;es;EUR;ES0148396007;consumo;IBEX 35;;;Spain;https://www.inditex.com;66440;3115009379;2,36988;1,75;2027-03-10;;;2027-01-02
+I0020;LOG.MC;Logista;accion;es;EUR;ES0105027009;consumo;IBEX 35;;;Spain;https://www.logista.com;6843;132167688;2,52733;2,11;2027-02-04;;;2027-01-02
+I0021;MAP.MC;Mapfre;accion;es;EUR;ES0124244E34;banca;IBEX 35;;;Spain;https://www.mapfre.com;30846;3069320730;0,42233;0,1906;2027-02-11;;;2027-01-02
+I0022;MRL.MC;Merlin Properties;accion;es;EUR;ES0105025003;inmobiliario;IBEX 35;;;Spain;https://www.merlinproperties.com;295;618288241;0,56637;0,2151;2027-02-25;;;2027-01-02
+I0023;MTS.MC;ArcelorMittal;accion;es;EUR;LU1598757687;industria;IBEX 35;;;Luxembourg;https://corporate.arcelormittal.com;125554;751934967;5,6435;0,5608;2027-02-04;;;2027-01-02
+I0024;NTGY.MC;Naturgy;accion;es;EUR;ES0116870314;energia;IBEX 35;;;Spain;https://www.naturgy.com;6639;926393616;2,18961;1,77;2027-02-18;;;2027-01-02
+I0025;PUIG.MC;Puig;accion;es;EUR;ES0105777017;consumo;IBEX 35;;;Spain;https://www.puig.com;12079;563292064;1,21425;0,4216;2027-02-18;;;2027-01-02
+I0026;RED.MC;Redeia;accion;es;EUR;ES0173093024;energia;IBEX 35;;;Spain;https://www.ree.es;2136;539595894;0,96181;0,8;2027-02-24;2027-01-05;;2027-01-02
+I0027;REP.MC;Repsol;accion;es;EUR;ES0173516115;energia;IBEX 35;;;Spain;https://www.repsol.com;24523;1039383853;4,99707;1,051;2027-02-18;2027-01-12;;2027-01-02
+I0028;ROVI.MC;Rovi;accion;es;EUR;ES0157261019;salud;IBEX 35;;;Spain;https://www.rovi.es;1950;51143125;3,3876;0,9594;2027-02-24;;;2027-01-02
+I0029;SAB.MC;Banco Sabadell;accion;es;EUR;ES0113860A34;banca;IBEX 35;;;Spain;https://www.grupbancsabadell.com;13749;4676102696;0,33331;0,57;2027-02-02;;;2027-01-02
+I0030;SAN.MC;Santander;accion;es;EUR;ES0113900J37;banca;IBEX 35;;;Spain;https://www.santander.com;185821;14405887335;1,24106;0,252;2027-02-03;;;2027-01-02
+I0031;SCYR.MC;Sacyr;accion;es;EUR;ES0182870214;construccion;IBEX 35;;;Spain;https://www.sacyr.com;13979;795131133;0,23356;0,149;2027-02-25;;;2027-01-02
+I0032;SLR.MC;Solaria;accion;es;EUR;ES0165386014;energia;IBEX 35;;;Spain;https://solariaenergia.com;212;131646264;1,77551;0,0;2027-02-25;;;2027-01-02
+I0033;TEF.MC;Telefónica;accion;es;EUR;ES0178430E18;tecnologia;IBEX 35;;;Spain;https://www.telefonica.com;82175;5628253992;0,40258;0,15;2027-02-24;;;2027-01-02
+I0034;TRE.MC;Técnicas Reunidas;accion;es;EUR;ES0178165017;construccion;IBEX 35;;;Spain;https://www.tecnicasreunidas.es;10441;76254668;3,35186;0,0;2027-03-05;2027-01-11;;2027-01-02
+I0035;UNI.MC;Unicaja;accion;es;EUR;ES0180907000;banca;IBEX 35;;;Spain;https://www.unicajabanco.com;7418;2569572138;0,28557;0,2552;2027-02-02;;;2027-01-02
+I0036;VIS.MC;Viscofan;accion;es;EUR;ES0184262212;consumo;Continuo;;;Spain;https://www.viscofan.com;5974;44936905;3,7377;3,233;2027-02-25;;;2027-01-02
+I0037;CAF.MC;CAF;accion;es;EUR;ES0121975009;industria;Continuo;;;Spain;https://www.cafmobility.com;17788;34245978;6,39015;1,521;2027-02-24;;;2027-01-02
+I0038;CIE.MC;CIE Automotive;accion;es;EUR;ES0105630315;industria;Continuo;;;Spain;https://www.cieautomotive.com;25902;118596267;3,1855;0,94;2027-02-22;2027-01-05;;2027-01-02
+I0039;TUB.MC;Tubacex;accion;es;EUR;ES0132945017;industria;Continuo;;;Spain;https://www.tubacex.com;2619;123283129;0,19;0,05;2027-02-26;;;2027-01-02
+I0040;EBRO.MC;Ebro Foods;accion;es;EUR;ES0112501012;consumo;Continuo;;;Spain;https://www.ebrofoods.es;5598;153865389;1,41967;0,69;2027-02-25;2027-03-30;;2027-01-02
+I0041;ANE.MC;Acciona Energía;accion;es;EUR;ES0105563003;energia;Continuo;;;Spain;https://www.acciona-energia.com;2933;324549460;0,66902;0,03002;2027-02-25;;;2027-01-02
+I0042;ALM.MC;Almirall;accion;es;EUR;ES0157097017;salud;Continuo;;;Spain;https://www.almirall.com;2108;217605465;0,51144;0,187;2027-02-22;;;2027-01-02
+I0043;MEL.MC;Meliá Hotels;accion;es;EUR;ES0176252718;turismo;Continuo;;;Spain;https://www.meliahotelsinternational.com;19058;220311009;0,79197;0,1736;2027-02-24;;;2027-01-02
+I0044;VID.MC;Vidrala;accion;es;EUR;ES0183746314;industria;Continuo;;;Spain;https://www.vidrala.com;5318;35766205;6,57324;1,62;2027-02-25;2027-02-11;;2027-01-02
+I0045;PHM.MC;PharmaMar;accion;es;EUR;ES0169501022;salud;Continuo;;;Spain;https://www.pharmamar.com;505;17234084;2,71;1,0;2027-02-25;;;2027-01-02
+I0046;GEST.MC;Gestamp;accion;es;EUR;ES0105223004;industria;Continuo;;;Spain;https://www.gestamp.com;39803;569147133;0,4446;0,0803;2027-02-25;2027-01-12;;2027-01-02
+I0047;ENC.MC;Ence;accion;es;EUR;ES0130625512;industria;Continuo;;;Spain;https://ence.es;1342;242130950;0,03667;0,0;2027-02-23;;;2027-01-02
+I0048;BTC-EUR;Bitcoin;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0049;ETH-EUR;Ethereum;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0050;SOL-EUR;Solana;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0051;XRP-EUR;XRP;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0052;ADA-EUR;Cardano;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0053;BNB-EUR;BNB;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0054;DOGE-EUR;Dogecoin;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0055;LINK-EUR;Chainlink;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0056;TRX-EUR;TRON;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0057;XLM-EUR;Stellar;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0058;LTC-EUR;Litecoin;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0059;BCH-EUR;Bitcoin Cash;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0060;AVAX-EUR;Avalanche;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0061;HBAR-EUR;Hedera;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0062;DOT-EUR;Polkadot;cripto;;EUR;;;Cripto;;;;;;;;;;;;
+I0063;^IBEX;IBEX 35;indice;es;;;;Índice;;;;;;;;;;;;
+I0064;AAPL;Apple;accion;us;USD;US0378331005;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.apple.com;167000;14532180684;10,5729;1,07;2027-01-28;;;2027-01-02
+I0065;MSFT;Microsoft;accion;us;USD;US5949181045;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.microsoft.com;223000;7426194263;24,2758;3,71;2027-01-27;2027-02-18;;2027-01-02
+I0066;NVDA;Nvidia;accion;us;USD;US67066G1040;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.nvidia.com;42000;24000001496;16,6406;0,76;2027-02-24;;;2027-01-02
+I0067;GOOGL;Alphabet;accion;us;USD;US02079K3059;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://abc.xyz;204757;12293999952;15,4664;0,87;2027-02-03;;;2027-01-02
+I0068;META;Meta;accion;us;USD;US30303M1027;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.meta.com;66775;2556241220;35,558;2,1;2027-01-27;;;2027-01-02
+I0069;AVGO;Broadcom;accion;us;USD;US11135F1012;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.broadcom.com;31000;4783976548;30,7844;2,67;2027-03-03;;;2027-01-02
+I0070;ORCL;Oracle;accion;us;USD;US68389X1054;tecnologia;;;;United States;https://www.oracle.com;141000;3139447073;10,8684;2,0;2027-03-11;2027-01-08;;2027-01-02
+I0071;NFLX;Netflix;accion;us;USD;US64110L1061;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.netflix.com;16000;4106326073;3,7584;0,0;2027-01-21;;;2027-01-02
+I0072;AMD;AMD;accion;us;USD;US0079031078;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.amd.com;31000;1655065539;17,6406;0,0;2027-02-02;;;2027-01-02
+I0073;CRM;Salesforce;accion;us;USD;US79466L3024;tecnologia;;;;United States;https://www.salesforce.com;83334;795999985;16,1033;1,76;2027-02-24;;;2027-01-02
+I0074;ADBE;Adobe;accion;us;USD;US00724F1012;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.adobe.com;;389199975;30,7973;0,0;2027-03-11;;;2027-01-02
+I0075;CSCO;Cisco;accion;us;USD;US17275R1023;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.cisco.com;82400;3942448093;6,04935;1,26;2027-02-10;2027-01-04;;2027-01-02
+I0076;INTC;Intel;accion;us;USD;US4581401001;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.intel.com;81100;5314999700;1,79401;0,0;2027-01-28;;;2027-01-02
+I0077;QCOM;Qualcomm;accion;us;USD;US7475251036;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.qualcomm.com;57000;1070000036;12,2045;3,65;2027-02-03;;;2027-01-02
+I0078;TXN;Texas Instruments;accion;us;USD;US8825081040;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.ti.com;33000;913770260;11,7196;5,78;2027-01-26;;;2027-01-02
+I0079;IBM;IBM;accion;us;USD;US4592001014;tecnologia;;;;United States;https://www.ibm.com;264300;945120857;13,2588;6,75;2027-01-27;;;2027-01-02
+I0080;PLTR;Palantir;accion;us;USD;US69608A1088;tecnologia;S&P 500 y Nasdaq 100;;;United States;https://www.palantir.com;4634;2409497466;2,56615;0,0;2027-02-01;;;2027-01-02
+I0081;AMZN;Amazon;accion;us;USD;US0231351067;consumo;S&P 500 y Nasdaq 100;;;United States;https://www.amazon.com;1638000;10813137100;10,9314;0,0;2027-02-04;;;2027-01-02
+I0082;TSLA;Tesla;accion;us;USD;US88160R1014;consumo;S&P 500 y Nasdaq 100;;;United States;https://www.tesla.com;134785;3952757989;2,16499;0,0;2027-01-27;;;2027-01-02
+I0083;WMT;Walmart;accion;us;USD;US9311421039;consumo;S&P 500 y Nasdaq 100;;;United States;https://www.stock.walmart.com;2100000;7918470044;3,22715;0,992;2027-02-18;;;2027-01-02
+I0084;PG;Procter & Gamble;accion;us;USD;US7427181091;consumo;;;;United States;https://www.pginvestor.com;104000;2317783160;7,43927;4,324;2027-01-22;;;2027-01-02
+I0085;HD;Home Depot;accion;us;USD;US4370761029;consumo;;;;United States;https://www.homedepot.com;470000;997852189;15,665;9,32;2027-02-23;;;2027-01-02
+I0086;COST;Costco;accion;us;USD;US22160K1051;consumo;S&P 500 y Nasdaq 100;;;United States;https://www.costco.com;355000;443773256;25,0643;35,71;2027-03-04;;;2027-01-02
+I0087;KO;Coca-Cola;accion;us;USD;US1912161007;consumo;;;;United States;https://www.coca-colacompany.com;65900;4301902107;3,52574;2,12;2027-02-09;;;2027-01-02
+I0088;PEP;PepsiCo;accion;us;USD;US7134481081;consumo;S&P 500 y Nasdaq 100;;;United States;https://www.pepsico.com;306000;1362741024;8,55309;5,863;2027-02-10;;;2027-01-02
+I0089;MCD;McDonald’s;accion;us;USD;US5801351017;consumo;;;;United States;https://www.mcdonalds.com;150000;705784734;13,6238;7,51;2027-02-11;;;2027-01-02
+I0090;NKE;Nike;accion;us;USD;US6541061031;consumo;;;;United States;https://www.nike.com;73000;1487886394;1,23843;1,64;2027-03-30;;;2027-01-02
+I0091;SBUX;Starbucks;accion;us;USD;US8552441094;consumo;S&P 500 y Nasdaq 100;;;United States;https://www.starbucks.com;306000;1140099960;3,72524;2,49;2027-01-27;2027-02-12;;2027-01-02
+I0092;DIS;Disney;accion;us;USD;US2546871060;consumo;;;;United States;https://thewaltdisneycompany.com;180180;1708029662;8,59825;1,75;2027-02-01;2027-06-11;;2027-01-02
+I0093;BRK-B;Berkshire Hathaway;accion;us;USD;US0846707026;banca;;;;United States;https://www.berkshirehathaway.com;387800;2124519233;22,8166;0,0;2027-03-01;;;2027-01-02
+I0094;JPM;JPMorgan;accion;us;USD;US46625H1005;banca;;;;United States;https://www.jpmorganchase.com;322964;2655609568;25,6014;6,15;2027-01-14;2027-01-06;;2027-01-02
+I0095;V;Visa;accion;us;USD;US92826C8394;banca;;;;United States;https://corporate.visa.com;34800;1864299079;17,1326;2,79;2027-01-26;;;2027-01-02
+I0096;MA;Mastercard;accion;us;USD;US57636Q1040;banca;;;;United States;https://www.mastercard.com;39800;871176092;23,1832;3,48;2027-01-28;2027-01-08;;2027-01-02
+I0097;BAC;Bank of America;accion;us;USD;US0605051046;banca;;;;United States;https://www.bankofamerica.com;210000;6900209176;5,15118;1,2;2027-01-15;;;2027-01-02
+I0098;WFC;Wells Fargo;accion;us;USD;US9497461015;banca;;;;United States;https://www.wellsfargo.com;194369;3001850202;7,99897;1,9;2027-01-14;;;2027-01-02
+I0099;GS;Goldman Sachs;accion;us;USD;US38141G1040;banca;;;;United States;https://www.goldmansachs.com;47500;288434603;74,1803;19,0;2027-01-19;;;2027-01-02
+I0100;MS;Morgan Stanley;accion;us;USD;US6174464486;banca;;;;United States;https://www.morganstanley.com;84000;1563043823;13,5888;4,3;2027-01-14;;;2027-01-02
+I0101;C;Citigroup;accion;us;USD;US1729674242;banca;;;;United States;https://www.citigroup.com;217000;1655204428;13,1362;2,54;2027-01-14;;;2027-01-02
+I0102;AXP;American Express;accion;us;USD;US0258161092;banca;;;;United States;https://www.americanexpress.com;76800;670552008;20,211;2,85;2027-01-29;2027-01-08;;2027-01-02
+I0103;BLK;BlackRock;accion;us;USD;US09290D1019;banca;;;;United States;https://www.blackrock.com;26000;154423416;64,2509;22,92;2027-01-14;;;2027-01-02
+I0104;LLY;Eli Lilly;accion;us;USD;US5324571083;salud;;;;United States;https://www.lilly.com;50000;890745051;50,8896;6,92;2027-02-03;2027-02-12;;2027-01-02
+I0105;UNH;UnitedHealth;accion;us;USD;US91324P1021;salud;;;;United States;https://www.unitedhealthgroup.com;390000;896022568;23,6342;9,17;2027-01-15;;;2027-01-02
+I0106;JNJ;Johnson & Johnson;accion;us;USD;US4781601046;salud;;;;United States;https://www.jnj.com;138200;2407310189;11,2451;5,32;2027-01-26;;;2027-01-02
+I0107;ABBV;AbbVie;accion;us;USD;US00287Y1091;salud;;;;United States;https://www.abbvie.com;57000;1767616221;16,2347;6,92;2027-02-03;2027-01-15;;2027-01-02
+I0108;MRK;Merck & Co;accion;us;USD;US58933Y1055;salud;;;;United States;https://www.merck.com;73000;2465245708;8,86715;3,43;2027-02-02;;;2027-01-02
+I0109;PFE;Pfizer;accion;us;USD;US7170811035;salud;;;;United States;https://www.pfizer.com;75000;5699854017;2,87929;1,72;2027-02-02;2027-01-22;;2027-01-02
+I0110;TMO;Thermo Fisher;accion;us;USD;US8835561023;salud;;;;United States;https://www.thermofisher.com;125000;370515872;27,7831;1,88;2027-01-28;;;2027-01-02
+I0111;ABT;Abbott;accion;us;USD;US0028241000;salud;;;;United States;https://www.abbott.com;122000;1731941604;5,93141;2,52;2027-01-28;2027-01-15;;2027-01-02
+I0112;XOM;ExxonMobil;accion;us;USD;US30233Q1085;energia;;;;United States;https://corporate.exxonmobil.com;57900;4079222336;12,1765;4,16;2027-01-29;;;2027-01-02
+I0113;CVX;Chevron;accion;us;USD;US1667641005;energia;;;;United States;https://www.chevron.com;43039;1951253569;16,2529;7,12;2027-01-29;;;2027-01-02
+I0114;COP;ConocoPhillips;accion;us;USD;US20825C1045;energia;;;;United States;https://www.conocophillips.com;9600;1182335108;11,0715;3,45;2027-02-04;;;2027-01-02
+I0115;NEE;NextEra Energy;accion;us;USD;US65339F1012;energia;;;;United States;https://www.nexteraenergy.com;17400;2097306179;4,36932;2,492;2027-01-27;;;2027-01-02
+I0116;CAT;Caterpillar;accion;us;USD;US1491231015;industria;;;;United States;https://www.caterpillar.com;118000;457594177;32,1899;6,28;2027-02-02;2027-01-22;;2027-01-02
+I0117;DE;Deere;accion;us;USD;US2441991054;industria;;;;United States;https://www.deere.com;75000;269615409;26,34;6,56;2027-02-11;;;2027-01-02
+I0118;GE;GE Aerospace;accion;us;USD;US3696043013;industria;;;;United States;https://www.geaerospace.com;57000;1033351893;9,34434;1,88;2027-01-21;;;2027-01-02
+I0119;HON;Honeywell;accion;us;USD;US4385162056;industria;S&P 500 y Nasdaq 100;;;United States;https://www.honeywell.com;101000;317358520;9,87451;3,896;2027-01-28;;;2027-01-02
+I0120;BA;Boeing;accion;us;USD;US0970231058;industria;;;;United States;https://www.boeing.com;182000;792449910;2,06962;0,0;2027-01-26;;;2027-01-02
+I0121;RTX;RTX;accion;us;USD;US75513E1010;industria;;;;United States;https://www.rtx.com;180000;1349440554;8,08272;2,87;2027-01-26;;;2027-01-02
+I0122;LMT;Lockheed Martin;accion;us;USD;US5398301094;industria;;;;United States;https://www.lockheedmartin.com;123000;231004630;33,4262;13,95;2027-01-26;;;2027-01-02
+I0123;UPS;UPS;accion;us;USD;US9113121068;turismo;;;;United States;https://www.ups.com;460000;851469369;8,08043;6,56;2027-01-26;;;2027-01-02
+I0124;UNP;Union Pacific;accion;us;USD;US9078181081;turismo;;;;United States;https://www.up.com;28658;594250409;14,4737;5,6;2027-01-28;;;2027-01-02
+I0125;UBER;Uber;accion;us;USD;US90353T1007;turismo;;;;United States;https://www.uber.com;37300;2041898034;4,40352;0,0;2027-02-03;;;2027-01-02
+I0126;ADS.DE;Adidas;accion;de;EUR;DE000A1EWWW0;consumo;;;;Germany;https://company.adidas.com;48487;169062883;11,7363;2,8;2027-03-03;;;2027-01-02
+I0127;BEI.DE;Beiersdorf;accion;de;EUR;DE0005200000;consumo;;;;Germany;https://www.beiersdorf.com;22326;210923758;3,96548;1,0;2027-03-01;;;2027-01-02
+I0128;HEN3.DE;Henkel;accion;de;EUR;DE0006048432;consumo;;;;Germany;https://www.henkel.com;47800;404850927;5,95769;2,07;2027-03-08;;;2027-01-02
+I0129;ZAL.DE;Zalando;accion;de;EUR;DE000ZAL1111;consumo;;;;Germany;https://corporate.zalando.com;17349;244226551;1,97723;0,0;2027-03-11;;;2027-01-02
+I0130;AIR.DE;Airbus;accion;de;EUR;NL0000235190;industria;;;;Netherlands;https://www.airbus.com;171027;789141189;4,79;3,2;2027-02-18;;;2027-01-02
+I0131;BAS.DE;BASF;accion;de;EUR;DE000BASF111;industria;;;;Germany;https://www.basf.com;93032;884325272;3,17518;2,25;2027-02-26;;;2027-01-02
+I0132;BMW.DE;BMW;accion;de;EUR;DE0005190003;industria;;;;Germany;https://www.bmwgroup.com;154540;546502239;7,6743;4,4;2027-03-11;;;2027-01-02
+I0133;BNR.DE;Brenntag;accion;de;EUR;DE000A1DAHH0;industria;;;;Germany;https://www.brenntag.com;17300;144385375;4,04521;1,9;2027-03-10;;;2027-01-02
+I0134;CON.DE;Continental;accion;de;EUR;DE0005439004;industria;;;;Germany;https://www.continental.com;75985;200005993;6,76877;2,7;2027-03-02;;;2027-01-02
+I0135;DTG.DE;Daimler Truck;accion;de;EUR;DE000DTR0CK8;industria;;;;Germany;https://www.daimlertruck.com;100497;757334332;4,76562;1,9;2027-03-11;;;2027-01-02
+I0136;G1A.DE;GEA;accion;de;EUR;DE0006602006;industria;;;;Germany;https://www.gea.com;20007;162712775;3,83308;1,3;2027-03-08;;;2027-01-02
+I0137;MBG.DE;Mercedes-Benz;accion;de;EUR;DE0007100000;industria;;;;Germany;https://group.mercedes-benz.com;152528;949232396;5,60729;3,5;2027-02-18;;;2027-01-02
+I0138;MTX.DE;MTU Aero Engines;accion;de;EUR;DE000A0D9PT0;industria;;;;Germany;https://www.mtu.de;13674;53870615;20,7548;3,6;2027-02-24;;;2027-01-02
+I0139;PAH3.DE;Porsche SE;accion;de;EUR;DE000PAH0038;industria;;;;Germany;https://www.porsche-se.com;49;306249969;12,2506;1,51;2027-03-25;;;2027-01-02
+I0140;RHM.DE;Rheinmetall;accion;de;EUR;DE0007030009;industria;;;;Germany;https://www.rheinmetall.com;30845;46668063;46,2407;11,5;2027-03-10;;;2027-01-02
+I0141;SIE.DE;Siemens;accion;de;EUR;DE0007236101;industria;;;;Germany;https://www.siemens.com;304004;764214768;13,178;5,35;2027-02-11;2027-02-12;;2027-01-02
+I0142;ENR.DE;Siemens Energy;accion;de;EUR;DE000ENER6Y0;industria;;;;Germany;https://www.omterra.com;103957;840133498;9,02802;0,7;2027-02-11;;;2027-01-02
+I0143;SY1.DE;Symrise;accion;de;EUR;DE000SYM9999;industria;;;;Germany;https://www.symrise.com;12936;132317035;4,45711;1,25;2027-03-04;;;2027-01-02
+I0144;VOW3.DE;Volkswagen;accion;de;EUR;DE0007664039;industria;;;;Germany;https://www.volkswagen-group.com;592430;501295250;16,7586;5,26;2027-03-09;;;2027-01-02
+I0145;HEI.DE;Heidelberg Materials;accion;de;EUR;DE0006047004;construccion;;;;Germany;https://www.heidelbergmaterials.de;50603;175801897;14,5312;3,6;2027-02-25;;;2027-01-02
+I0146;ALV.DE;Allianz;accion;de;EUR;DE0008404005;banca;;;;Germany;https://www.allianz.com;138378;373038316;33,4006;17,1;2027-02-24;;;2027-01-02
+I0147;CBK.DE;Commerzbank;accion;de;EUR;DE000CBK1001;banca;;;;Germany;https://www.commerzbank.de;40390;1080847087;3,86315;1,1;2027-02-11;;;2027-01-02
+I0148;DBK.DE;Deutsche Bank;accion;de;EUR;DE0005140008;banca;;;;Germany;https://www.db.com;89868;1818360938;3,96501;1,0;2027-01-28;;;2027-01-02
+I0149;DB1.DE;Deutsche Börse;accion;de;EUR;DE0005810055;banca;;;;Germany;https://deutsche-boerse.com;15433;178187662;13,8971;4,2;2027-02-10;;;2027-01-02
+I0150;HNR1.DE;Hannover Re;accion;de;EUR;DE0008402215;banca;;;;Germany;https://www.hannover-re.com;3732;120597134;24,4367;12,5;2027-03-11;;;2027-01-02
+I0151;MUV2.DE;Munich Re;accion;de;EUR;DE0008430026;banca;;;;Germany;https://www.munichre.com;44564;125814470;52,3606;24,0;2027-02-25;;;2027-01-02
+I0152;BAYN.DE;Bayer;accion;de;EUR;DE000BAY0017;salud;;;;Germany;https://www.bayer.com;87775;982424130;4,87924;0,11;2027-02-24;;;2027-01-02
+I0153;FRE.DE;Fresenius;accion;de;EUR;DE0005785604;salud;;;;Germany;https://www.fresenius.com;179493;563237265;3,7546;1,05;2027-02-24;;;2027-01-02
+I0154;FME.DE;Fresenius Medical Care;accion;de;EUR;DE0005785802;salud;;;;Germany;https://www.freseniusmedicalcare.com;106291;259509346;3,70821;1,49;2027-02-23;;;2027-01-02
+I0155;MRK.DE;Merck KGaA;accion;de;EUR;DE0006599905;salud;;;;Germany;https://www.merckgroup.com;61949;434777883;9,1038;2,2;2027-03-04;;;2027-01-02
+I0156;QIA.DE;Qiagen;accion;de;EUR;NL0015002SN0;salud;;;;Netherlands;https://www.qiagen.com;5400;206496516;2,33275;2,618;2027-02-03;;;2027-01-02
+I0157;SHL.DE;Siemens Healthineers;accion;de;EUR;DE000SHL1006;salud;;;;Germany;https://www.siemens-healthineers.com;71629;1116738977;2,61185;1,0;2027-02-04;2027-02-19;;2027-01-02
+I0158;DHL.DE;DHL;accion;de;EUR;DE0005552004;turismo;;;;Germany;https://group.dhl.com;583977;1119243247;3,9783;1,9;2027-03-05;;;2027-01-02
+I0159;DTE.DE;Deutsche Telekom;accion;de;EUR;DE0005557508;tecnologia;;;;Germany;https://www.telekom.com;189348;4782610653;2,55159;1,0;2027-02-25;;;2027-01-02
+I0160;IFX.DE;Infineon;accion;de;EUR;DE0006231004;tecnologia;;;;Germany;https://www.infineon.com;57388;1300655365;3,88237;0,35;2027-02-03;;;2027-01-02
+I0161;SAP.DE;SAP;accion;de;EUR;DE0007164600;tecnologia;;;;Germany;https://www.sap.com;113076;1154204277;8,45648;2,5;2027-01-28;;;2027-01-02
+I0162;G24.DE;Scout24;accion;de;EUR;DE000A12DM80;tecnologia;;;;Germany;https://www.scout24.com;921;66540225;4,77113;1,5;2027-03-25;;;2027-01-02
+I0163;EOAN.DE;E.ON;accion;de;EUR;DE000ENAG999;energia;;;;Germany;https://www.eon.com;78996;2614284625;1,24264;0,57;2027-02-24;;;2027-01-02
+I0164;RWE.DE;RWE;accion;de;EUR;DE0007037129;energia;;;;Germany;https://www.rwe.com;19558;779985126;3,42978;1,2;2027-03-04;;;2027-01-02
+I0165;VNA.DE;Vonovia;accion;de;EUR;DE000A1ML7J1;inmobiliario;;;;Germany;https://www.vonovia.com;13162;848458880;1,76069;1,25;2027-03-05;;;2027-01-02
+I0166;AZN.L;AstraZeneca;accion;uk;GBP;GB0009895292;salud;;;;United Kingdom;https://www.astrazeneca.com;96100;1550924627;8,43004;2,39;2027-02-09;;;2027-01-02
+I0167;GSK.L;GSK;accion;uk;GBP;GB00BN7SWP63;salud;;;;United Kingdom;https://www.gsk.com;66841;4030952743;1,87437;0,69;2027-02-03;;;2027-01-02
+I0168;HLN.L;Haleon;accion;uk;GBP;GB00BMX86B70;salud;;;;United Kingdom;https://www.haleon.com;24535;8737416731;0,22245;0,073;2027-02-25;;;2027-01-02
+I0169;SHEL.L;Shell;accion;uk;GBP;GB00BP6MXD84;energia;;;;United Kingdom;https://www.shell.com;84000;5588716428;4,44974;1,16;2027-02-04;;;2027-01-02
+I0170;BP.L;BP;accion;uk;GBP;GB0007980591;energia;;;;United Kingdom;https://www.bp.com;93700;15454276923;0,733579;0,2548;2027-02-09;;;2027-01-02
+I0171;NG.L;National Grid;accion;uk;GBP;GB00BDR05C01;energia;;;;United Kingdom;https://www.nationalgrid.com;33026;5026982618;0,98346;0,4911;2027-05-13;;;2027-01-02
+I0172;SSE.L;SSE;accion;uk;GBP;GB0007908733;energia;;;;United Kingdom;https://www.sse.com;15197;1212368317;2,12648;0,702;2027-05-26;;;2027-01-02
+I0173;HSBA.L;HSBC;accion;uk;GBP;GB0005405286;banca;;;;United Kingdom;https://www.hsbc.com;204330;17059631089;1,39395;0,5586;2027-02-23;;;2027-01-02
+I0174;LSEG.L;LSEG;accion;uk;GBP;GB00B0SWJX34;banca;;;;United Kingdom;https://www.lseg.com;28516;475309078;5,50607;1,58;2027-02-25;;;2027-01-02
+I0175;BARC.L;Barclays;accion;uk;GBP;GB0031348658;banca;;;;United Kingdom;https://home.barclays;93000;13196915031;0,62436;0,115;2027-02-09;;;2027-01-02
+I0176;LLOY.L;Lloyds;accion;uk;GBP;GB0008706128;banca;;;;United Kingdom;https://www.lloydsbankinggroup.com;60061;56688726560;0,11242;0,0401;2027-02-04;;;2027-01-02
+I0177;NWG.L;NatWest;accion;uk;GBP;GB00BM8PJY71;banca;;;;United Kingdom;https://www.natwestgroup.com;59500;7907602023;0,79768;0,35;2027-02-12;;;2027-01-02
+I0178;PRU.L;Prudential;accion;uk;GBP;GB0007099541;banca;;;;Hong Kong;https://www.prudentialplc.com;15338;2429410737;1,02693;0,2067;2027-03-17;;;2027-01-02
+I0179;STAN.L;Standard Chartered;accion;uk;GBP;GB0004082847;banca;;;;United Kingdom;https://www.sc.com;81514;2154374137;2,08976;0,5474;2027-02-19;;;2027-01-02
+I0180;AV.L;Aviva;accion;uk;GBP;GB00BPQY8M80;banca;;;;United Kingdom;https://www.aviva.com;39359;2991050989;0,69747;0,402;2027-02-26;;;2027-01-02
+I0181;LGEN.L;Legal & General;accion;uk;GBP;GB0005603997;banca;;;;United Kingdom;https://group.legalandgeneral.com;10500;5275483141;0,24839;0,2191;2027-03-08;;;2027-01-02
+I0182;III.L;3i;accion;uk;GBP;GB00B1YW4409;banca;;;;United Kingdom;https://www.3i.com;223;1007065653;6,07666;0,9025;2027-05-13;;;2027-01-02
+I0183;ULVR.L;Unilever;accion;uk;GBP;GB00BVZK7T90;consumo;;;;United Kingdom;https://www.unilever.com;93731;2153367784;2,93115;1,599;2027-02-11;;;2027-01-02
+I0184;DGE.L;Diageo;accion;uk;GBP;GB0002374006;consumo;;;;United Kingdom;https://www.diageo.com;27972;2224637859;1,31179;0,3853;2027-02-10;;;2027-01-02
+I0185;BATS.L;British American Tobacco;accion;uk;GBP;GB0002875804;consumo;;;;United Kingdom;https://www.bat.com;47797;2144442231;3,86599;2,45;2027-02-11;;;2027-01-02
+I0186;CPG.L;Compass;accion;uk;USD;GB00BD6K4575;consumo;;;;United Kingdom;https://www.compass-group.com;600000;1701734877;1,78777;0,6434;2027-05-12;2027-01-07;;2027-01-02
+I0187;TSCO.L;Tesco;accion;uk;GBP;GB00BLGZ9862;consumo;;;;United Kingdom;https://www.tescoplc.com;340000;6158796008;0,34456;0,1475;2027-04-15;;;2027-01-02
+I0188;IMB.L;Imperial Brands;accion;uk;GBP;GB0004544929;consumo;;;;United Kingdom;https://www.imperialbrandsplc.com;25300;745027882;3,96182;1,651;2027-05-12;2027-02-18;;2027-01-02
+I0189;RKT.L;Reckitt;accion;uk;GBP;GB00BSZBP530;consumo;;;;United Kingdom;https://www.reckitt.com;36200;632534796;3,54224;4,612;2027-02-25;;;2027-01-02
+I0190;NXT.L;Next;accion;uk;GBP;GB0032089863;consumo;;;;United Kingdom;https://www.nextplc.co.uk;31589;114152054;8,82963;6,39;2027-03-25;;;2027-01-02
+I0191;ABF.L;Associated British Foods;accion;uk;GBP;GB0006731235;consumo;;;;United Kingdom;https://www.abf.co.uk;140000;699557251;1,63354;0,63;2027-04-20;;;2027-01-02
+I0192;JD.L;JD Sports;accion;uk;GBP;GB00BM8Q5M07;consumo;;;;United Kingdom;https://www.jdplc.com;96084;4666825305;0,1092;0,0127;2027-04-21;;;2027-01-02
+I0193;KGF.L;Kingfisher;accion;uk;GBP;GB0033195214;consumo;;;;United Kingdom;https://www.kingfisher.com;69720;1621023630;0,29039;0,124;2027-03-23;;;2027-01-02
+I0194;MKS.L;Marks & Spencer;accion;uk;GBP;GB0031274896;consumo;;;;United Kingdom;https://corporate.marksandspencer.com;51405;2069107049;0,36281;0,044;2027-05-19;;;2027-01-02
+I0195;RIO.L;Rio Tinto;accion;uk;GBP;GB0007188757;industria;;;;United Kingdom;https://www.riotinto.com;56890;1626497710;5,55449;3,484;2027-02-18;;;2027-01-02
+I0196;RR.L;Rolls-Royce;accion;uk;GBP;GB00B63H8491;industria;;;;United Kingdom;https://www.rolls-royce.com;43162;8136516105;0,51249;0,11;2027-02-25;;;2027-01-02
+I0197;BA.L;BAE Systems;accion;uk;GBP;GB0002634946;industria;;;;United Kingdom;https://www.baesystems.com;112400;2920144425;0,9539;0,378;2027-02-19;;;2027-01-02
+I0198;GLEN.L;Glencore;accion;uk;GBP;JE00B4T3BW64;industria;;;;Switzerland;https://www.glencore.com;140000;11669539590;0,449739;0,1256;2027-02-24;;;2027-01-02
+I0199;AAL.L;Anglo American;accion;uk;GBP;GB00BTK05J60;industria;;;;United Kingdom;https://www.angloamerican.com;26400;1071487962;1,70529;0,2881;2027-02-25;;;2027-01-02
+I0200;ANTO.L;Antofagasta;accion;uk;GBP;GB0000456144;industria;;;;United Kingdom;https://www.antofagasta.co.uk;8457;985856648;1,41309;0,5932;2027-02-16;;;2027-01-02
+I0201;REL.L;RELX;accion;uk;GBP;GB00B2B0DG97;tecnologia;;;;United Kingdom;https://www.relx.com;37000;1732359602;1,56493;0,689;2027-02-11;;;2027-01-02
+I0202;EXPN.L;Experian;accion;uk;GBP;GB00B19NLV48;tecnologia;;;;Ireland;https://www.experianplc.com;25400;873365126;1,69561;0,5182;2027-05-19;2027-01-07;;2027-01-02
+I0203;VOD.L;Vodafone;accion;uk;GBP;GB00BH4HKS39;tecnologia;;;;United Kingdom;https://www.vodafone.com;91128;23170676658;0,103911;0,03882;2027-05-18;;;2027-01-02
+I0204;BT-A.L;BT Group;accion;uk;GBP;GB0030913577;tecnologia;;;;United Kingdom;https://www.bt.com;77200;9853621024;0,18925;0,0837;2027-05-20;;;2027-01-02
+I0205;SGE.L;Sage;accion;uk;GBP;GB00B8C3BL03;tecnologia;;;;United Kingdom;https://www.sage.com;11511;905848402;0,66026;0,2245;2027-05-13;2027-01-07;;2027-01-02
+I0206;IHG.L;IHG;accion;uk;USD;GB00BHJYC057;turismo;;;;United Kingdom;https://www.ihgplc.com;13049;144558262;6,47833;1,785;2027-02-23;;;2027-01-02
+I0207;EZJ.L;easyJet;accion;uk;GBP;GB00B7KR2P84;turismo;;;;United Kingdom;https://www.easyjet.com;19419;738810401;0,56123;0,132;2027-05-20;;;2027-01-02
+I0208;^GSPC;S&P 500;indice;us;;;;Índice;;;;;;;;;;;;
+I0209;^FTSE;FTSE 100;indice;uk;;;;Índice;;;;;;;;;;;;
+I0210;^GDAXI;DAX;indice;de;;;;Índice;;;;;;;;;;;;
+I0211;0P0001CLDK.F;Fidelity MSCI World;fondo;;EUR;IE00BYX5NX33;;mundo;MSCI World;0,12;;;;;;;;;;2027-01-02
+I0212;0P0001AINF.F;iShares Developed World;fondo;;EUR;IE00BD0NCM55;;mundo;MSCI World;0,12;;;;;;;;;;2027-01-02
+I0213;0P00000WLG.F;Vanguard Global Stock;fondo;;EUR;IE00B03HD191;;mundo;MSCI World;0,18;;;;;;;;;;2027-01-02
+I0214;0P00012PP6.F;Amundi MSCI World;fondo;;EUR;LU0996182563;;mundo;MSCI World;0,30;;;;;;;;;;2027-01-02
+I0215;0P0001CJGK.F;Fidelity Emerging Markets;fondo;;EUR;IE00BYX5M476;;emergentes;MSCI Emerging Markets;0,20;;;;;;;;;;2027-01-02
+I0216;0P00012I6A.F;Vanguard Emerging Markets;fondo;;EUR;IE0031786696;;emergentes;MSCI Emerging Markets;0,23;;;;;;;;;;2027-01-02
+I0217;0P00012TNM.F;Amundi Emerging Markets;fondo;;EUR;LU0996177134;;emergentes;MSCI Emerging Markets;0,45;;;;;;;;;;2027-01-02
+I0218;0P0001CLDM.F;Fidelity S&P 500;fondo;;EUR;IE00BYX5MX67;;eeuu;S&P 500;0,06;;;;;;;;;;2027-01-02
+I0219;0P00000SUJ.F;Vanguard U.S. 500;fondo;;EUR;IE0032126645;;eeuu;S&P 500;0,10;;;;;;;;;;2027-01-02
+I0220;0P00000RN9.F;Vanguard European Stock;fondo;;EUR;IE0007987708;;europa;MSCI Europe;0,12;;;;;;;;;;2027-01-02
+I0221;0P0000XR9M.F;Vanguard Global Small-Cap;fondo;;EUR;IE00B42W4L06;;pequenas;MSCI World Small Cap;0,29;;;;;;;;;;2027-01-02
+I0222;0P00012I69.F;Vanguard Global Bond;fondo;;EUR;IE00B18GC888;;bonos;Bloomberg Global Aggregate (EUR);0,15;;;;;;;;;;2027-01-02
+I0223;0P00000F24.F;AXA Trésor Court Terme;fondo;;EUR;FR0000447823;;monetario;€STR;0,06;;;;;;;;;;2027-01-02
+I0224;0P00000G4K.F;Groupama Entreprises;fondo;;EUR;FR0010213355;;monetario;€STR;0,12;;;;;;;;;;2027-01-02
+I0225;0P00000LRT.F;Groupama Trésorerie;fondo;;EUR;FR0000989626;;monetario;€STR;0,15;;;;;;;;;;2027-01-02
+I0226;IWDA.AS;iShares Core MSCI World;etf;;EUR;IE00B4L5Y983;;mundo;MSCI World;0,20;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0227;VWCE.DE;Vanguard FTSE All-World;etf;;EUR;IE00BK5BQT80;;mundo;FTSE All-World;;;;;;;;;;Vanguard Group (Ireland) Limited;2027-01-02
+I0228;IS3N.DE;iShares Core MSCI EM IMI;etf;;EUR;IE00BKM4GZ66;;emergentes;MSCI EM IMI;0,18;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0229;CSPX.AS;iShares Core S&P 500;etf;;EUR;IE00B5BMR087;;eeuu;S&P 500;0,07;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0230;SXRV.DE;iShares Nasdaq 100;etf;;EUR;IE00B53SZB19;;eeuu;Nasdaq 100;0,30;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0231;EUNK.DE;iShares Core MSCI Europe;etf;;EUR;IE00B4K48X80;;europa;MSCI Europe;0,20;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0232;SXRT.DE;iShares Euro Stoxx 50;etf;;EUR;IE00B53L3W79;;europa;Euro Stoxx 50;0,10;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0233;LYXIB.MC;Amundi IBEX 35;etf;;EUR;FR0010251744;;europa;IBEX 35;0,30;;;;;;;;;Amundi Asset Management;2027-01-02
+I0234;EXS1.DE;iShares Core DAX;etf;;EUR;DE0005933931;;europa;DAX;0,16;;;;;;;;;BlackRock Asset Management Deutschland AG - ETF;2027-01-02
+I0235;IUSN.DE;iShares MSCI World Small Cap;etf;;EUR;IE00BF4RFH31;;pequenas;MSCI World Small Cap;0,35;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0236;EUNA.DE;iShares Global Aggregate Bond;etf;;EUR;IE00BDBRDM35;;bonos;Bloomberg Global Aggregate (EUR);0,10;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0237;IBCI.DE;iShares Euro Inflation Linked;etf;;EUR;IE00B0M62X26;;bonos;Bonos ligados a la inflación;0,09;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0238;XEON.DE;Xtrackers EUR Overnight;etf;;EUR;LU0290358497;;monetario;€STR;0,10;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0239;PPFB.DE;iShares Physical Gold;etf;;EUR;IE00B4ND3602;;metales;Oro;0,12;;;;;;;;;;2027-01-02
+I0240;8PSG.DE;Invesco Physical Gold;etf;;EUR;IE00B579F325;;metales;Oro;0,12;;;;;;;;;;2027-01-02
+I0241;PHAG.MI;WisdomTree Physical Silver;etf;;EUR;JE00B1VS3333;;metales;Plata;0,49;;;;;;;;;WisdomTree Metal Securities Limited;2027-01-02
+I0242;PHPT.MI;WisdomTree Physical Platinum;etf;;EUR;JE00B1VS2W53;;metales;Platino;0,49;;;;;;;;;WisdomTree Metal Securities Limited;2027-01-02
+I0243;COPA.MI;WisdomTree Copper;etf;;EUR;GB00B15KXQ89;;materias;Cobre;;;;;;;;;;WisdomTree Commodity Securities Limited;2027-01-02
+I0244;BRNT.MI;WisdomTree Brent Crude Oil;etf;;EUR;JE00B78CGV99;;materias;Petróleo Brent;0,54;;;;;;;;;WisdomTree Commodity Securities Limited;2027-01-02
+I0245;AIGA.MI;WisdomTree Agriculture;etf;;EUR;GB00B15KYH63;;materias;Agricultura;0,54;;;;;;;;;WisdomTree Commodity Securities Limited;2027-01-02
+I0246;CMOD.MI;Invesco Bloomberg Commodity;etf;;EUR;IE00BD6FTQ80;;materias;Bloomberg Commodity;0,19;;;;;;;;;Invesco Investment Management Limited;2027-01-02
+I0247;0P0000SCKI.F;Vanguard ESG Developed World All Cap;fondo;;EUR;IE00B5456744;;mundo;FTSE Developed All Cap Choice;0,20;;;;;;;;;;2027-01-02
+I0248;0P00006TV8.F;Vanguard U.S. 500 cubierto a euros;fondo;;EUR;IE00B1G3DH73;;eeuu;S&P 500 (EUR);;;;;;;;;;;2027-01-02
+I0249;0P0001MRGY.F;MyInvestor S&P 500 Equiponderado;fondo;;EUR;ES0165242001;;eeuu;S&P 500 Equal Weight;0,42;;;;;;;;;;2027-01-02
+I0250;0P0001MRGW.F;MyInvestor Nasdaq 100;fondo;;EUR;ES0165265002;;eeuu;Nasdaq 100;;;;;;;;;;;2027-01-02
+I0251;0P0001CJGN.F;Fidelity MSCI Europe;fondo;;EUR;IE00BYX5MD61;;europa;MSCI Europe;0,10;;;;;;;;;;2027-01-02
+I0252;0P00000MO4.F;Vanguard Eurozone Stock;fondo;;EUR;IE0008248803;;europa;MSCI EMU;0,12;;;;;;;;;;2027-01-02
+I0253;0P00000ME6.F;ING Direct Ibex 35;fondo;;EUR;ES0152741031;;europa;IBEX 35;;;;;;;;;;;2027-01-02
+I0254;0P0001CLDI.F;Fidelity MSCI Japan;fondo;;EUR;IE00BYX5N771;;asia;MSCI Japan;0,10;;;;;;;;;;2027-01-02
+I0255;0P00001S66.F;Vanguard Japan Stock;fondo;;EUR;IE0007286036;;asia;MSCI Japan;;;;;;;;;;;2027-01-02
+I0256;0P00012I6P.F;Vanguard Pacific ex-Japan;fondo;;EUR;IE0007201266;;asia;MSCI Pacific ex Japan;0,16;;;;;;;;;;2027-01-02
+I0257;0P00012NJH.F;Vanguard Global Short-Term Bond;fondo;;EUR;IE00BH65QP47;;bonos;Bloomberg Global Aggregate 1-5 (EUR);;;;;;;;;;;2027-01-02
+I0258;0P00000RQE.F;Vanguard Euro Government Bond;fondo;;EUR;IE0007472990;;bonos;Deuda pública zona euro;0,12;;;;;;;;;;2027-01-02
+I0259;0P0000J59O.F;Vanguard Eurozone Inflation-Linked;fondo;;EUR;IE00B04GQQ17;;bonos;Bonos ligados a la inflación;;;;;;;;;;;2027-01-02
+I0260;SPYY.DE;SPDR MSCI All Country World;etf;;EUR;IE00B44Z5B48;;mundo;MSCI ACWI;0,12;;;;;;;;;State Street Global Advisors Europe Limited;2027-01-02
+I0261;WEBN.DE;Amundi Prime All Country World;etf;;EUR;IE0003XJA0J9;;mundo;Solactive Global Large & Mid Cap;0,07;;;;;;;;;Amundi Ireland Limited;2027-01-02
+I0262;EXSA.DE;iShares Stoxx Europe 600;etf;;EUR;DE0002635307;;europa;Stoxx Europe 600;0,20;;;;;;;;;BlackRock Asset Management Deutschland AG - ETF;2027-01-02
+I0263;EUNN.DE;iShares Core MSCI Japan IMI;etf;;EUR;IE00B4L5YX21;;asia;MSCI Japan IMI;0,15;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0264;QDV5.DE;iShares MSCI India;etf;;EUR;IE00BZCQB185;;asia;MSCI India;0,65;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0265;ICGA.DE;iShares MSCI China;etf;;EUR;IE00BJ5JPG56;;asia;MSCI China;0,40;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0266;XDWT.DE;Xtrackers World Technology;etf;;EUR;IE00BM67HT60;;sectores;MSCI World Information Technology;0,25;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0267;VVSM.DE;VanEck Semiconductor;etf;;EUR;IE00BMC38736;;sectores;Semiconductores;0,35;;;;;;;;;VanEck Asset Management B.V.;2027-01-02
+I0268;XAIX.DE;Xtrackers AI & Big Data;etf;;EUR;IE00BGV5VN51;;sectores;IA y datos;0,35;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0269;XDWH.DE;Xtrackers World Health Care;etf;;EUR;IE00BM67HK77;;sectores;MSCI World Health Care;0,25;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0270;XDWF.DE;Xtrackers World Financials;etf;;EUR;IE00BM67HL84;;sectores;MSCI World Financials;0,25;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0271;XDW0.DE;Xtrackers World Energy;etf;;EUR;IE00BM67HM91;;sectores;MSCI World Energy;0,25;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0272;XDWU.DE;Xtrackers World Utilities;etf;;EUR;IE00BM67HQ30;;sectores;MSCI World Utilities;0,25;;;;;;;;;DWS Investment S.A. (ETF);2027-01-02
+I0273;IQQH.DE;iShares Global Clean Energy;etf;;EUR;IE00B1XNHC34;;sectores;S&P Global Clean Energy Transition;0,65;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0274;DFEN.DE;VanEck Defense;etf;;EUR;IE000YYE6WK5;;sectores;Defensa;0,55;;;;;;;;;VanEck Asset Management B.V.;2027-01-02
+I0275;NUKL.DE;VanEck Uranium and Nuclear;etf;;EUR;IE000M7V94E1;;sectores;Uranio y energía nuclear;0,55;;;;;;;;;VanEck Asset Management B.V.;2027-01-02
+I0276;VGWD.DE;Vanguard All-World High Dividend;etf;;EUR;IE00B8GKDB10;;estilos;FTSE All-World High Dividend Yield;0,29;;;;;;;;;Vanguard Group (Ireland) Limited;2027-01-02
+I0277;TDIV.AS;VanEck Dividend Leaders;etf;;EUR;NL0011683594;;estilos;Morningstar Developed Markets Dividend Leaders;0,38;;;;;;;;;VanEck Asset Management B.V.;2027-01-02
+I0278;IQQ0.DE;iShares World Minimum Volatility;etf;;EUR;IE00B8FHGS14;;estilos;MSCI World Minimum Volatility;0,30;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0279;IS3Q.DE;iShares World Quality;etf;;EUR;IE00BP3QZ601;;estilos;MSCI World Quality;0,30;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0280;IS3R.DE;iShares World Momentum;etf;;EUR;IE00BP3QZ825;;estilos;MSCI World Momentum;0,30;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0281;IS3S.DE;iShares World Value;etf;;EUR;IE00BP3QZB59;;estilos;MSCI World Value;0,30;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0282;IQQ6.DE;iShares Developed Property Yield;etf;;EUR;IE00B1FZS350;;inmobiliario;FTSE EPRA Nareit Dividend+;0,59;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0283;ZPRV.DE;SPDR USA Small Cap Value;etf;;EUR;IE00BSPLC413;;pequenas;MSCI USA Small Cap Value Weighted;0,30;;;;;;;;;State Street Global Advisors Europe Limited;2027-01-02
+I0284;ZPRX.DE;SPDR Europe Small Cap Value;etf;;EUR;IE00BSPLC298;;pequenas;MSCI Europe Small Cap Value Weighted;0,30;;;;;;;;;State Street Global Advisors Europe Limited;2027-01-02
+I0285;IBGS.AS;iShares Euro Govt Bond 1-3 años;etf;;EUR;IE00B14X4Q57;;bonos;Deuda pública zona euro 1-3 años;0,20;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0286;EUNH.DE;iShares Core Euro Govt Bond;etf;;EUR;IE00B4WXJJ64;;bonos;Deuda pública zona euro;0,09;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0287;EUN5.DE;iShares Core Euro Corp Bond;etf;;EUR;IE00B3F81R35;;bonos;Deuda de empresas en euros;0,20;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0288;EUNW.DE;iShares Euro High Yield;etf;;EUR;IE00B66F4759;;bonos;Deuda de alto riesgo en euros;0,50;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0289;IS04.DE;iShares US Treasury 20+ años;etf;;EUR;IE00BSKRJZ44;;bonos;Deuda pública EE. UU. 20+ años;0,07;;;;;;;;;BlackRock Asset Management Ireland - ETF;2027-01-02
+I0290;4GLD.DE;Xetra-Gold;etf;;EUR;DE000A0S9GB0;;metales;Oro;;;;;;;;;;;2027-01-02
+I0291;PHPD.MI;WisdomTree Physical Palladium;etf;;EUR;JE00B1VS3002;;metales;Paladio;0,49;;;;;;;;;WisdomTree Metal Securities Limited;2027-01-02
+I0292;0P0001CJGV.F;Fidelity MSCI World cubierto a euros;fondo;;EUR;IE00BYX5P602;;mundo;MSCI World (EUR);0,22;;;;;;;;;;2027-01-02
+I0293;0P00015OFP.F;Fidelity Global Technology;fondo;;EUR;LU1213836080;;sectores;Tecnología mundial (gestión activa);1,89;;;;;;;;;;2027-01-02
+I0294;ECR3.DE;Amundi Euro Corp Bond 0-3Y ESG;etf;;EUR;LU2037748774;;bonos;Deuda de empresas en euros 0-3 años;0,12;;;;;;;;;Amundi Luxembourg S.A.;2027-01-02
+I0295;^NDX;Nasdaq 100;indice;us;;;;Índice;;;;;;;;;;;;
+I0296;MU;Micron;accion;us;USD;US5951121038;tecnologia;Nasdaq 100;;;United States;https://www.micron.com;61000;1130655159;208,031;0,6;2027-03-24;;;2027-01-02
+I0297;ASML;ASML;accion;us;USD;USN070592100;tecnologia;Nasdaq 100;;;Netherlands;https://www.asml.com;44681;385417749;64,065;9,294;2027-01-27;;;2027-01-02
+I0298;AMAT;Applied Materials;accion;us;USD;US0382221051;tecnologia;Nasdaq 100;;;United States;https://www.appliedmaterials.com;41500;787127507;24,7954;2,05;2027-02-11;2027-02-25;;2027-01-02
+I0299;LRCX;Lam Research;accion;us;USD;US5128073062;tecnologia;Nasdaq 100;;;United States;https://www.lamresearch.com;24300;1249170878;12,1618;1,18;2027-01-27;;;2027-01-02
+I0300;KLAC;KLA;accion;us;USD;US4824801009;tecnologia;Nasdaq 100;;;United States;https://www.kla.com;17000;1302962498;7,04866;0,88;2027-01-28;;;2027-01-02
+I0301;ADI;Analog Devices;accion;us;USD;US0326541051;tecnologia;Nasdaq 100;;;United States;https://www.analog.com;24800;482676417;19,7948;4,4;2027-02-17;;;2027-01-02
+I0302;MRVL;Marvell;accion;us;USD;US5738741041;tecnologia;Nasdaq 100;;;United States;https://www.marvell.com;7480;899288729;8,66589;0,24;2027-03-04;2027-01-08;;2027-01-02
+I0303;ARM;Arm Holdings;accion;us;USD;US0420682058;tecnologia;Nasdaq 100;;;United Kingdom;https://www.arm.com;9584;1070000019;3,09429;0,0;2027-02-03;;;2027-01-02
+I0304;NXPI;NXP Semiconductors;accion;us;USD;NL0009538784;tecnologia;Nasdaq 100;;;Netherlands;https://www.nxp.com;32169;252052988;18,3317;4,056;2027-02-01;;;2027-01-02
+I0305;MPWR;Monolithic Power;accion;us;USD;US6098391054;tecnologia;Nasdaq 100;;;United States;https://www.monolithicpower.com;4501;48767998;46,6484;8,0;2027-02-04;;;2027-01-02
+I0306;ALAB;Astera Labs;accion;us;USD;US04626A1034;tecnologia;Nasdaq 100;;;United States;https://www.asteralabs.com;756;174782074;7,23386;0,0;2027-02-09;;;2027-01-02
+I0307;TER;Teradyne;accion;us;USD;US8807701029;tecnologia;Nasdaq 100;;;United States;https://www.teradyne.com;6600;156124753;12,1609;0,52;2027-01-27;;;2027-01-02
+I0308;LITE;Lumentum;accion;us;USD;US55024U1097;tecnologia;Nasdaq 100;;;United States;https://www.lumentum.com;13757;90684915;40,0959;0,0;2027-02-02;;;2027-01-02
+I0309;SNDK;Sandisk;accion;us;USD;US80004C2008;tecnologia;Nasdaq 100;;;United States;https://www.sandisk.com;11100;1138314827;35,3175;0,0;2027-01-28;;;2027-01-02
+I0310;WDC;Western Digital;accion;us;USD;US9581021055;tecnologia;Nasdaq 100;;;United States;https://www.westerndigital.com;40000;374323243;39,6951;0,6;2027-01-28;;;2027-01-02
+I0311;STX;Seagate;accion;us;USD;IE00BKVD2N49;tecnologia;Nasdaq 100;;;Singapore;https://www.seagate.com;30000;229561106;64,6906;2,98;2027-01-26;;;2027-01-02
+I0312;PANW;Palo Alto Networks;accion;us;USD;US6974351057;tecnologia;Nasdaq 100;;;United States;https://www.paloaltonetworks.com;22339;820999987;4,92822;0,0;2027-02-16;;;2027-01-02
+I0313;CRWD;CrowdStrike;accion;us;USD;US22788C1053;tecnologia;Nasdaq 100;;;United States;https://www.crowdstrike.com;12092;1030596570;1,66007;0,0;2027-03-02;;;2027-01-02
+I0314;FTNT;Fortinet;accion;us;USD;US34959E1091;tecnologia;Nasdaq 100;;;United States;https://www.fortinet.com;15540;734709720;3,90336;0,0;2027-02-04;;;2027-01-02
+I0315;SNPS;Synopsys;accion;us;USD;US8716071076;tecnologia;Nasdaq 100;;;United States;https://www.synopsys.com;24800;190288757;23,5211;0,0;2027-02-24;;;2027-01-02
+I0316;CDNS;Cadence;accion;us;USD;US1273871087;tecnologia;Nasdaq 100;;;United States;https://www.cadence.com;13800;274379004;9,85887;0,0;2027-02-18;;;2027-01-02
+I0317;INTU;Intuit;accion;us;USD;US4612021034;tecnologia;Nasdaq 100;;;United States;https://www.intuit.com;18600;263469365;25,8787;4,98;2027-02-25;2027-01-08;;2027-01-02
+I0318;ADSK;Autodesk;accion;us;USD;US0527691069;tecnologia;Nasdaq 100;;;United States;https://www.autodesk.com;14300;207999999;14,2654;0,0;2027-02-25;;;2027-01-02
+I0319;DDOG;Datadog;accion;us;USD;US23804L1035;tecnologia;Nasdaq 100;;;United States;https://www.datadoghq.com;8100;361042535;3,19801;0,0;2027-02-11;;;2027-01-02
+I0320;WDAY;Workday;accion;us;USD;US98138H1014;tecnologia;Nasdaq 100;;;United States;https://www.workday.com;20941;238000008;13,1564;0,0;2027-02-23;;;2027-01-02
+I0321;APP;AppLovin;accion;us;USD;US03831W1080;tecnologia;Nasdaq 100;;;United States;https://www.applovin.com;876;331322088;21,6332;0,0;2027-02-10;;;2027-01-02
+I0322;MSTR;Strategy;accion;us;USD;US5949724083;tecnologia;Nasdaq 100;;;United States;https://www.strategy.com;1513;440503489;17,24;0,0;2027-02-04;;;2027-01-02
+I0323;NBIS;Nebius;accion;us;USD;NL0009805522;tecnologia;Nasdaq 100;;;Netherlands;https://nebius.com;1543;292902415;-2,91815;0,0;2027-02-11;;;2027-01-02
+I0324;SHOP;Shopify;accion;us;USD;CA82509L1076;tecnologia;Nasdaq 100;;;Canada;https://www.shopify.com;7600;1286522019;2,46413;0,0;2027-02-10;;;2027-01-02
+I0325;ROP;Roper Technologies;accion;us;USD;US7766961061;tecnologia;Nasdaq 100;;;United States;https://www.ropertech.com;19400;99036428;24,5732;2,73;2027-01-26;2027-01-04;;2027-01-02
+I0326;TRI;Thomson Reuters;accion;us;USD;CA8849038812;tecnologia;Nasdaq 100;;;Canada;https://www.thomsonreuters.com;27100;433458886;4,69446;4,056;2027-02-04;;;2027-01-02
+I0327;TTWO;Take-Two;accion;us;USD;US8740541094;tecnologia;Nasdaq 100;;;United States;https://www.take2games.com;12909;187213494;10,408;0,0;2027-02-09;;;2027-01-02
+I0328;TMUS;T-Mobile US;accion;us;USD;US8725901040;tecnologia;Nasdaq 100;;;United States;https://www.t-mobile.com;75000;1059272598;14,2235;4,23;2027-01-28;2027-02-25;;2027-01-02
+I0329;CMCSA;Comcast;accion;us;USD;US20030N1019;tecnologia;Nasdaq 100;;;United States;https://corporate.comcast.com;179000;3551006288;3,53336;1,32;2027-01-28;2027-01-06;;2027-01-02
+I0330;ANT;Anthropic;accion;us;USD;US03703U1079;tecnologia;Nasdaq 100;;;United States;https://www.anthropic.com;5300;13366642848;-0,41695;0,0;;;;2027-01-02
+I0331;SPCX;SpaceX;accion;us;USD;US84615Q1031;industria;Nasdaq 100;;;United States;https://www.spacex.com;21000;13581063912;2,74233;0,0;2027-02-09;;;2027-01-02
+I0332;RKLB;Rocket Lab;accion;us;USD;US7731211089;industria;Nasdaq 100;;;United States;https://rocketlabcorp.com;2600;672972169;0,07158;0,0;2027-02-25;;;2027-01-02
+I0333;HONA;Honeywell Aerospace;accion;us;USD;US43849R1059;industria;Nasdaq 100;;;United States;https://www.honeywellaerospace.com;30000;317031849;8,60885;0,4;2027-02-24;;;2027-01-02
+I0334;AXON;Axon;accion;us;USD;US05464C1018;industria;Nasdaq 100;;;United States;https://axon.com;5100;81432707;9,2976;0,0;2027-02-24;;;2027-01-02
+I0335;LIN;Linde;accion;us;USD;IE000S9YS762;industria;Nasdaq 100;;;United Kingdom;https://www.linde.com;64512;459083770;19,555;6,4;2027-02-04;;;2027-01-02
+I0336;PCAR;Paccar;accion;us;USD;US6937181088;industria;Nasdaq 100;;;United States;https://www.paccar.com;25900;526505354;6,85493;3,18;2027-02-02;2027-02-10;;2027-01-02
+I0337;CTAS;Cintas;accion;us;USD;US1729081059;industria;Nasdaq 100;;;United States;https://www.cintas.com;48100;397214015;6,254;1,94;2027-03-24;;;2027-01-02
+I0338;FAST;Fastenal;accion;us;USD;US3119001044;industria;Nasdaq 100;;;United States;https://www.fastenal.com;21749;1147301526;1,41819;1,0;2027-01-19;;;2027-01-02
+I0339;ADP;ADP;accion;us;USD;US0530151036;industria;Nasdaq 100;;;United States;https://www.adp.com;67000;394759425;13,5225;7,0;2027-01-27;;;2027-01-02
+I0340;PAYX;Paychex;accion;us;USD;US7043261079;industria;Nasdaq 100;;;United States;https://www.paychex.com;17600;355980454;6,36679;4,65;2027-03-24;;;2027-01-02
+I0341;FER;Ferrovial (Nasdaq);accion;us;USD;NL0015001FS8;construccion;Nasdaq 100;;;Netherlands;https://www.ferrovial.com;22359;717052176;1,43414;1,586;2027-02-24;;;2027-01-02
+I0342;BKNG;Booking;accion;us;USD;US09857L1089;turismo;Nasdaq 100;;;United States;https://www.bookingholdings.com;25850;743701247;12,2354;1,68;2027-02-24;;;2027-01-02
+I0343;ABNB;Airbnb;accion;us;USD;US0090661010;turismo;Nasdaq 100;;;United States;https://www.airbnb.com;8200;596742215;6,33983;0,0;2027-02-11;;;2027-01-02
+I0344;MAR;Marriott;accion;us;USD;US5719032022;turismo;Nasdaq 100;;;United States;https://www.marriott.com;414000;257504407;13,5376;2,86;2027-02-09;;;2027-01-02
+I0345;HLT;Hilton;accion;us;USD;US43300A2033;turismo;Nasdaq 100;;;United States;https://www.hilton.com;182000;222504350;10,4571;0,6;2027-02-10;;;2027-01-02
+I0346;CSX;CSX;accion;us;USD;US1264081035;turismo;Nasdaq 100;;;United States;https://www.csx.com;21900;1843398341;2,34363;0,56;2027-01-28;;;2027-01-02
+I0347;DASH;DoorDash;accion;us;USD;US25809K1051;consumo;Nasdaq 100;;;United States;https://www.doordash.com;31400;435976793;7,62651;0,0;2027-02-17;;;2027-01-02
+I0348;MELI;Mercado Libre;accion;us;USD;US58733R1023;consumo;Nasdaq 100;;;Uruguay;https://www.mercadolibre.com;123670;50696800;52,9648;0,0;2027-02-25;;;2027-01-02
+I0349;PDD;PDD Holdings;accion;us;USD;US7223041028;consumo;Nasdaq 100;;;Ireland;https://www.pddholdings.com;25474;1423396565;12,6142;0,0;2027-03-25;;;2027-01-02
+I0350;GM;General Motors;accion;us;USD;US37045V1008;consumo;Nasdaq 100;;;United States;https://www.gm.com;156000;843549407;14,8869;0,72;2027-01-27;;;2027-01-02
+I0351;ORLY;O'Reilly Automotive;accion;us;USD;US67103H1077;consumo;Nasdaq 100;;;United States;https://www.oreillyauto.com;96820;802048722;3,66584;0,0;2027-02-10;;;2027-01-02
+I0352;ROST;Ross Stores;accion;us;USD;US7782961038;consumo;Nasdaq 100;;;United States;https://www.rossstores.com;111000;318041839;9,00985;1,78;2027-03-04;;;2027-01-02
+I0353;CPRT;Copart;accion;us;USD;US2172041061;consumo;Nasdaq 100;;;United States;https://www.copart.com;21000;872262455;1,75635;0,0;2027-02-18;;;2027-01-02
+I0354;KDP;Keurig Dr Pepper;accion;us;USD;US49271V1008;consumo;Nasdaq 100;;;United States;https://www.keurigdrpepper.com;50000;1427614951;2,50627;0,69;2027-02-23;2027-01-04;;2027-01-02
+I0355;KMB;Kimberly-Clark;accion;us;USD;US4943681035;consumo;Nasdaq 100;;;United States;https://www.kimberly-clark.com;36000;613675333;7,1076;5,12;2027-02-02;;;2027-01-02
+I0356;MDLZ;Mondelez;accion;us;USD;US6092071058;consumo;Nasdaq 100;;;United States;https://www.mondelezinternational.com;91000;1265838303;3,3623;2,04;2027-02-02;;;2027-01-02
+I0357;MNST;Monster Beverage;accion;us;USD;US61174X1090;consumo;Nasdaq 100;;;United States;https://www.monsterbevcorp.com;5773;1957511934;1,29718;0,0;2027-02-25;;;2027-01-02
+I0358;CCEP;Coca-Cola Europacific;accion;us;USD;GB00BDCPN049;consumo;Nasdaq 100;;;United Kingdom;https://www.cocacolaep.com;37003;437922574;5,55986;2,55;2027-02-18;;;2027-01-02
+I0359;PYPL;PayPal;accion;us;USD;US70450Y1038;banca;Nasdaq 100;;;United States;https://www.paypal.com;23800;830658274;5,89751;0,56;2027-02-02;;;2027-01-02
+I0360;ISRG;Intuitive Surgical;accion;us;USD;US46120E6023;salud;Nasdaq 100;;;United States;https://www.intuitive.com;17021;346643707;12,4681;0,0;2027-01-21;;;2027-01-02
+I0361;AMGN;Amgen;accion;us;USD;US0311621009;salud;Nasdaq 100;;;United States;https://www.amgen.com;31500;540911457;25,182;10,08;2027-02-02;2027-02-12;;2027-01-02
+I0362;GILD;Gilead;accion;us;USD;US3755581036;salud;Nasdaq 100;;;United States;https://www.gilead.com;17000;1240338500;10,124;3,28;2027-02-09;;;2027-01-02
+I0363;VRTX;Vertex;accion;us;USD;US92532F1003;salud;Nasdaq 100;;;United States;https://www.vrtx.com;6400;253537693;19,9172;0,0;2027-02-11;;;2027-01-02
+I0364;REGN;Regeneron;accion;us;USD;US75886F1075;salud;Nasdaq 100;;;United States;https://www.regeneron.com;15410;103447854;73,0561;3,76;2027-01-29;;;2027-01-02
+I0365;MRNA;Moderna;accion;us;USD;US60770K1079;salud;Nasdaq 100;;;United States;https://www.modernatx.com;4700;404620937;-4,06674;0,0;2027-02-12;;;2027-01-02
+I0366;IDXX;Idexx;accion;us;USD;US45168D1046;salud;Nasdaq 100;;;United States;https://www.idexx.com;11000;78786267;16,8929;0,0;2027-02-01;;;2027-01-02
+I0367;GEHC;GE HealthCare;accion;us;USD;US36266G1076;salud;Nasdaq 100;;;United States;https://www.gehealthcare.com;54000;452137843;5,4954;0,145;2027-02-03;2027-01-15;;2027-01-02
+I0368;MDLN;Medline;accion;us;USD;US58507V1070;salud;Nasdaq 100;;;United States;https://www.medline.com;45000;1309616405;1,55052;0,0;2027-02-24;;;2027-01-02
+I0369;CEG;Constellation Energy;accion;us;USD;US21037T1097;energia;Nasdaq 100;;;United States;https://www.constellationenergy.com;15291;351608519;13,3823;1,708;2027-02-24;;;2027-01-02
+I0370;AEP;American Electric Power;accion;us;USD;US0255371017;energia;Nasdaq 100;;;United States;https://www.aep.com;17581;544526317;6,90916;3,82;2027-02-25;;;2027-01-02
+I0371;EXC;Exelon;accion;us;USD;US30161N1019;energia;Nasdaq 100;;;United States;https://www.exeloncorp.com;20000;1034896669;3,02206;1,68;2027-02-11;;;2027-01-02
+I0372;XEL;Xcel Energy;accion;us;USD;US98389B1008;energia;Nasdaq 100;;;United States;https://my.xcelenergy.com;11534;641874431;4,56605;2,372;2027-02-04;;;2027-01-02
+I0373;BKR;Baker Hughes;accion;us;USD;US05722G1004;energia;Nasdaq 100;;;United States;https://www.bakerhughes.com;65600;993078497;2,8052;0,92;2027-01-27;;;2027-01-02
+I0374;FANG;Diamondback Energy;accion;us;USD;US25278X1090;energia;Nasdaq 100;;;United States;https://www.diamondbackenergy.com;1762;294727829;20,7274;4,43;2027-02-22;;;2027-01-02
+I0375;^FCHI;CAC 40;indice;fr;;;;Índice;;;;;;;;;;;;
+I0376;AC.PA;Accor;accion;fr;EUR;FR0000120404;turismo;CAC 40;;;France;https://group.accor.com;17337;226547786;2,64145;1,35;2027-02-18;;;2027-01-02
+I0377;AI.PA;Air Liquide;accion;fr;EUR;FR0000120073;industria;CAC 40;;;France;https://www.airliquide.com;65000;633367804;7,16039;3,364;2027-02-19;;;2027-01-02
+I0378;AIR.PA;Airbus;accion;fr;EUR;NL0000235190;industria;CAC 40;;;Netherlands;https://www.airbus.com;171027;789141207;8,49175;3,2;2027-02-18;;;2027-01-02
+I0379;MT.AS;ArcelorMittal;accion;fr;EUR;LU1598757687;industria;CAC 40;;;Luxembourg;https://corporate.arcelormittal.com;125554;751934950;6,42299;0,5486;2027-02-04;;;2027-01-02
+I0380;CS.PA;Axa;accion;fr;EUR;FR0000120628;banca;CAC 40;;;France;https://www.axa.com;107756;2034811582;4,4908;2,32;2027-02-25;;;2027-01-02
+I0381;BNP.PA;BNP Paribas;accion;fr;EUR;FR0000131104;banca;CAC 40;;;France;https://group.bnpparibas;180000;1096000000;12,9501;5,8;2027-02-02;;;2027-01-02
+I0382;EN.PA;Bouygues;accion;fr;EUR;FR0000120503;construccion;CAC 40;;;France;https://www.bouygues.com;196184;385475373;3,87926;2,1;2027-02-25;;;2027-01-02
+I0383;BVI.PA;Bureau Veritas;accion;fr;EUR;FR0006174348;industria;CAC 40;;;France;https://group.bureauveritas.com;78849;442291216;1,6048;0,92;2027-02-25;;;2027-01-02
+I0384;CAP.PA;Capgemini;accion;fr;EUR;FR0000125338;tecnologia;CAC 40;;;France;https://www.capgemini.com;417610;163302215;13,9586;3,4;2027-02-16;;;2027-01-02
+I0385;CA.PA;Carrefour;accion;fr;EUR;FR0000120172;consumo;CAC 40;;;France;https://www.carrefour.com;298604;707313286;1,79112;1,18;2027-02-16;;;2027-01-02
+I0386;ACA.PA;Crédit Agricole;accion;fr;EUR;FR0000045072;banca;CAC 40;;;France;https://www.credit-agricole.com;79848;3024345745;2,45759;1,7;2027-02-04;;;2027-01-02
+I0387;BN.PA;Danone;accion;fr;EUR;FR0000120644;consumo;CAC 40;;;France;https://www.danone.com;88670;641648971;4,18483;2,25;2027-02-24;;;2027-01-02
+I0388;DSY.PA;Dassault Systèmes;accion;fr;EUR;FR0014003TT8;tecnologia;CAC 40;;;France;https://www.3ds.com;26999;1314346870;1,45114;0,27;2027-02-03;;;2027-01-02
+I0389;FGR.PA;Eiffage;accion;fr;EUR;FR0000130452;construccion;CAC 40;;;France;https://www.eiffage.com;87000;98000003;11,8097;4,8;2027-02-24;;;2027-01-02
+I0390;ENGI.PA;Engie;accion;fr;EUR;FR0010208488;energia;CAC 40;;;France;https://www.engie.com;84786;2540607922;2,1736;1,35;2027-02-25;;;2027-01-02
+I0391;EL.PA;EssilorLuxottica;accion;fr;EUR;FR0000121667;salud;CAC 40;;;France;https://www.essilorluxottica.com;213909;457835290;7,88007;4,0;2027-02-11;;;2027-01-02
+I0392;ERF.PA;Eurofins Scientific;accion;fr;EUR;FR0014000MR3;salud;CAC 40;;;Luxembourg;https://www.eurofins.com;65000;170961570;4,77238;0,72;2027-01-28;;;2027-01-02
+I0393;ENX.PA;Euronext;accion;fr;EUR;NL0006294274;banca;CAC 40;;;Netherlands;https://www.euronext.com;3056;99740109;9,3916;3,18;2027-02-18;;;2027-01-02
+I0394;RMS.PA;Hermès;accion;fr;EUR;FR0000052292;consumo;CAC 40;;;France;https://finance.hermes.com;27107;104355098;47,3949;18,0;2027-02-12;;;2027-01-02
+I0395;KER.PA;Kering;accion;fr;EUR;FR0000121485;consumo;CAC 40;;;France;https://www.kering.com;41147;122650075;8,41022;4,0;2027-02-09;2027-01-12;;2027-01-02
+I0396;OR.PA;L'Oréal;accion;fr;EUR;FR0000120321;consumo;CAC 40;;;France;https://www.loreal.com;95000;533314987;15,3737;7,2;2027-02-11;;;2027-01-02
+I0397;LR.PA;Legrand;accion;fr;EUR;FR0010307819;industria;CAC 40;;;France;https://www.legrand.com;34852;262004449;7,23712;2,38;2027-02-10;;;2027-01-02
+I0398;MC.PA;LVMH;accion;fr;EUR;FR0000121014;consumo;CAC 40;;;France;https://www.lvmh.com;196647;490630194;23,2883;13,0;2027-01-26;;;2027-01-02
+I0399;ML.PA;Michelin;accion;fr;EUR;FR001400AJ45;industria;CAC 40;;;;;;669381058;3,48;1,38;2027-02-11;;;2027-01-02
+I0400;ORA.PA;Orange;accion;fr;EUR;FR0000133308;tecnologia;CAC 40;;;France;https://www.orange.com;121242;2651421583;1,10722;0,75;2027-02-18;;;2027-01-02
+I0401;RI.PA;Pernod Ricard;accion;fr;EUR;FR0000120693;consumo;CAC 40;;;France;https://www.pernod-ricard.com;16006;256992917;5,89901;4,7;2027-02-18;;;2027-01-02
+I0402;PUB.PA;Publicis;accion;fr;EUR;FR0000130577;tecnologia;CAC 40;;;France;https://www.publicisgroupe.com;115782;249721059;8,7197;3,75;2027-02-02;;;2027-01-02
+I0403;RNO.PA;Renault;accion;fr;EUR;FR0000131906;industria;CAC 40;;;France;https://www.renaultgroup.com;100000;289373400;6,15848;2,2;2027-02-18;;;2027-01-02
+I0404;SAF.PA;Safran;accion;fr;EUR;FR0000073272;industria;CAC 40;;;France;https://www.safran-group.com;103710;413155308;12,5374;3,35;2027-02-09;;;2027-01-02
+I0405;SGO.PA;Saint-Gobain;accion;fr;EUR;FR0000125007;construccion;CAC 40;;;France;https://www.saint-gobain.com;155544;486638650;6,46789;2,3;2027-02-18;;;2027-01-02
+I0406;SAN.PA;Sanofi;accion;fr;EUR;FR0000120578;salud;CAC 40;;;France;https://www.sanofi.com;74846;1200789018;9,36527;4,12;2027-01-28;;;2027-01-02
+I0407;SU.PA;Schneider Electric;accion;fr;EUR;FR0000121972;industria;CAC 40;;;France;https://www.se.com;156399;587550569;12,6034;4,2;2027-02-18;;;2027-01-02
+I0408;GLE.PA;Société Générale;accion;fr;EUR;FR0000130809;banca;CAC 40;;;France;https://www.societegenerale.com;110000;713638469;9,30059;1,75;2027-02-04;;;2027-01-02
+I0409;STLAP.PA;Stellantis;accion;fr;EUR;NL00150001Q9;industria;CAC 40;;;Netherlands;https://www.stellantis.com;258668;2904596402;0,39;0,0;2027-01-28;;;2027-01-02
+I0410;STMPA.PA;STMicroelectronics;accion;fr;EUR;NL0000226223;tecnologia;CAC 40;;;Switzerland;https://www.st.com;49000;892125452;2,45502;0,3414;2027-01-28;2027-03-15;;2027-01-02
+I0411;HO.PA;Thales;accion;fr;EUR;FR0000121329;industria;CAC 40;;;France;https://www.thalesgroup.com;79263;205546247;12,3569;4,0;2027-03-02;;;2027-01-02
+I0412;TTE.PA;TotalEnergies;accion;fr;EUR;FR0000120271;energia;CAC 40;;;France;https://totalenergies.com;94847;2177819118;10,45;3,5;2027-02-10;2027-03-31;;2027-01-02
+I0413;URW.PA;Unibail-Rodamco-Westfield;accion;fr;EUR;FR0013326246;inmobiliario;CAC 40;;;France;https://www.urw.com;1933;144574156;9,35459;4,5;2027-02-11;;;2027-01-02
+I0414;VIE.PA;Veolia;accion;fr;EUR;FR0000124141;energia;CAC 40;;;France;https://www.veolia.com;203100;731998191;2,6143;1,5;2027-02-17;;;2027-01-02
+I0415;DG.PA;Vinci;accion;fr;EUR;FR0000125486;construccion;CAC 40;;;France;https://www.vinci.com;292101;549777873;9,37337;5,05;2027-02-10;;;2027-01-02
+I0416;FTSEMIB.MI;FTSE MIB;indice;it;;;;Índice;;;;;;;;;;;;
+I0417;A2A.MI;A2A;accion;it;EUR;IT0001233417;energia;FTSE MIB;;;Italy;https://www.gruppoa2a.it/it/home;14959;3125332015;0,20047;0,104;2027-02-17;;;2027-01-02
+I0418;AMP.MI;Amplifon;accion;it;EUR;IT0004056880;salud;FTSE MIB;;;Italy;https://www.amplifon.com;11792;321748423;0,88926;0,29;2027-03-04;;;2027-01-02
+I0419;AVIO.MI;Avio;accion;it;EUR;IT0005119810;industria;FTSE MIB;;;Italy;https://www.avio.com;1643;48937231;0,31615;0,1485;2027-03-11;;;2027-01-02
+I0420;AZM.MI;Azimut;accion;it;EUR;IT0003261697;banca;FTSE MIB;;;Italy;https://www.azimut-group.com;1111;135981006;3,85054;2,0;2027-03-11;;;2027-01-02
+I0421;BGN.MI;Banca Generali;accion;it;EUR;IT0001031084;banca;FTSE MIB;;;Italy;https://www.bancagenerali.com;1366;114082675;3,82376;2,85;2027-02-10;2027-02-22;;2027-01-02
+I0422;BMED.MI;Banca Mediolanum;accion;it;EUR;IT0004776628;banca;FTSE MIB;;;Italy;https://www.bancamediolanum.it;4100;739315152;1,63;1,1;2027-02-08;;;2027-01-02
+I0423;BMPS.MI;Monte dei Paschi;accion;it;EUR;IT0005508921;banca;FTSE MIB;;;Italy;https://www.gruppomps.it;21769;3038418217;0,90753;0,86;2027-02-09;;;2027-01-02
+I0424;BAMI.MI;Banco BPM;accion;it;EUR;IT0005218380;banca;FTSE MIB;;;Italy;https://www.bancobpm.it;18871;1505404002;1,38015;1,04;2027-02-04;;;2027-01-02
+I0425;BPE.MI;BPER Banca;accion;it;EUR;IT0000066123;banca;FTSE MIB;;;Italy;https://www.bper.it;21924;2070136260;1,3178;0,89;2027-02-04;;;2027-01-02
+I0426;BC.MI;Brunello Cucinelli;accion;it;EUR;IT0004764699;consumo;FTSE MIB;;;Italy;https://www.brunellocucinelli.it;3542;68000000;2,65571;1,04;2027-02-22;;;2027-01-02
+I0427;BZU.MI;Buzzi;accion;it;EUR;IT0001347308;construccion;FTSE MIB;;;Italy;https://www.buzzi.com;8669;175071795;4,79199;0,7;2027-03-31;;;2027-01-02
+I0428;CPR.MI;Campari;accion;it;EUR;NL0015435975;consumo;FTSE MIB;;;Italy;https://www.camparigroup.com;4935;1199362306;0,35399;0,1;2027-03-03;;;2027-01-02
+I0429;ENEL.MI;Enel;accion;it;EUR;IT0003128367;energia;FTSE MIB;;;Italy;https://www.enel.com;62274;9920664005;0,76703;0,49;2027-03-11;2027-01-18;;2027-01-02
+I0430;ENI.MI;Eni;accion;it;EUR;IT0003132476;energia;FTSE MIB;;;Italy;https://www.eni.com;32349;2840001581;2,94755;1,53;2027-02-19;2027-03-22;;2027-01-02
+I0431;RACE.MI;Ferrari;accion;it;EUR;NL0011585146;industria;FTSE MIB;;;Italy;https://www.ferrari.com;5752;174989981;11,0448;3,615;2027-02-09;;;2027-01-02
+I0432;FCT.MI;Fincantieri;accion;it;EUR;IT0005599938;industria;FTSE MIB;;;Italy;https://www.fincantieri.com;24451;378712368;0,77178;0,0;2027-03-22;;;2027-01-02
+I0433;FBK.MI;FinecoBank;accion;it;EUR;IT0000072170;banca;FTSE MIB;;;Italy;https://about.finecobank.com;1529;611819182;1,29112;0,79;2027-02-10;;;2027-01-02
+I0434;G.MI;Generali;accion;it;EUR;IT0000062072;banca;FTSE MIB;;;Italy;https://www.generali.com;88255;1500347841;3,42816;1,64;2027-03-09;;;2027-01-02
+I0435;HER.MI;Hera;accion;it;EUR;IT0001250932;energia;FTSE MIB;;;Italy;https://www.gruppohera.it;10051;1435138719;0,32773;0,16;2027-03-24;;;2027-01-02
+I0436;ISP.MI;Intesa Sanpaolo;accion;it;EUR;IT0000072618;banca;FTSE MIB;;;Italy;https://www.intesasanpaolo.com;89335;17301168434;0,65318;0,41;2027-02-08;;;2027-01-02
+I0437;INW.MI;Inwit;accion;it;EUR;IT0005090300;tecnologia;FTSE MIB;;;Italy;https://www.inwit.it;345;902490746;0,34025;0,5543;2027-03-09;;;2027-01-02
+I0438;IG.MI;Italgas;accion;it;EUR;IT0005211237;energia;FTSE MIB;;;Italy;https://www.italgas.it;6234;1018170464;0,77151;0,432;2027-03-04;;;2027-01-02
+I0439;LDO.MI;Leonardo;accion;it;EUR;IT0003856405;industria;FTSE MIB;;;Italy;https://www.leonardo.com;67313;576797382;2,91488;0,63;2027-03-04;;;2027-01-02
+I0440;LTMC.MI;Lottomatica;accion;it;EUR;IT0005541336;turismo;FTSE MIB;;;Italy;https://lottomaticagroup.com;2236;228970506;2,21385;0,44;2027-03-02;;;2027-01-02
+I0441;MB.MI;Mediobanca;accion;it;EUR;IT0000062957;banca;FTSE MIB;;;Italy;https://www.mediobanca.com;5436;806879238;1,86443;0,63;2027-02-11;;;2027-01-02
+I0442;MONC.MI;Moncler;accion;it;EUR;IT0004965148;consumo;FTSE MIB;;;Italy;https://www.monclergroup.com;8032;271989713;2,39914;1,4;2027-02-17;;;2027-01-02
+I0443;NEXI.MI;Nexi;accion;it;EUR;IT0005366767;tecnologia;FTSE MIB;;;Italy;https://www.nexigroup.com;9595;1174881922;0,66063;0,3;2027-03-04;;;2027-01-02
+I0444;PIRC.MI;Pirelli;accion;it;EUR;IT0005278236;industria;FTSE MIB;;;Italy;https://www.pirelli.com;30739;1084881920;0,55426;0,34;2027-04-15;;;2027-01-02
+I0445;PST.MI;Poste Italiane;accion;it;EUR;IT0003796171;banca;FTSE MIB;;;Italy;https://www.posteitaliane.it;119500;1594549715;1,93253;1,28;2027-03-17;;;2027-01-02
+I0446;PRY.MI;Prysmian;accion;it;EUR;IT0004176001;industria;FTSE MIB;;;Italy;https://www.prysmian.com;34703;299334729;6,52341;0,9;2027-02-25;;;2027-01-02
+I0447;SPM.MI;Saipem;accion;it;EUR;IT0005495657;energia;FTSE MIB;;;Italy;https://www.saipem.com;30000;1940282780;0,3151;0,17;2027-03-09;;;2027-01-02
+I0448;SRG.MI;Snam;accion;it;EUR;IT0003153415;energia;FTSE MIB;;;Italy;https://www.snam.it;4094;3356413194;0,42118;0,3021;2027-03-04;2027-01-18;;2027-01-02
+I0449;STLAM.MI;Stellantis;accion;it;EUR;NL00150001Q9;industria;FTSE MIB;;;Netherlands;https://www.stellantis.com;258668;2904596445;0,78225;0,0;2027-01-28;;;2027-01-02
+I0450;STMMI.MI;STMicroelectronics;accion;it;EUR;NL0000226223;tecnologia;FTSE MIB;;;Switzerland;https://www.st.com;49000;892125542;1,42;0,3414;2027-01-28;2027-03-15;;2027-01-02
+I0451;TPRO.MI;Technoprobe;accion;it;EUR;IT0005482333;tecnologia;FTSE MIB;;;Italy;https://www.technoprobe.com;3238;640319383;0,88631;0,0;2027-03-16;;;2027-01-02
+I0452;TIT.MI;Telecom Italia;accion;it;EUR;IT0005712671;tecnologia;FTSE MIB;;;Italy;https://www.gruppotim.it/en.html;26082;2133259895;0,26928;0,0;2027-03-10;;;2027-01-02
+I0453;TEN.MI;Tenaris;accion;it;EUR;LU2598331598;industria;FTSE MIB;;;Luxembourg;https://www.tenaris.com;24875;1009639751;2,16265;1,129;2027-02-17;;;2027-01-02
+I0454;TRN.MI;Terna;accion;it;EUR;IT0003242622;energia;FTSE MIB;;;Italy;https://www.terna.it;7313;2005566560;0,53707;0,3962;2027-03-25;;;2027-01-02
+I0455;UCG.MI;UniCredit;accion;it;EUR;IT0005239360;banca;FTSE MIB;;;Italy;https://www.unicreditgroup.eu;65954;1498277412;8,9278;4,724;2027-02-09;;;2027-01-02
+I0456;UNI.MI;Unipol;accion;it;EUR;IT0004810054;banca;FTSE MIB;;;Italy;https://www.unipol.it;12590;737574981;2,10942;1,089;2027-03-26;;;2027-01-02
